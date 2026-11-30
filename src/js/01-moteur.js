@@ -4,6 +4,9 @@
 const C = {rouge:'#B91E27', vert:'#B1B993', vertF:'#7C8560', maree:'#2A6F7F',
            mareeC:'#8FBAC4', encre:'#1B211F', ardoise:'#5F6B6D', trait:'#E2DED5',
            sable:'#F6F4EF', or:'#C98A2B', prune:'#6E4B63'};
+/* Réglages communs, portés par la barre sous les onglets : périmètre de comparaison pour
+   l'espace « Parmi les territoires », année pour l'atlas, le duel et la carte des communes. */
+const CTX = {perim:'tour', annee:2023};
 const PALETTE = [C.rouge, C.maree, C.vertF, C.or, C.prune, C.mareeC, C.vert, C.ardoise];
 
 /* --- indicateurs stockés en fraction (0-1) alors que l'unité annoncée est % --- */

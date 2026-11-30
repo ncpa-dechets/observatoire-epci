@@ -30,7 +30,6 @@ function initCarte(){
     document.getElementById('map').style.display = 'none';
   };
   sel.onchange = dessineCarte;
-  document.getElementById('map-annee').oninput = dessineCarte;
   document.getElementById('map-fond').onchange = basculeFond;
   if(typeof GEO_NCPA !== 'undefined') fondEmbarque();
 }
@@ -143,8 +142,7 @@ function basculeFond(){
 function dessineCarte(){
   if(!GEO || !CARTE_PRETE) return;
   tipOff();
-  const k = document.getElementById('map-ind').value, an = +document.getElementById('map-annee').value;
-  document.getElementById('map-annee-v').textContent = an;
+  const k = document.getElementById('map-ind').value, an = CTX.annee;
   const t = vals(k,an).map(o=>o.v).sort((a,b)=>a-b);
   const q = p => t[Math.min(t.length-1, Math.floor(p*(t.length-1)))];
   const seuils = [q(.2),q(.4),q(.6),q(.8)];

@@ -18,8 +18,7 @@ const nomCourt = k => COURT[k] || libDe(k);
 let atlasVue='socle', atlasTri={k:'I001', asc:false};
 
 function pageAtlas(){
-  const an = +document.getElementById('atlas-annee').value;
-  document.getElementById('atlas-annee-v').textContent = an;
+  const an = CTX.annee;
   const cols = atlasVue==='socle' ? SOCLE : TOUTES();
   const filtre = document.getElementById('atlas-filtre').value.trim().toLowerCase();
 
@@ -76,7 +75,7 @@ function csvAtlas(an,cols){
   return rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n')+'\n';
 }
 function exportCSV(){
-  const an = +document.getElementById('atlas-annee').value;
+  const an = CTX.annee;
   const cols = atlasVue==='socle' ? SOCLE : TOUTES();
   const out=csvAtlas(an,cols);
   const b = new Blob(['\ufeff'+out], {type:'text/csv;charset=utf-8'});
@@ -92,8 +91,7 @@ function exportCSV(){
    ========================================================================== */
 function pageDuel(){
   const A=document.getElementById('duel-a').value, B=document.getElementById('duel-b').value;
-  const an=+document.getElementById('duel-annee').value;
-  document.getElementById('duel-annee-v').textContent = an;
+  const an = CTX.annee;
 
   const kk = ['I001','D_TXRS','D_LITS','I096'];
   document.getElementById('duel-kpi').innerHTML = kk.map(k=>{

@@ -135,8 +135,8 @@ test('la carte efface les couleurs et infobulles lors du passage à une année v
   a.run(`let updates=0;GEO={features:[{properties:{code_insee:'14117'}}]};CARTE_PRETE=true;
     LMAP={getSource:()=>({setData:()=>updates++})};
     document.getElementById('map-ind').value='D_TXRS';
-    document.getElementById('map-annee').value='2023';dessineCarte();
-    document.getElementById('map-annee').value='2010';dessineCarte();`);
+    CTX.annee=2023;dessineCarte();
+    CTX.annee=2010;dessineCarte();`);
   assert.equal(a.run('updates'),2);
   assert.equal(a.run('GEO.features[0].properties._fill'),null);
   assert.match(a.run('GEO.features[0].properties._tip'),/Donnée absente/);
@@ -250,10 +250,11 @@ test('les valeurs Melodi et OFGL de NCPA sont celles des sources',()=>{
 
 test('les exports inter-EPCI sont en format long et complets',()=>{
   const a=app();
-  a.node('situer-perim').value='ca'; a.node('jum-perim').value='tour';
+  a.run("CTX.perim='ca'");
   const s=a.run('csvSituer()'), n=a.run("epMembres('ca').length");
   assert.deepEqual([...s[0].slice(0,6)],['siren','territoire','nature','departement','perimetre','id_ratio']);
   assert.equal(s.length-1, n*epci.ratios.length);
+  a.run("CTX.perim='tour'");
   const j=a.run('csvJumeaux()');
   assert.equal(j.length-1, 10*epci.ratios.length);
   assert.ok(j.slice(1).every(r=>r[6]==='Littorales et touristiques'));
@@ -274,7 +275,7 @@ test('les onglets inter-EPCI se rendent sans NaN ni Infinity',()=>{
 test('deux espaces : chaque page appartient à un seul espace, adresse lue et réécrite',()=>{
   const a=app();
   assert.equal(a.run('PAGE'),'tsynthese');
-  const pages=a.run('Object.values(ESPACES).flatMap(e=>e.pages)');
+  const pages=a.run('Object.values(ESPACES).flat()');
   assert.equal(new Set(pages).size,pages.length);
   assert.equal(a.run('Object.keys(RENDU).filter(p=>!espaceDe(p)).length'),0);
   assert.equal(a.run("pageDeAdresse('#communes/demo')"),'demo');
@@ -332,4 +333,39 @@ test('carte : les contours couvrent la base EPCI et les classes sont ordonnées'
     assert.ok(Object.keys(c.valeurs).length>1000);
   }
   assert.ok(!('200065563' in a.run("classesCarte('__ressemblance').valeurs")));
+});
+
+test('barre de réglages : un périmètre commun à l’espace territoires, gardé dans l’adresse',()=>{
+  const a=app();
+  assert.equal(a.run('CTX.perim'),'tour');
+  a.run("ouvre('situer')");
+  assert.ok(a.node('contexte').innerHTML.includes('id="ctx-perim"'));
+  assert.ok(a.node('contexte').innerHTML.includes('value="tour" selected'));
+  a.run("changePerimetre('ca')");
+  assert.equal(a.run('CTX.perim'),'ca');
+  assert.equal(a.run('FAIT.jumeaux'),0);              // les autres pages se recalculeront
+  assert.ok(a.node('situer-kpi').innerHTML.includes(a.run("String(epMembres('ca').length)")));
+  a.run("changePerimetre('inconnu')"); assert.equal(a.run('CTX.perim'),'ca');
+  a.run("ouvre('tcarte')"); assert.ok(!a.node('contexte').innerHTML.includes('ctx-perim'));
+  assert.equal(a.run("pageDeAdresse('#territoires/jumeaux?perim=france')"),'jumeaux');
+  assert.equal(a.run('CTX.perim'),'france');
+  assert.equal(a.run("pageDeAdresse('#communes/carte?annee=2015')"),'carte');
+  assert.equal(a.run('CTX.annee'),2015);
+  assert.equal(a.run("pageDeAdresse('#communes/carte?annee=1800')"),'carte');
+  assert.equal(a.run('CTX.annee'),2015);
+});
+
+test('barre de réglages : une année commune à l’atlas, au duel et à la carte des communes',()=>{
+  const a=app();
+  a.run("ouvre('communes')");
+  assert.ok(a.node('contexte').innerHTML.includes('id="ctx-annee"'));
+  a.run("changeAnnee(2015)");
+  assert.equal(a.run('CTX.annee'),2015);
+  assert.ok(a.node('atlas').innerHTML!==undefined);
+  assert.match(a.run("csvAtlas(CTX.annee,['I001'])"),/"2015"/);
+  a.run("ouvre('demo')");
+  assert.ok(a.node('contexte').innerHTML.includes('Millésime de référence'));
+  assert.ok(a.node('theme-cour').textContent.includes('Démographie'));
+  a.run("ouvre('synthese')");
+  assert.equal(a.node('theme-cour').textContent,'');
 });

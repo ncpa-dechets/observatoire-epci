@@ -1,5 +1,7 @@
 /* ==========================================================================
    Navigation & initialisation
+   En-tête à deux niveaux : l'espace (« Parmi les territoires » / « De l'intérieur »),
+   puis les onglets de ses pages ; sous les onglets, une barre de réglages commune.
    ========================================================================== */
 const RENDU = {synthese:pageSynthese, demo:pageDemo, logement:pageLogement,
   construction:pageConstruction, emploi:pageEmploi, tourisme:pageTourisme,
@@ -9,61 +11,181 @@ const RENDU = {synthese:pageSynthese, demo:pageDemo, logement:pageLogement,
   tduel:pageDuelEPCI, tcarte:pageCarteEPCI, tmethode:methodeEPCI};
 const FAIT = {};
 
-/* Deux espaces : « parmi les territoires » (comparaisons) et « de l'intérieur » (communes).
-   L'adresse #espace/page permet d'envoyer un lien direct vers une page. */
+/* L'adresse #espace/page[/SIREN][?perim=…&annee=…] permet d'envoyer un lien direct. */
 const ESPACES = {
-  territoires:{pages:['tsynthese','situer','jumeaux','tduel','tcarte','tmethode'],
-               eyebrow:'Observatoire · parmi les territoires'},
-  communes:{pages:['synthese','demo','logement','construction','emploi','tourisme','revenus',
-                   'communes','duel','carte','donnees'], eyebrow:'Observatoire · de l\'intérieur'}
+  territoires:['tsynthese','situer','jumeaux','tduel','tcarte','tmethode'],
+  communes:['synthese','demo','logement','construction','emploi','tourisme','revenus',
+            'communes','duel','carte','donnees']
 };
-const espaceDe = p => Object.keys(ESPACES).find(e=>ESPACES[e].pages.includes(p));
+const THEMATIQUES = {demo:'Démographie', logement:'Logement', construction:'Construction',
+  emploi:'Emploi', tourisme:"Capacité d'accueil", revenus:'Revenus'};
+const AVEC_PERIMETRE = new Set(['tsynthese','situer','jumeaux','tduel']);
+const AVEC_ANNEE = new Set(['communes','duel','carte']);
+const PERIM_DEFAUT = 'tour';
+const espaceDe = p => Object.keys(ESPACES).find(e=>ESPACES[e].includes(p));
 const DERNIERE = {territoires:'tsynthese', communes:'synthese'};
 const REDESSINE = new Set(['carte','tcarte']);
 let PAGE = null;
 
 function ouvre(p, depuisAdresse){
   const esp = espaceDe(p); if(!esp) return;
+  fermeMenu();
   PAGE = p; DERNIERE[esp] = p;
   const shell = document.querySelector('.shell');
   if(shell && shell.classList){ shell.classList.toggle('espace-territoires', esp==='territoires');
     shell.classList.toggle('espace-communes', esp==='communes') }
   document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on', s.id==='p-'+p));
-  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.p===p));
+  document.querySelectorAll('#nav [data-p]').forEach(b=>{
+    b.classList.toggle('on', b.dataset.p===p);
+    if(b.getAttribute('role')==='tab') b.setAttribute('aria-selected', b.dataset.p===p);
+  });
+  const theme = document.getElementById('theme-btn');
+  theme.classList.toggle('on', p in THEMATIQUES);
+  document.getElementById('theme-cour').textContent = p in THEMATIQUES ? ' · '+THEMATIQUES[p] : '';
   document.querySelectorAll('.nav-espace').forEach(n=>n.classList.toggle('on', n.dataset.espace===esp));
   document.querySelectorAll('#espaces button').forEach(b=>{
     b.classList.toggle('on', b.dataset.espace===esp); b.setAttribute('aria-selected', b.dataset.espace===esp) });
-  document.getElementById('rail-eyebrow').textContent = ESPACES[esp].eyebrow;
+  barreContexte(esp, p);
   compteurs(esp);
   if(!FAIT[p]){ RENDU[p] && RENDU[p](); FAIT[p]=1 }
   else if(REDESSINE.has(p)){ RENDU[p]() }
   if(!depuisAdresse) majAdresse();
   scrollTo({top:0, behavior:'instant'});
 }
-/* le duel garde l'EPCI choisi dans l'adresse : #territoires/tduel/241400415 */
+
+/* --- barre de réglages commune -------------------------------------------- */
+function barreContexte(esp, p){
+  const host = document.getElementById('contexte');
+  if(esp==='territoires'){
+    const src = EP ? 'Données INSEE et OFGL · extraction '+(EP.sources?.melodi?.extraction||EP.extraction) : '';
+    if(AVEC_PERIMETRE.has(p) && EP){
+      const n = epMembres(CTX.perim).length, def = EP.perimetres.find(x=>x.id===CTX.perim)||{};
+      host.innerHTML = `<label for="ctx-perim">${p==='tduel'?'Répartition de référence':'Comparer avec'}
+          <select id="ctx-perim">${EP.perimetres.map(x=>`<option value="${x.id}"${x.id===CTX.perim?' selected':''}>${x.l}</option>`).join('')}</select></label>
+        <span class="info" title="${def.desc||''}. Ce réglage s'applique à toutes les pages de l'espace.">${fmt(n,0)} EPCI comparés · réglage commun à la synthèse, Se situer, Jumeaux et Duel</span>
+        <span class="src">${src}</span>`;
+      document.getElementById('ctx-perim').onchange = e=>changePerimetre(e.target.value);
+    } else {
+      host.innerHTML = `<span class="info">${p==='tcarte' ? 'La carte couvre les 1 255 EPCI de France ; les classes de couleur sont calculées sur la France entière.'
+        : 'Sources, définitions et limites des indicateurs comparés.'}</span><span class="src">${src}</span>`;
+    }
+  } else if(AVEC_ANNEE.has(p)){
+    host.innerHTML = `<label for="ctx-annee">Année
+        <input type="range" id="ctx-annee" min="${AN_MIN}" max="${AN_MAX}" step="1" value="${CTX.annee}">
+        <span class="yearval" id="ctx-annee-v">${CTX.annee}</span></label>
+      <span class="info">s'applique à l'atlas, au duel et à la carte des communes</span>
+      <span class="src">${COM.length} communes · ${AN_MIN}–${AN_MAX}</span>`;
+    document.getElementById('ctx-annee').oninput = e=>changeAnnee(+e.target.value);
+  } else {
+    host.innerHTML = `<span class="info">Millésime de référence : ${AN_REF}, dernier recensement complet</span>
+      <span class="src">${COM.length} communes · ${AN_MIN}–${AN_MAX}</span>`;
+  }
+}
+function changePerimetre(v){
+  if(!EP?.perimetres.some(x=>x.id===v)) return;
+  CTX.perim = v; jumeauSel = null;
+  AVEC_PERIMETRE.forEach(p=>{ FAIT[p]=0 });
+  barreContexte('territoires', PAGE);
+  if(AVEC_PERIMETRE.has(PAGE)){ RENDU[PAGE](); FAIT[PAGE]=1 }
+  majAdresse();
+}
+function changeAnnee(a){
+  CTX.annee = a;
+  const v = document.getElementById('ctx-annee-v'); if(v) v.textContent = a;
+  ['communes','duel'].forEach(p=>{ FAIT[p]=0 });
+  if(PAGE==='communes'||PAGE==='duel'){ RENDU[PAGE](); FAIT[PAGE]=1 }
+  if(PAGE==='carte') dessineCarte();
+  majAdresse();
+}
+
+/* --- adresse ---------------------------------------------------------------- */
 function majAdresse(){
   if(typeof history==='undefined' || !history.replaceState || !PAGE) return;
+  const esp = espaceDe(PAGE);
   const suite = PAGE==='tduel' && duelSiren ? '/'+duelSiren : '';
-  history.replaceState(null, '', '#'+espaceDe(PAGE)+'/'+PAGE+suite);
+  const q = [];
+  if(esp==='territoires' && CTX.perim!==PERIM_DEFAUT) q.push('perim='+CTX.perim);
+  if(esp==='communes' && CTX.annee!==AN_REF) q.push('annee='+CTX.annee);
+  history.replaceState(null, '', '#'+esp+'/'+PAGE+suite+(q.length?'?'+q.join('&'):''));
 }
 function pageDeAdresse(h){
-  const [esp, p, extra] = String(h||'').replace(/^#/,'').split('/');
+  const [chemin, requete] = String(h||'').replace(/^#/,'').split('?');
+  (requete||'').split('&').filter(Boolean).map(x=>x.split('=').map(decodeURIComponent)).forEach(([k,v])=>{
+    if(k==='perim' && EP?.perimetres.some(x=>x.id===v)) CTX.perim = v;
+    if(k==='annee' && +v>=AN_MIN && +v<=AN_MAX) CTX.annee = +v;
+  });
+  const [esp, p, extra] = chemin.split('/');
   if(p==='tduel' && extra && EP?.epci[extra]) duelSiren = extra;
   if(p && espaceDe(p)===esp) return p;
   if(ESPACES[esp]) return DERNIERE[esp];
   return null;
 }
+
+/* --- menu « Thématiques » --------------------------------------------------- */
+function ouvreMenu(focusPremier){
+  const b = document.getElementById('theme-btn'), m = document.getElementById('theme-menu');
+  const r = b.getBoundingClientRect();
+  m.style.left = Math.max(8, Math.min(r.left, innerWidth-230))+'px'; m.style.top = (r.bottom+4)+'px';
+  m.classList.add('ouvert'); b.setAttribute('aria-expanded','true');
+  if(focusPremier) (m.querySelector('button.on')||m.querySelector('button')).focus();
+}
+function fermeMenu(){
+  const m = document.getElementById('theme-menu'); if(!m) return;
+  m.classList.remove('ouvert'); document.getElementById('theme-btn').setAttribute('aria-expanded','false');
+}
+const menuOuvert = () => document.getElementById('theme-menu').classList.contains('ouvert');
+
 document.getElementById('nav').addEventListener('click', e=>{
-  const b=e.target.closest('button'); if(b) ouvre(b.dataset.p);
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.id==='theme-btn'){ menuOuvert() ? fermeMenu() : ouvreMenu(false); return }
+  if(b.dataset.p) ouvre(b.dataset.p);
 });
+/* clavier : flèches entre onglets, flèche bas pour ouvrir le menu, Échap pour le fermer */
+document.getElementById('nav').addEventListener('keydown', e=>{
+  const dansMenu = e.target.closest('.deroul-menu');
+  if(dansMenu){
+    const items = [...dansMenu.querySelectorAll('button')], i = items.indexOf(e.target);
+    if(e.key==='ArrowDown'){ e.preventDefault(); items[(i+1)%items.length].focus() }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); items[(i-1+items.length)%items.length].focus() }
+    else if(e.key==='Escape' || e.key==='Tab'){ fermeMenu(); document.getElementById('theme-btn').focus() }
+    return;
+  }
+  if(e.target.id==='theme-btn' && e.key==='ArrowDown'){ e.preventDefault(); ouvreMenu(true); return }
+  const barre = e.target.closest('.nav-espace'); if(!barre) return;
+  const tabs = [...barre.querySelectorAll(':scope > button, :scope > .deroulant > .deroul-btn')];
+  const i = tabs.indexOf(e.target); if(i<0) return;
+  const cible = {ArrowRight:i+1, ArrowLeft:i-1, Home:0, End:tabs.length-1}[e.key];
+  if(cible==null) return;
+  e.preventDefault(); fermeMenu(); tabs[(cible+tabs.length)%tabs.length].focus();
+});
+addEventListener('click', e=>{ if(menuOuvert() && !e.target.closest('.deroulant')) fermeMenu() });
+addEventListener('scroll', ()=>{ if(menuOuvert()) fermeMenu() }, {passive:true});
+
 document.getElementById('espaces').addEventListener('click', e=>{
   const b=e.target.closest('button'); if(b) ouvre(DERNIERE[b.dataset.espace]);
 });
 addEventListener('hashchange', ()=>{ const p=pageDeAdresse(location.hash); if(p && p!==PAGE) ouvre(p, true) });
 
+/* --- actions : copier le lien, imprimer -------------------------------------- */
+function copierLien(){
+  const b = document.getElementById('act-lien'), url = location.href;
+  const ok = ()=>{ b.textContent = 'Lien copié'; b.classList.add('copie-ok');
+    setTimeout(()=>{ b.textContent = 'Copier le lien'; b.classList.remove('copie-ok') }, 2000) };
+  if(navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(ok, ()=>copieSecours(url, ok));
+  else copieSecours(url, ok);
+}
+function copieSecours(url, ok){
+  const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select();
+  try{ document.execCommand('copy'); ok() }catch(_){ /* l'adresse reste visible dans la barre du navigateur */ }
+  t.remove();
+}
+document.getElementById('act-lien').onclick = copierLien;
+document.getElementById('act-print').onclick = ()=>{ if(typeof print==='function') print() };
+
 let tRedim;
 addEventListener('resize', ()=>{
   clearTimeout(tRedim);
+  fermeMenu();
   tRedim = setTimeout(()=>{
     RENDU[PAGE] && RENDU[PAGE]();
     if(LMAP) LMAP.resize();
@@ -72,12 +194,6 @@ addEventListener('resize', ()=>{
 });
 
 function initSliders(){
-  [['atlas-annee',2023],['duel-annee',2023],['map-annee',2023]].forEach(([id,def])=>{
-    const s=document.getElementById(id);
-    s.min=AN_MIN; s.max=AN_MAX; s.value=def; s.step=1;
-    document.getElementById(id+'-v').textContent = def;
-  });
-  document.getElementById('atlas-annee').oninput = pageAtlas;
   document.getElementById('atlas-filtre').oninput = pageAtlas;
   document.getElementById('atlas-csv').onclick = exportCSV;
   document.querySelectorAll('[data-vue]').forEach(b=>b.onclick=()=>{
@@ -90,7 +206,6 @@ function initSliders(){
   a.innerHTML=opts; b.innerHTML=opts;
   a.value='14117'; b.value='14225';
   a.onchange=b.onchange=pageDuel;
-  document.getElementById('duel-annee').oninput = pageDuel;
   initSituer();
   initJumeaux();
   initSyntheseComparee();
@@ -100,7 +215,7 @@ function initSliders(){
 initSliders();
 function compteurs(esp){
   document.getElementById('data-counts').innerHTML = esp==='territoires' && EP
-    ? `${NF.format(Object.keys(EP.epci).length)} EPCI comparés · ${EP_RATIOS.length} indicateurs<br>${EP_THEMES.length} thèmes · même calcul pour tous`
-    : `${COM.length} communes · ${AN_MIN}–${AN_MAX}<br>${Object.keys(DATA.indicateurs).length} indicateurs communaux renseignés · ${NF.format(DATA.nb_valeurs)} valeurs`;
+    ? `${NF.format(Object.keys(EP.epci).length)} EPCI comparés · ${EP_RATIOS.length} indicateurs · ${EP_THEMES.length} thèmes · même calcul pour tous.`
+    : `${COM.length} communes · ${AN_MIN}–${AN_MAX} · ${Object.keys(DATA.indicateurs).length} indicateurs communaux renseignés · ${NF.format(DATA.nb_valeurs)} valeurs.`;
 }
 ouvre(pageDeAdresse(typeof location!=='undefined' ? location.hash : '') || 'tsynthese', true);

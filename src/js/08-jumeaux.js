@@ -16,7 +16,7 @@ function poidsJumeaux(){
 function pageJumeaux(){
   const host = document.getElementById('jum-liste');
   if(!EP){ host.innerHTML = '<p class="flag"><b>Base EPCI indisponible.</b> Lancer fetch_insee.py puis build_epci.py.</p>'; return }
-  const perim = document.getElementById('jum-perim').value || 'france';
+  const perim = CTX.perim;
   const liste = epJumeaux(perim, poidsJumeaux(), 10);
   if(!liste.length){ host.innerHTML = '<p class="flag">Aucun EPCI comparable avec ces réglages : remettre au moins un thème à un poids non nul.</p>'; return }
   if(!liste.some(j=>j.siren===jumeauSel)) jumeauSel = liste[0].siren;
@@ -44,7 +44,7 @@ function detailJumeau(perim, j){
 }
 
 function csvJumeaux(){
-  const perim = document.getElementById('jum-perim').value || 'france', poids = poidsJumeaux();
+  const perim = CTX.perim, poids = poidsJumeaux();
   const rows = [['rang','siren','territoire','nature','departement','population','perimetre','ecart_global',
     'id_ratio','libelle','periode','valeur_ncpa','valeur_epci','ecart_sigma','poids_theme','source','extraction']];
   epJumeaux(perim, poids, 10).forEach((j,i)=>{ const e = EP.epci[j.siren];
@@ -58,10 +58,6 @@ function csvJumeaux(){
 
 function initJumeaux(){
   if(!EP) return;
-  const s = document.getElementById('jum-perim');
-  s.innerHTML = EP.perimetres.map(p=>`<option value="${p.id}">${p.l}</option>`).join('');
-  s.value = 'france';
-  s.onchange = ()=>{ jumeauSel = null; pageJumeaux() };
   document.getElementById('jum-poids').innerHTML = EP_THEMES.map((t,i)=>
     `<div class="field"><label for="jum-poids-${i}">${t}</label>
       <div style="display:flex;align-items:center;gap:9px"><input type="range" id="jum-poids-${i}" min="0" max="2" step="0.5" value="${epPoidsDefaut(t)}" style="width:110px">
@@ -72,5 +68,5 @@ function initJumeaux(){
     pageJumeaux();
   };
   document.getElementById('jum-csv').onclick = ()=>
-    telecharger(`observatoire_NCPA_jumeaux_${s.value||'france'}.csv`, csvJumeaux());
+    telecharger(`observatoire_NCPA_jumeaux_${CTX.perim}.csv`, csvJumeaux());
 }

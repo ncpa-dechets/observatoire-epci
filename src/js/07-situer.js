@@ -33,7 +33,7 @@ function positionTexte(pct){
 function pageSituer(){
   const host = document.getElementById('situer-corps');
   if(!EP){ host.innerHTML = '<p class="flag"><b>Base EPCI indisponible.</b> Lancer fetch_insee.py puis build_epci.py.</p>'; return }
-  const perim = document.getElementById('situer-perim').value || 'tour';
+  const perim = CTX.perim;
   const membres = epMembres(perim), n = membres.length;
   const def = EP.perimetres.find(p=>p.id===perim)||{};
   const ncpa = EP.epci[EP_NCPA];
@@ -113,7 +113,7 @@ function faceAgglo(){
 }
 
 function csvSituer(){
-  const perim = document.getElementById('situer-perim').value || 'tour';
+  const perim = CTX.perim;
   const membres = epMembres(perim);
   const rows = [['siren','territoire','nature','departement','perimetre','id_ratio','libelle','periode','unite',
     'valeur','mediane_perimetre','rang','nb_epci','percentile','source','extraction']];
@@ -129,11 +129,7 @@ function csvSituer(){
 }
 
 function initSituer(){
-  const s = document.getElementById('situer-perim');
   if(!EP) return;
-  s.innerHTML = EP.perimetres.map(p=>`<option value="${p.id}">${p.l}</option>`).join('');
-  s.value = 'tour';
-  s.onchange = pageSituer;
   document.getElementById('situer-csv').onclick = ()=>
-    telecharger(`observatoire_NCPA_situer_${s.value||'tour'}.csv`, csvSituer());
+    telecharger(`observatoire_NCPA_situer_${CTX.perim}.csv`, csvSituer());
 }

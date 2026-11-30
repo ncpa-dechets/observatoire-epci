@@ -1,6 +1,8 @@
 # Observatoire territorial — Normandie-Cabourg-Pays d'Auge
 
-Observatoire en deux espaces, accessibles par le sélecteur en tête du menu :
+Observatoire en deux espaces, choisis en haut de page ; chaque espace a sa ligne d'onglets et,
+dessous, une barre de réglages commune à ses pages (périmètre de comparaison d'un côté, année
+de l'autre) :
 
 - **Parmi les territoires** (ouverture du site) : NCPA comparée aux 1 255 EPCI de France sur
   32 indicateurs et 7 thèmes (démographie, logement, économie, rayonnement, tourisme, revenus,
@@ -9,8 +11,9 @@ Observatoire en deux espaces, accessibles par le sélecteur en tête du menu :
 - **De l'intérieur** : les 38 communes — démographie, logement, construction, emploi, capacité
   d'accueil touristique, revenus, atlas, carte.
 
-Chaque page a une adresse propre (`#territoires/jumeaux`, `#territoires/tduel/<SIREN>`,
-`#communes/demo`…) que l'on peut envoyer telle quelle. Une ressource partagée
+Chaque page a une adresse propre, réglages compris (`#territoires/jumeaux?perim=ca`,
+`#territoires/tduel/<SIREN>`, `#communes/carte?annee=2015`…), que le bouton « Copier le lien »
+place dans le presse-papiers. Une ressource partagée
 pour éclairer les décisions, construite à partir de sources ouvertes et documentée pour
 que chaque chiffre puisse être retracé jusqu'à son origine.
 

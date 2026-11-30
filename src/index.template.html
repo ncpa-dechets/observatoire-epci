@@ -18,7 +18,6 @@
   --craie:#FFFFFF;
   --trait:#E2DED5;
   --ombre:0 1px 2px rgba(27,33,31,.06), 0 4px 14px rgba(27,33,31,.05);
-  --rail:264px;
   --accent:var(--rouge); --accent-clair:var(--rouge-clair);
 }
 .shell.espace-territoires{--accent:var(--maree); --accent-clair:var(--maree-clair)}
@@ -35,48 +34,58 @@ h1,h2,h3{margin:0; font-weight:600; letter-spacing:-.015em}
 a{color:var(--maree)}
 
 /* ---------- ossature ---------- */
-.shell{display:flex; min-height:100vh}
-.rail{
-  width:var(--rail); flex:0 0 var(--rail);
-  background:var(--craie); border-right:1px solid var(--trait);
-  position:sticky; top:0; height:100vh; overflow-y:auto;
-  display:flex; flex-direction:column;
-}
-.rail-head{padding:20px 20px 16px; border-top:4px solid var(--accent)}
+.shell{min-height:100vh; display:flex; flex-direction:column}
 .eyebrow{
   font-size:10.5px; letter-spacing:.16em; text-transform:uppercase;
   color:var(--accent); font-weight:700;
 }
-.rail-head h1{font-size:19px; margin-top:6px; line-height:1.2}
-.rail-head p{margin:6px 0 0; font-size:12.5px; color:var(--ardoise)}
-.nav{padding:6px 10px 18px; flex:1}
-.nav-group{
-  font-size:10px; letter-spacing:.14em; text-transform:uppercase;
-  color:#9AA3A2; padding:14px 10px 6px; font-weight:700;
-}
-.nav button{
-  display:flex; align-items:center; gap:9px; width:100%;
-  background:none; border:0; text-align:left; cursor:pointer;
-  font:inherit; font-size:14px; color:var(--encre);
-  padding:7px 10px; border-radius:6px; margin-bottom:1px;
-}
-.nav button:hover{background:var(--sable)}
-.nav button.on{background:var(--accent-clair); color:var(--accent); font-weight:600}
-.nav button .dot{width:6px; height:6px; border-radius:50%; background:var(--trait); flex:0 0 6px}
-.nav button.on .dot{background:var(--accent)}
-.espaces{display:flex; flex-direction:column; gap:6px; padding:0 12px 6px}
-.espaces button{font:inherit; text-align:left; cursor:pointer; border:1px solid var(--trait); background:var(--sable);
-  border-radius:9px; padding:9px 12px; color:var(--encre); display:block; width:100%}
-.espaces button b{display:block; font-size:14px}
-.espaces button span{display:block; font-size:11.5px; color:var(--ardoise); margin-top:1px}
-.espaces button:hover{border-color:var(--accent)}
-.espaces button.on{background:var(--accent); border-color:var(--accent); color:#fff}
-.espaces button.on span{color:rgba(255,255,255,.85)}
-.nav-espace{display:none}
-.nav-espace.on{display:block}
-.rail-foot{padding:14px 20px 20px; border-top:1px solid var(--trait); font-size:11.5px; color:var(--ardoise)}
 
-.main{flex:1; min-width:0; padding:26px 30px 70px; max-width:1500px}
+/* ---------- en-tête : espaces, onglets, réglages ---------- */
+.entete{position:sticky; top:0; z-index:50; background:var(--craie); border-top:4px solid var(--accent);
+  border-bottom:1px solid var(--trait); box-shadow:0 1px 0 rgba(27,33,31,.03)}
+.entete-1{display:flex; align-items:center; gap:22px; padding:10px 30px 8px; max-width:1560px}
+.marque{line-height:1.2; flex:0 0 auto}
+.marque b{display:block; font-size:16px; font-weight:600; letter-spacing:-.01em}
+.marque span{font-size:12px; color:var(--ardoise)}
+.espaces{display:flex; gap:3px; padding:3px; background:var(--sable); border:1px solid var(--trait); border-radius:9px}
+.espaces button{font:inherit; font-size:14px; cursor:pointer; border:1px solid transparent; background:none;
+  border-radius:7px; padding:6px 14px; color:var(--ardoise); white-space:nowrap}
+.espaces button:hover{color:var(--encre)}
+.espaces button.on{background:var(--craie); border-color:var(--trait); color:var(--accent); font-weight:600;
+  box-shadow:0 1px 2px rgba(27,33,31,.08)}
+.actions{margin-left:auto; display:flex; gap:6px}
+.actions button{font:inherit; font-size:12.5px; cursor:pointer; background:var(--craie); color:var(--ardoise);
+  border:1px solid var(--trait); border-radius:6px; padding:5px 10px; white-space:nowrap}
+.actions button:hover{border-color:var(--accent); color:var(--accent)}
+.onglets{padding:0 30px; max-width:1560px}
+.nav-espace{display:none; align-items:flex-end; gap:2px; overflow-x:auto; scrollbar-width:thin}
+.nav-espace.on{display:flex}
+.onglets button{font:inherit; font-size:14px; background:none; border:0; border-bottom:2px solid transparent;
+  padding:9px 12px 8px; color:var(--ardoise); cursor:pointer; white-space:nowrap}
+.onglets button:hover{color:var(--encre)}
+.onglets button.on{color:var(--encre); font-weight:600; border-bottom-color:var(--accent)}
+.onglets button:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+.onglets .sep{flex:0 0 1px; width:1px; height:18px; background:var(--trait); margin:0 8px 10px}
+.onglets .droite{margin-left:auto}
+.deroulant{position:relative}
+.deroul-menu{display:none; position:fixed; z-index:60; background:var(--craie); border:1px solid var(--trait);
+  border-radius:8px; padding:5px; min-width:210px; box-shadow:0 8px 24px rgba(27,33,31,.12)}
+.deroul-menu.ouvert{display:block}
+.deroul-menu button{display:block; width:100%; text-align:left; border:0; border-radius:6px; padding:7px 10px}
+.deroul-menu button:hover,.deroul-menu button:focus-visible{background:var(--sable); outline:0}
+.deroul-menu button.on{background:var(--accent-clair); color:var(--accent); border:0}
+.deroul-btn .cour{color:var(--accent)}
+.contexte{display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:7px 30px; background:var(--sable);
+  border-top:1px solid var(--trait); font-size:13px; color:var(--ardoise); max-width:none}
+.contexte label{display:flex; align-items:center; gap:8px; font-size:11px; letter-spacing:.08em; text-transform:uppercase; font-weight:700}
+.contexte select{font-size:13.5px; padding:4px 8px}
+.contexte .info{font-size:12.5px}
+.contexte .src{margin-left:auto; font-size:12px}
+.contexte input[type=range]{width:200px}
+.pied{padding:18px 30px 30px; font-size:12px; color:var(--ardoise); border-top:1px solid var(--trait); max-width:1560px}
+.copie-ok{color:var(--vert-fonce)!important; border-color:var(--vert-fonce)!important}
+
+.main{flex:1; min-width:0; padding:24px 30px 50px; max-width:1560px; width:100%}
 .page{display:none}
 .page.on{display:block; animation:fade .22s ease}
 @keyframes fade{from{opacity:0; transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -179,7 +188,7 @@ table.jumeaux td{vertical-align:middle}
 .jum-mini:hover{color:var(--maree)}
 .jum-mini:last-child{border-bottom:0}
 @media print{
-  .rail,.ctrls,.btn,#tip{display:none!important}
+  .entete,.pied,.ctrls,.btn,#tip{display:none!important}
   .shell{display:block} .main{padding:0; max-width:none}
   .page{display:none!important} .page.on{display:block!important; animation:none}
   .card,.kpi{box-shadow:none; break-inside:avoid}
@@ -206,12 +215,17 @@ svg{display:block; width:100%; height:auto; overflow:visible}
 .drop.over{border-color:var(--rouge); background:var(--rouge-clair)}
 .hm-cell{stroke:#fff; stroke-width:1}
 @media(max-width:900px){
-  .shell{flex-direction:column}
-  .rail{width:100%; height:auto; position:static; flex:0 0 auto; border-right:0; border-bottom:1px solid var(--trait)}
-  .nav{display:flex; flex-wrap:wrap; gap:4px}
-  .nav-group{display:none}
-  .nav button{width:auto}
-  .main{padding:18px 14px 60px}
+  .entete{position:static}
+  .contexte .info{display:none}
+  .entete-1{flex-wrap:wrap; gap:8px 14px; padding:8px 14px 6px}
+  .marque span{display:none}
+  .espaces{order:3; width:100%}
+  .espaces button{flex:1; padding:6px 8px; font-size:13.5px}
+  .onglets,.contexte{padding-left:14px; padding-right:14px}
+  .onglets button{padding:9px 9px 8px; font-size:13.5px}
+  .contexte .src{display:none}
+  .main{padding:18px 14px 50px}
+  .pied{padding:16px 14px 24px}
   .rub-lab{width:104px; flex:0 0 104px}
   .rub-val{width:84px; flex:0 0 84px}
 }
@@ -221,53 +235,55 @@ svg{display:block; width:100%; height:auto; overflow:visible}
 </head>
 <body>
 <div class="shell">
-<aside class="rail">
-  <div class="rail-head">
-    <div class="eyebrow" id="rail-eyebrow">Observatoire territorial</div>
-    <h1>Normandie Cabourg<br>Pays d'Auge</h1>
-    <p id="data-counts"></p>
+<header class="entete">
+  <div class="entete-1">
+    <div class="marque"><b>Observatoire NCPA</b><span>Normandie-Cabourg-Pays d'Auge</span></div>
+    <div class="espaces" id="espaces" role="tablist" aria-label="Espaces du site">
+      <button data-espace="territoires" role="tab" title="NCPA comparée aux 1 255 EPCI de France">Parmi les territoires</button>
+      <button data-espace="communes" role="tab" title="Les 38 communes de NCPA">De l'intérieur</button>
+    </div>
+    <div class="actions">
+      <button id="act-lien" title="Copier l'adresse de cette page, avec ses réglages">Copier le lien</button>
+      <button id="act-print" title="Imprimer cette page">Imprimer</button>
+    </div>
   </div>
-  <div class="espaces" id="espaces" role="tablist" aria-label="Espaces du site">
-    <button data-espace="territoires" role="tab"><b>Parmi les territoires</b><span>NCPA comparée aux EPCI de France</span></button>
-    <button data-espace="communes" role="tab"><b>De l'intérieur</b><span>Les 38 communes de NCPA</span></button>
-  </div>
-  <nav class="nav" id="nav">
-  <div class="nav-espace" data-espace="territoires">
-    <div class="nav-group">Lecture d'ensemble</div>
-    <button data-p="tsynthese"><i class="dot"></i>Synthèse comparative</button>
-    <div class="nav-group">Comparer</div>
-    <button data-p="situer"><i class="dot"></i>Se situer</button>
-    <button data-p="jumeaux"><i class="dot"></i>EPCI jumeaux</button>
-    <button data-p="tduel"><i class="dot"></i>Duel avec un EPCI</button>
-    <button data-p="tcarte"><i class="dot"></i>Carte des EPCI</button>
-    <div class="nav-group">Coulisses</div>
-    <button data-p="tmethode"><i class="dot"></i>Méthode des comparaisons</button>
-  </div>
-  <div class="nav-espace" data-espace="communes">
-    <div class="nav-group">Lecture d'ensemble</div>
-    <button data-p="synthese"><i class="dot"></i>Synthèse</button>
-    <div class="nav-group">Thématiques</div>
-    <button data-p="demo"><i class="dot"></i>Démographie</button>
-    <button data-p="logement"><i class="dot"></i>Parc de logements</button>
-    <button data-p="construction"><i class="dot"></i>Construction neuve</button>
-    <button data-p="emploi"><i class="dot"></i>Emploi &amp; activité</button>
-    <button data-p="tourisme"><i class="dot"></i>Capacité d'accueil</button>
-    <button data-p="revenus"><i class="dot"></i>Revenus</button>
-    <div class="nav-group">Comparaisons</div>
-    <button data-p="communes"><i class="dot"></i>Atlas des communes</button>
-    <button data-p="duel"><i class="dot"></i>Comparer 2 communes</button>
-    <button data-p="carte"><i class="dot"></i>Carte</button>
-    <div class="nav-group">Coulisses</div>
-    <button data-p="donnees"><i class="dot"></i>Données &amp; méthode</button>
-  </div>
+  <nav class="onglets" id="nav" aria-label="Pages">
+    <div class="nav-espace" data-espace="territoires" role="tablist">
+      <button data-p="tsynthese" role="tab">Synthèse</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button data-p="situer" role="tab">Se situer</button>
+      <button data-p="jumeaux" role="tab">EPCI jumeaux</button>
+      <button data-p="tduel" role="tab">Duel</button>
+      <button data-p="tcarte" role="tab">Carte</button>
+      <button data-p="tmethode" role="tab" class="droite">Méthode</button>
+    </div>
+    <div class="nav-espace" data-espace="communes" role="tablist">
+      <button data-p="synthese" role="tab">Synthèse</button>
+      <span class="sep" aria-hidden="true"></span>
+      <div class="deroulant">
+        <button class="deroul-btn" id="theme-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="theme-menu">Thématiques<span class="cour" id="theme-cour"></span> ▾</button>
+        <div class="deroul-menu" id="theme-menu" role="menu" aria-label="Thématiques">
+          <button data-p="demo" role="menuitem">Démographie</button>
+          <button data-p="logement" role="menuitem">Parc de logements</button>
+          <button data-p="construction" role="menuitem">Construction neuve</button>
+          <button data-p="emploi" role="menuitem">Emploi &amp; activité</button>
+          <button data-p="tourisme" role="menuitem">Capacité d'accueil</button>
+          <button data-p="revenus" role="menuitem">Revenus</button>
+        </div>
+      </div>
+      <button data-p="communes" role="tab">Atlas</button>
+      <button data-p="duel" role="tab">Comparer 2 communes</button>
+      <button data-p="carte" role="tab">Carte</button>
+      <button data-p="donnees" role="tab" class="droite">Méthode</button>
+    </div>
   </nav>
-  <div class="rail-foot">Sources : données communales et revenus EPCI publiés par l'INSEE.<br>Les années d'observation sont distinctes de la date de construction du site.<br><span id="build-info"></span></div>
-</aside>
+  <div class="contexte" id="contexte" aria-label="Réglages de la page"></div>
+</header>
 
 <main class="main">
 
 <!-- ======================= SYNTHÈSE ======================= -->
-<section class="page on" id="p-synthese">
+<section class="page" id="p-synthese">
   <div class="page-head">
     <div class="eyebrow">Lecture d'ensemble</div>
     <h2>Population permanente et capacité d'hébergement théorique</h2>
@@ -387,8 +403,6 @@ svg{display:block; width:100%; height:auto; overflow:visible}
   <div class="page-head"><div class="eyebrow">Comparaisons</div><h2>Atlas des communes</h2>
   <p class="lede">Les valeurs communales et les agrégats de l'EPCI, avec leur statut et leurs millésimes. L'écart au survol se rapporte à la médiane des communes renseignées. Cliquez un en-tête de colonne pour trier.</p></div>
   <div class="ctrls">
-    <div class="field"><label for="atlas-annee">Année</label>
-      <div style="display:flex;align-items:center;gap:9px"><input type="range" id="atlas-annee"><span class="yearval" id="atlas-annee-v"></span></div></div>
     <div class="field"><label for="atlas-filtre">Filtrer une commune</label><input type="text" id="atlas-filtre" placeholder="Cabourg, Dives…"></div>
     <div class="field"><label>Vue</label>
       <div style="display:flex;gap:6px">
@@ -408,8 +422,6 @@ svg{display:block; width:100%; height:auto; overflow:visible}
   <div class="ctrls">
     <div class="field"><label for="duel-a">Commune A</label><select id="duel-a"></select></div>
     <div class="field"><label for="duel-b">Commune B</label><select id="duel-b"></select></div>
-    <div class="field"><label for="duel-annee">Année</label>
-      <div style="display:flex;align-items:center;gap:9px"><input type="range" id="duel-annee"><span class="yearval" id="duel-annee-v"></span></div></div>
   </div>
   <div class="grid g2" id="duel-kpi" style="margin-bottom:16px"></div>
   <div class="card"><h3>Profil comparé <span class="sub">position de chaque commune sur l'amplitude observée dans l'EPCI</span></h3><div id="c-duel-profil"></div>
@@ -423,8 +435,6 @@ svg{display:block; width:100%; height:auto; overflow:visible}
   <p class="lede">Le fond communal IGN des 38 communes est embarqué dans ce fichier : les contours restent affichés hors connexion, seuls les fonds Positron et orthophoto nécessitent internet. Vous pouvez charger un autre fond à tout moment.</p></div>
   <div class="ctrls">
     <div class="field"><label for="map-ind">Indicateur</label><select id="map-ind"></select></div>
-    <div class="field"><label for="map-annee">Année</label>
-      <div style="display:flex;align-items:center;gap:9px"><input type="range" id="map-annee"><span class="yearval" id="map-annee-v"></span></div></div>
     <div class="field"><label for="map-fond">Fond</label><select id="map-fond"><option value="plan">Positron (OpenFreeMap)</option><option value="sat">Orthophoto IGN</option></select></div>
     <div class="field"><label>&nbsp;</label><button class="btn" id="map-reset">Charger un autre fond</button></div>
   </div>
@@ -441,11 +451,7 @@ svg{display:block; width:100%; height:auto; overflow:visible}
 <section class="page" id="p-tsynthese">
   <div class="page-head"><div class="eyebrow">Lecture d'ensemble</div><h2>NCPA parmi les intercommunalités</h2>
   <p class="lede">Ce qui distingue Normandie-Cabourg-Pays d'Auge des autres EPCI, en quelques chiffres tirés des mêmes sources pour toute la France. Les messages sont rédigés automatiquement à partir des données : ils changent avec le périmètre choisi et à chaque mise à jour.</p></div>
-  <div class="ctrls">
-    <div class="field"><label for="ts-perim">Comparer avec</label><select id="ts-perim"></select></div>
-    <div class="field"><label>&nbsp;</label><button class="btn" id="ts-print">Imprimer cette page</button></div>
-  </div>
-  <div class="grid g4" id="ts-kpi" style="margin-bottom:16px"></div>
+    <div class="grid g4" id="ts-kpi" style="margin-bottom:16px"></div>
   <div class="card"><h3>Ce qu'il faut retenir <span class="sub" id="ts-sous-titre"></span></h3><div id="ts-messages"></div></div>
   <div class="grid g2">
     <div class="card"><h3>Ses plus proches jumeaux <span class="sub">profil du territoire, finances exclues, France entière</span></h3><div id="ts-jumeaux"></div></div>
@@ -460,7 +466,6 @@ svg{display:block; width:100%; height:auto; overflow:visible}
   <p class="lede">Choisissez n'importe quel EPCI de France, ou l'un des voisins du Calvados. Chaque indicateur est placé sur la répartition du périmètre choisi ; l'écart est exprimé en écarts-types de ce périmètre.</p></div>
   <div class="ctrls">
     <div class="field"><label for="td-choix">EPCI à comparer</label><input type="text" id="td-choix" list="td-liste" placeholder="Tapez un nom : Lisieux, Honfleur…" style="width:340px"><datalist id="td-liste"></datalist></div>
-    <div class="field"><label for="td-perim">Répartition de référence</label><select id="td-perim"></select></div>
     <div class="field"><label>&nbsp;</label><button class="btn" id="td-csv">Exporter en CSV</button></div>
   </div>
   <div class="field" style="margin:-4px 0 16px"><label>Voisins du Calvados</label><div class="chips" id="td-voisins"></div></div>
@@ -493,7 +498,6 @@ svg{display:block; width:100%; height:auto; overflow:visible}
   <div class="page-head"><div class="eyebrow">Comparer</div><h2>Situer NCPA parmi les EPCI</h2>
   <p class="lede">Une trentaine d'indicateurs (INSEE et OFGL), calculés de la même façon pour tous les EPCI de France. Choisissez le périmètre de comparaison : NCPA y est toujours placée pour pouvoir la situer. Le rang 1 correspond à la valeur la plus élevée.</p></div>
   <div class="ctrls">
-    <div class="field"><label for="situer-perim">Comparer avec</label><select id="situer-perim"></select></div>
     <div class="field"><label>&nbsp;</label><button class="btn" id="situer-csv">Exporter en CSV</button></div>
   </div>
   <div class="grid g4" id="situer-kpi" style="margin-bottom:16px"></div>
@@ -506,7 +510,6 @@ svg{display:block; width:100%; height:auto; overflow:visible}
   <div class="page-head"><div class="eyebrow">Comparer</div><h2>Les EPCI qui ressemblent le plus à NCPA</h2>
   <p class="lede">Chaque indicateur est ramené à un score z sur le périmètre choisi (les tailles en logarithme), puis l'écart à NCPA est mesuré par une distance pondérée : chaque thème pèse autant, quel que soit son nombre d'indicateurs. Les finances sont exclues par défaut (poids 0) : la ressemblance porte sur le territoire, et les finances servent ensuite à se comparer entre jumeaux. Faites varier les poids pour voir ce qui change. Cliquez une ligne pour le détail.</p></div>
   <div class="ctrls">
-    <div class="field"><label for="jum-perim">Chercher parmi</label><select id="jum-perim"></select></div>
     <div id="jum-poids" style="display:flex;gap:14px;flex-wrap:wrap"></div>
     <div class="field"><label>&nbsp;</label><div style="display:flex;gap:6px"><button class="btn" id="jum-reset">Poids par défaut</button><button class="btn" id="jum-csv">Exporter en CSV</button></div></div>
   </div>
@@ -529,6 +532,7 @@ svg{display:block; width:100%; height:auto; overflow:visible}
   <div class="card"><h3>Sources mobilisées</h3><div id="tbl-sources"></div></div>
 </section>
 
+<footer class="pied"><span id="data-counts"></span><br>Les années d'observation sont distinctes de la date de construction du site. <span id="build-info"></span></footer>
 </main>
 </div>
 <div class="tip" id="tip"></div>

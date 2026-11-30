@@ -31,7 +31,7 @@ function pageDuelEPCI(){
   const choisi = sirenDeChoix(document.getElementById('td-choix').value);
   if(choisi) duelSiren = choisi;
   if(!duelSiren || !EP.epci[duelSiren]) duelSiren = EP.epci[DUEL_DEFAUT] ? DUEL_DEFAUT : voisinsCalvados()[0];
-  const perim = document.getElementById('td-perim').value || 'france', e = EP.epci[duelSiren];
+  const perim = CTX.perim, e = EP.epci[duelSiren];
   document.querySelectorAll('#td-voisins .chip').forEach(c=>c.classList.toggle('on', c.dataset.siren===duelSiren));
   if(document.getElementById('td-choix').value!==epLibelleChoix(duelSiren)) document.getElementById('td-choix').value = epLibelleChoix(duelSiren);
   if(PAGE==='tduel') majAdresse();
@@ -47,7 +47,7 @@ function pageDuelEPCI(){
 }
 
 function csvDuel(){
-  const perim = document.getElementById('td-perim').value || 'france', s = duelSiren, membres = epMembres(perim);
+  const perim = CTX.perim, s = duelSiren, membres = epMembres(perim);
   const rows = [['siren_ncpa','siren_compare','territoire_compare','perimetre','id_ratio','libelle','periode','unite',
     'valeur_ncpa','valeur_compare','ecart_sigma','mediane_perimetre','source','extraction']];
   EP_RATIOS.forEach(r=>rows.push([EP_NCPA, s, EP.epci[s].n, epLibPerim(perim), r.id, r.l, r.per, r.u,
@@ -60,10 +60,6 @@ function initDuelEPCI(){
   if(!EP) return;
   document.getElementById('td-liste').innerHTML = Object.keys(EP.epci).filter(s=>s!==EP_NCPA)
     .sort((a,b)=>EP.epci[a].n.localeCompare(EP.epci[b].n,'fr')).map(s=>`<option value="${epLibelleChoix(s)}">`).join('');
-  const p = document.getElementById('td-perim');
-  p.innerHTML = EP.perimetres.map(x=>`<option value="${x.id}">${x.l}</option>`).join('');
-  p.value = 'france';
-  p.onchange = pageDuelEPCI;
   const c = document.getElementById('td-choix');
   c.onchange = ()=>{ if(sirenDeChoix(c.value)) pageDuelEPCI() };
   const v = document.getElementById('td-voisins');

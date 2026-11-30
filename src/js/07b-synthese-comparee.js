@@ -33,7 +33,7 @@ function kpiRang(id, perim, etiquette){
 function pageSyntheseComparee(){
   const corps = document.getElementById('ts-messages');
   if(!EP){ corps.innerHTML = '<p class="flag"><b>Base EPCI indisponible.</b></p>'; return }
-  const perim = document.getElementById('ts-perim').value || 'tour', lib = epLibPerim(perim);
+  const perim = CTX.perim, lib = epLibPerim(perim);
   const n = epMembres(perim).length;
   document.getElementById('ts-sous-titre').textContent = `comparée aux ${fmt(n,0)} EPCI du périmètre « ${lib} »`;
 
@@ -69,11 +69,4 @@ function pageSyntheseComparee(){
     ' — détail des calculs dans <a href="#territoires/tmethode">Méthode des comparaisons</a>.';
 }
 
-function initSyntheseComparee(){
-  if(!EP) return;
-  const s = document.getElementById('ts-perim');
-  s.innerHTML = EP.perimetres.map(p=>`<option value="${p.id}">${p.l}</option>`).join('');
-  s.value = 'tour';
-  s.onchange = pageSyntheseComparee;
-  document.getElementById('ts-print').onclick = ()=>{ if(typeof print==='function') print() };
-}
+function initSyntheseComparee(){}
