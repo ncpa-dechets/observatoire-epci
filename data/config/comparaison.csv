@@ -1,0 +1,17 @@
+id,libelle,court,theme,unite,decimales,echelle,type,num,num_moins,den,facteur,periode,periode_ref
+POP,Population municipale,Population,Démographie,hab.,0,log,valeur,DS_RP_SERIE_HISTORIQUE.POP,,,,2023,
+DENS,Densité de population,Densité,Démographie,hab./km²,0,log,ratio,DS_RP_SERIE_HISTORIQUE.POP,,DS_RP_SERIE_HISTORIQUE.SUP,1,2023,
+TCAM_POP,Croissance annuelle de la population 2012–2023,Croissance pop.,Démographie,%/an,2,lin,tcam,DS_RP_SERIE_HISTORIQUE.POP,,,,2023,2012
+SOLDE_NAT,Solde naturel annuel moyen 2021–2024 pour 1 000 habitants,Solde naturel,Démographie,‰,1,lin,solde,DS_ETAT_CIVIL_NAIS_COMMUNES.LVB,DS_ETAT_CIVIL_DECES_COMMUNES.DTH,DS_RP_SERIE_HISTORIQUE.POP,1000,2021|2022|2023|2024,2023
+PART_1564,Part des 15–64 ans dans la population,15–64 ans,Démographie,%,1,lin,ratio,DS_RP_EMPLOI_LR_PRINC.POP_AGE_Y15T64,,DS_RP_SERIE_HISTORIQUE.POP,100,2023,
+TX_RS,Part des résidences secondaires et logements occasionnels,% rés. secondaires,Logement,%,1,lin,ratio,DS_RP_LOGEMENT_PRINC.DWELLINGS_OCS_DW_SEC_DW_OCC,,DS_RP_LOGEMENT_PRINC.DWELLINGS,100,2023,
+TX_VAC,Part des logements vacants,% vacants,Logement,%,1,lin,ratio,DS_RP_LOGEMENT_PRINC.DWELLINGS_OCS_DW_VAC,,DS_RP_LOGEMENT_PRINC.DWELLINGS,100,2023,
+TX_PROP,Part des résidences principales occupées par leur propriétaire,% propriétaires,Logement,%,1,lin,ratio,DS_RP_LOGEMENT_PRINC.DWELLINGS_OCS_DW_MAIN_TSH_100,,DS_RP_LOGEMENT_PRINC.DWELLINGS_OCS_DW_MAIN,100,2023,
+TCAM_LOG,Croissance annuelle du parc de logements 2012–2023,Croissance parc,Logement,%/an,2,lin,tcam,DS_RP_LOGEMENT_PRINC.DWELLINGS,,,,2023,2012
+EMP_1564,Emplois salariés au lieu de travail pour 100 habitants de 15–64 ans,Emplois sal./100 hab.,Économie,emplois/100 hab.,1,lin,ratio,DS_RP_EMPLOI_LT_PRINC.NBEMP_EMPFORM_2,,DS_RP_EMPLOI_LR_PRINC.POP_AGE_Y15T64,100,2023,
+ETAB_1000,Établissements pour 1 000 habitants (2024),Établ./1 000 hab.,Économie,établ./1000 hab.,1,lin,ratio,DS_FLORES_A5.UNIT_LOC,,DS_RP_SERIE_HISTORIQUE.POP,1000,2024,2023
+PART_GU,Part des établissements de services marchands,% services marchands,Économie,%,1,lin,ratio,DS_FLORES_A5.UNIT_LOC_ACTIVITY_GU,,DS_FLORES_A5.UNIT_LOC,100,2024,
+PART_FZ,Part des établissements de la construction,% construction,Économie,%,1,lin,ratio,DS_FLORES_A5.UNIT_LOC_ACTIVITY_FZ,,DS_FLORES_A5.UNIT_LOC,100,2024,
+PART_10P,Part des établissements de 10 salariés et plus,% établ. ≥ 10 sal.,Économie,%,1,lin,ratio,DS_FLORES_A5.UNIT_LOC_NUMBER_EMPL_E10T19|DS_FLORES_A5.UNIT_LOC_NUMBER_EMPL_E20T49|DS_FLORES_A5.UNIT_LOC_NUMBER_EMPL_E50T99|DS_FLORES_A5.UNIT_LOC_NUMBER_EMPL_E100T199|DS_FLORES_A5.UNIT_LOC_NUMBER_EMPL_E200T499|DS_FLORES_A5.UNIT_LOC_NUMBER_EMPL_E_GE500,,DS_FLORES_A5.UNIT_LOC,100,2024,
+MED_SL,Niveau de vie médian,Niveau de vie méd.,Revenus,€/an,0,lin,valeur,DS_FILOSOFI_CC.MED_SL,,,,2023,
+PAUV,Taux de pauvreté au seuil de 60 %,Taux de pauvreté,Revenus,%,1,lin,valeur,DS_FILOSOFI_CC.PR_MD60,,,,2023,

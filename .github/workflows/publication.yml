@@ -50,6 +50,9 @@ jobs:
       - name: Données communales
         run: python scripts/build_data.py
 
+      - name: Base de comparaison inter-EPCI
+        run: python scripts/build_epci.py
+
       - name: Contrôles de cohérence (bloquants)
         run: python scripts/check_data.py
 

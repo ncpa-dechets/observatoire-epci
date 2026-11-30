@@ -1,0 +1,17 @@
+{
+  "_note": "Périmètres de comparaison. NCPA est toujours ajoutée au périmètre affiché, pour pouvoir la situer.",
+  "perimetres": [
+    {"id": "tour", "libelle": "Littorales et touristiques",
+     "description": "EPCI comptant au moins une commune soumise à la loi Littoral et au moins 20 % de résidences secondaires",
+     "littoral": true, "tx_rs_min": 20},
+    {"id": "ca", "libelle": "Agglomérations de 25 000 à 80 000 hab.",
+     "description": "Communautés d'agglomération de 25 000 à 80 000 habitants",
+     "natures": ["CA"], "pop_min": 25000, "pop_max": 80000},
+    {"id": "france", "libelle": "France entière", "description": "Tous les EPCI à fiscalité propre"}
+  ],
+  "groupes_agglo": {
+    "_note": "Encadré « NCPA face aux agglomérations » : deux groupes de même taille, l'un en CA, l'autre en CC.",
+    "ca": {"libelle": "CA de 25 à 80 k hab.", "natures": ["CA"], "pop_min": 25000, "pop_max": 80000},
+    "cc": {"libelle": "CC de 25 à 80 k hab.", "natures": ["CC"], "pop_min": 25000, "pop_max": 80000}
+  }
+}

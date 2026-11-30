@@ -5,7 +5,8 @@ Ce même fichier est publié sur GitHub Pages et peut être téléchargé pour u
 hors connexion (seuls les fonds de carte demandent internet).
 
 Entrées : src/index.template.html, src/js/*.js (ordre alphabétique),
-          vendor/ (MapLibre), data/processed/*.csv et *.geojson
+          vendor/ (MapLibre), data/processed/*.csv et *.geojson,
+          data/config/ (ratios et périmètres de la comparaison inter-EPCI)
 Sortie  : dist/index.html
 
 Usage : python scripts/build_site.py
@@ -83,6 +84,43 @@ def revenus_epci() -> dict:
     return resultat
 
 
+def comparaison_epci() -> dict:
+    """Ratios de tous les EPCI pour les onglets « Se situer » et « Jumeaux » (build_epci.py)."""
+    fc, fa = P / "epci_comparaison.csv", P / "epci_attributs.csv"
+    if not (fc.exists() and fa.exists()):
+        return {}
+    conf = RACINE / "data" / "config"
+    ratios = pd.read_csv(conf / "comparaison.csv", dtype=str)
+    perim = json.loads((conf / "perimetres.json").read_text(encoding="utf-8"))
+    comp = pd.read_csv(fc, dtype={"siren": str})
+    attr = pd.read_csv(fa, dtype={"siren": str, "departement": str}, keep_default_na=False)
+    meta = json.loads((P / "epci_insee_meta.json").read_text(encoding="utf-8"))
+    ids = list(ratios["id"])
+    periodes = comp.groupby("id_ratio")["periode"].first().to_dict()
+    valeurs = comp.pivot(index="siren", columns="id_ratio", values="valeur")
+    epci = {}
+    for a in attr.itertuples():
+        ligne = valeurs.loc[a.siren] if a.siren in valeurs.index else None
+        v = [None if ligne is None or pd.isna(ligne.get(k)) else round(float(ligne[k]), 4) for k in ids]
+        if all(x is None for x in v):
+            continue
+        epci[a.siren] = {"n": a.nom, "nat": a.nature, "pop": int(a.population) if a.population else None,
+                         "dep": a.departement, "lit": int(a.nb_communes_littoral),
+                         "p": [x for x in a.perimetres.split("|") if x],
+                         "g": [x for x in a.groupes_agglo.split("|") if x], "v": v}
+    return {
+        "ncpa": "200065563",
+        "source": meta["source"], "extraction": meta["date_extraction"],
+        "ratios": [{"id": r.id, "l": r.libelle, "c": r.court, "t": r.theme, "u": r.unite,
+                    "d": int(r.decimales), "log": r.echelle == "log", "per": periodes.get(r.id, "")}
+                   for r in ratios.itertuples()],
+        "perimetres": [{"id": p["id"], "l": p["libelle"], "desc": p.get("description", "")}
+                       for p in perim["perimetres"]],
+        "groupes": {k: g["libelle"] for k, g in perim["groupes_agglo"].items() if not k.startswith("_")},
+        "epci": epci,
+    }
+
+
 def info_construction() -> dict:
     sha = os.environ.get("GITHUB_SHA")
     if not sha:
@@ -121,6 +159,7 @@ def main() -> int:
         f"const DATA = {js(data)};\n"
         f"const GEO_NCPA = {js(geo)};\n"
         f"const SUPERFICIES = {js(superficies)};\n"
+        f"const EPCI = {js(comparaison_epci())};\n"
         f"const BUILD = {js(build)};\n"
         "</script>\n"
         f"<script>\n{app}\n"

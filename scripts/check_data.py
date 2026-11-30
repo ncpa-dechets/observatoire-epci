@@ -66,6 +66,49 @@ def controle_somme(t, total, parties, libelle, tol=0.01):
         ok(f"{libelle} ({n} couples)")
 
 
+def controle_comparaison(t):
+    fc, fa = P / "epci_comparaison.csv", P / "epci_attributs.csv"
+    if not (fc.exists() and fa.exists()):
+        avert("base de comparaison inter-EPCI absente : lancer build_epci.py")
+        return
+    comp = pd.read_csv(fc, dtype={"siren": str})
+    attr = pd.read_csv(fa, dtype={"siren": str}, keep_default_na=False)
+    ratios = pd.read_csv(RACINE / "data" / "config" / "comparaison.csv", dtype=str)
+    perim = json.loads((RACINE / "data" / "config" / "perimetres.json").read_text(encoding="utf-8"))
+    n_epci = len(attr)
+
+    absents = sorted(set(ratios["id"]) - set(comp["id_ratio"]))
+    if absents:
+        erreur(f"ratios de comparaison sans aucune valeur : {absents}")
+    couverture = comp.groupby("id_ratio")["siren"].nunique()
+    faibles = {k: int(n) for k, n in couverture.items() if n < 0.95 * n_epci}
+    (erreur if faibles else ok)(f"couverture des ratios >= 95 % des EPCI {faibles or ''}".strip())
+
+    pct = set(ratios.loc[ratios["unite"] == "%", "id"])
+    hors = comp[comp.id_ratio.isin(pct) & ((comp.valeur < 0) | (comp.valeur > 100))]
+    (erreur if len(hors) else ok)(f"parts en % comprises entre 0 et 100 ({len(hors)} hors bornes)")
+
+    ncpa = comp[comp.siren == "200065563"].set_index("id_ratio")["valeur"]
+    manquants = sorted(set(ratios["id"]) - set(ncpa.index))
+    (erreur if manquants else ok)(f"NCPA renseignée sur tous les ratios {manquants or ''}".strip())
+
+    # Cohérence avec le classeur communal : mêmes sources INSEE, agrégées de deux façons
+    rs = sum(t.get(("I041", "", c, 2023), 0) for c in {k[2] for k in t})
+    parc = sum(t.get(("I039", "", c, 2023), 0) for c in {k[2] for k in t})
+    if parc and "TX_RS" in ncpa:
+        ecart = abs(ncpa["TX_RS"] - rs / parc * 100)
+        (erreur if ecart > 1 else ok)(
+            f"% résidences secondaires NCPA 2023 : comparateur {ncpa['TX_RS']:.1f} / classeur "
+            f"{rs / parc * 100:.1f} (écart {ecart:.2f} pt, tolérance 1)")
+
+    for p in perim["perimetres"]:
+        n = attr["perimetres"].str.split("|").map(lambda x: p["id"] in x).sum()
+        (ok if n >= 20 else erreur)(f"périmètre « {p['libelle']} » : {n} EPCI (minimum 20)")
+    for k in (k for k in perim["groupes_agglo"] if not k.startswith("_")):
+        n = attr["groupes_agglo"].str.split("|").map(lambda x: k in x).sum()
+        (ok if n >= 20 else erreur)(f"groupe agglo « {k} » : {n} EPCI (minimum 20)")
+
+
 def main() -> int:
     print("Contrôles de cohérence")
     v = pd.read_csv(P / "valeurs_communes.csv", dtype={"code_geo": str, "scenario": str},
@@ -138,6 +181,9 @@ def main() -> int:
         (ok if n_epci > 1200 else avert)(f"base EPCI INSEE : {n_epci} EPCI")
         if "200065563" not in set(e["code_geo"]):
             erreur("NCPA (200065563) absente de la base EPCI INSEE")
+
+    # 9. Base de comparaison inter-EPCI (build_epci.py)
+    controle_comparaison(t)
 
     print(f"\n{len(erreurs)} erreur(s), {len(avertissements)} avertissement(s)")
     return 1 if erreurs else 0

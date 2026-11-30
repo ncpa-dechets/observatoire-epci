@@ -8,6 +8,7 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'dist/index.html'), 'utf8').replace(/\r\n/g,'\n');
 const data = JSON.parse(html.match(/const DATA = (.*);\r?\n/)[1]);
 const surfaces = JSON.parse(html.match(/const SUPERFICIES = (.*);\r?\n/)[1]);
+const epci = JSON.parse(html.match(/const EPCI = (.*);\r?\n/)[1]);
 const modules = fs.readdirSync(path.join(root,'src/js')).filter(f=>f.endsWith('.js')).sort()
   .map(f=>fs.readFileSync(path.join(root,'src/js',f),'utf8').replace(/\r\n/g,'\n'));
 
@@ -32,7 +33,7 @@ function app(mutator=()=>{}){
   const context=vm.createContext({console,document:{getElementById:node,querySelector:node,
     querySelectorAll:()=>[],createElement:()=>new Element(),createElementNS:()=>new Element()},
     addEventListener(){},scrollTo(){},setTimeout,clearTimeout,Blob,URL});
-  vm.runInContext(`const DATA=${JSON.stringify(fixture)}; const SUPERFICIES=${JSON.stringify(surfaces)};`,context);
+  vm.runInContext(`const DATA=${JSON.stringify(fixture)}; const SUPERFICIES=${JSON.stringify(surfaces)}; const EPCI=${JSON.stringify(epci)};`,context);
   vm.runInContext(modules.join('\n'),context);
   return {run:code=>vm.runInContext(code,context),node};
 }
@@ -177,4 +178,72 @@ test('toutes les restitutions hors carte s’exécutent et aucun SVG ne contient
   a.run("atlasVue='tout';pageAtlas()");
   const inspect=e=>{for(const v of Object.values(e.attrs))assert.ok(!/NaN|Infinity/.test(v),v);e.children.forEach(inspect)};
   for(const id of ['c-pop','c-constr','c-cst-surf','c-duel-profil','c-heat'])inspect(a.node(id));
+});
+
+/* --- comparaison inter-EPCI ------------------------------------------------ */
+test('médiane, quantile et percentile sur un jeu connu',()=>{
+  const a=app();
+  assert.equal(a.run('mediane([3,null,1,2])'),2);
+  assert.equal(a.run('mediane([4,1,3,2])'),2.5);
+  close(a.run('quantile([0,10,20,30,40],0.25)'),10);
+  const r=a.run("epRang('POP',EP_NCPA,epMembres('france'))");
+  const xs=Object.values(epci.epci).map(e=>e.v[0]).filter(x=>x!=null);
+  assert.equal(r.rang, xs.filter(x=>x>r.v).length+1);
+  assert.equal(r.n, xs.length);
+  assert.ok(r.pct>=0 && r.pct<=100);
+});
+
+test('NCPA figure dans chaque périmètre, qui compte au moins 20 EPCI',()=>{
+  const a=app();
+  for(const p of epci.perimetres){
+    const m=a.run(`epMembres('${p.id}')`);
+    assert.ok(m.includes('200065563'),p.id);
+    assert.ok(m.length>=20,`${p.id} : ${m.length}`);
+  }
+  assert.ok(a.run("epGroupe('ca').every(s=>EP.epci[s].nat==='CA')"));
+});
+
+test('la valeur de NCPA affichée est celle du comparateur INSEE',()=>{
+  const lignes=fs.readFileSync(path.join(root,'data/processed/epci_insee.csv'),'utf8').split('\n')
+    .filter(l=>l.startsWith('200065563,EPCI,DS_RP_LOGEMENT_PRINC.DWELLINGS') && l.includes(',2023,'));
+  const val=m=>+lignes.find(l=>l.split(',')[2]===m).split(',')[4];
+  const attendu=val('DS_RP_LOGEMENT_PRINC.DWELLINGS_OCS_DW_SEC_DW_OCC')/val('DS_RP_LOGEMENT_PRINC.DWELLINGS')*100;
+  const a=app();
+  close(a.run("epV(EP_NCPA,'TX_RS')"), attendu);
+  assert.equal(a.run("epV(EP_NCPA,'MED_SL')"),26780);
+});
+
+test('jumeaux : distance nulle à soi-même, NCPA exclue, classement sensible aux poids',()=>{
+  const a=app();
+  assert.equal(a.run("epDistance(EP_NCPA,EP_NCPA,epParams(epMembres('france')),epPoids()).d"),0);
+  const egaux=a.run("epJumeaux('france',null,10)");
+  assert.equal(egaux.length,10);
+  assert.ok(!egaux.some(j=>j.siren==='200065563'));
+  egaux.slice(1).forEach((j,i)=>assert.ok(j.d>=egaux[i].d));
+  const eco=a.run("epJumeaux('france',{'Démographie':0,'Logement':0,'Économie':2,'Revenus':0},10)");
+  assert.notDeepEqual(eco.map(j=>j.siren),egaux.map(j=>j.siren));
+  eco.forEach(j=>j.detail.forEach(x=>assert.equal(a.run(`EP_RATIO('${x.id}').t`),'Économie')));
+  assert.equal(a.run("epJumeaux('france',{'Démographie':0,'Logement':0,'Économie':0,'Revenus':0},10).length"),0);
+});
+
+test('les exports inter-EPCI sont en format long et complets',()=>{
+  const a=app();
+  a.node('situer-perim').value='ca'; a.node('jum-perim').value='tour';
+  const s=a.run('csvSituer()'), n=a.run("epMembres('ca').length");
+  assert.deepEqual([...s[0].slice(0,6)],['siren','territoire','nature','departement','perimetre','id_ratio']);
+  assert.equal(s.length-1, n*epci.ratios.length);
+  const j=a.run('csvJumeaux()');
+  assert.equal(j.length-1, 10*epci.ratios.length);
+  assert.ok(j.slice(1).every(r=>r[6]==='Littorales et touristiques'));
+});
+
+test('les onglets inter-EPCI se rendent sans NaN ni Infinity',()=>{
+  const a=app();
+  a.run('initSituer();initJumeaux();pageSituer();pageJumeaux()');
+  for(const id of ['situer-corps','situer-agglo','situer-kpi','jum-liste','jum-detail']){
+    const h=a.node(id).innerHTML;
+    assert.ok(h.length>200,id);
+    assert.ok(!/NaN|Infinity|undefined/.test(h),id);
+  }
+  assert.ok(a.node('situer-corps').innerHTML.includes('31 981') || a.node('situer-corps').innerHTML.includes('31 981'));
 });

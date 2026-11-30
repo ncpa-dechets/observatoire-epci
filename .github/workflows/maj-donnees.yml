@@ -33,10 +33,13 @@ jobs:
         run: python scripts/fetch_epci.py
 
       - name: Base du comparateur de territoires (INSEE)
-        # Non bloquant tant que le script n'a pas été validé sur le fichier réel :
-        # retirer continue-on-error une fois la phase 1 de la feuille de route terminée.
-        continue-on-error: true
         run: python scripts/fetch_insee.py
+
+      - name: Communes de la loi Littoral (ANCT)
+        run: python scripts/fetch_littoral.py
+
+      - name: Base de comparaison inter-EPCI
+        run: python scripts/build_epci.py
 
       - name: Données communales (classeur de saisie)
         run: python scripts/build_data.py

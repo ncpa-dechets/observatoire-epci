@@ -4,6 +4,7 @@
 const RENDU = {synthese:pageSynthese, demo:pageDemo, logement:pageLogement,
   construction:pageConstruction, emploi:pageEmploi, tourisme:pageTourisme,
   revenus:pageRevenus, communes:pageAtlas, duel:pageDuel, donnees:pageDonnees,
+  situer:pageSituer, jumeaux:pageJumeaux,
   carte:()=>{initCarte(); if(GEO) montreCarte()}};
 const FAIT = {};
 
@@ -48,6 +49,8 @@ function initSliders(){
   a.value='14117'; b.value='14225';
   a.onchange=b.onchange=pageDuel;
   document.getElementById('duel-annee').oninput = pageDuel;
+  initSituer();
+  initJumeaux();
 }
 initSliders();
 document.getElementById('data-counts').innerHTML = `${COM.length} communes · ${AN_MIN}–${AN_MAX}<br>${Object.keys(DATA.indicateurs).length} indicateurs communaux renseignés · ${NF.format(DATA.nb_valeurs)} valeurs`;

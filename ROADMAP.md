@@ -18,40 +18,46 @@ Cinq phases, chacune utilisable seule. Les durées sont des ordres de grandeur.
 
 ## Phase 0 — Mettre le socle en ligne · ≈ 1 heure
 
-- [ ] Créer le dépôt sur GitHub (nom suggéré : `observatoire-ncpa`)
-- [ ] Déposer le contenu de ce dossier et pousser sur `main`
-- [ ] *Settings → Pages → Source* : choisir **GitHub Actions**
-- [ ] *Settings → Actions → General → Workflow permissions* : **Read and write**
-- [ ] Vérifier que *Publication du site* passe au vert et ouvrir l'adresse affichée
-- [ ] Lancer à la main *Actions → Mise à jour des données → Run workflow*
+- [x] Créer le dépôt sur GitHub (`ncpa-dechets/observatoire-epci`)
+- [x] Déposer le contenu de ce dossier et pousser sur `main`
+- [x] *Settings → Pages → Source* : choisir **GitHub Actions**
+- [x] *Settings → Actions → General → Workflow permissions* : **Read and write**
+- [x] Vérifier que *Publication du site* passe au vert et ouvrir l'adresse affichée
+- [x] Lancer à la main *Actions → Mise à jour des données → Run workflow* (premier passage le 2026-11-11)
 
 ## Phase 1 — Éprouver la base EPCI · ≈ une demi-journée
 
-`fetch_insee.py` est écrit d'après la documentation INSEE, sans avoir vu le fichier réel.
-Son étape est non bloquante en attendant.
+- [x] Lire l'inventaire du premier passage : structure conforme, 1 251 EPCI, 28 mesures
+- [x] Vérifier la taille de `epci_insee.csv` : 5,9 Mo
+- [x] Retirer `continue-on-error` dans `maj-donnees.yml`
+- [x] Choisir les mesures de comparaison : 16 ratios sur quatre thèmes, consignés dans
+      `data/config/comparaison.csv` (le comparateur n'en permet pas davantage — voir phase 2 bis)
+- [x] Liste des communes de la loi Littoral : `fetch_littoral.py`. La liste data.gouv de 2016
+      ne répond plus ; la source retenue est l'Observatoire des territoires (ANCT), COG 2026
 
-- [ ] Lire dans le journal du premier passage l'inventaire des niveaux géographiques et des
-      mesures ; corriger le script si la structure diffère
-- [ ] Vérifier la taille de `epci_insee.csv` (alerte au-delà de 50 Mo, limite GitHub à 100 Mo
-      par fichier) ; restreindre aux mesures utiles si besoin
-- [ ] Retirer `continue-on-error` dans `maj-donnees.yml`
-- [ ] Choisir les ~25 mesures qui serviront à la recherche de jumeaux, réparties sur les cinq
-      thèmes, et les consigner dans un fichier de configuration versionné
-- [ ] Ajouter la liste des communes de la loi Littoral (data.gouv.fr, *Communes de la loi
-      littoral au COG*) pour un filtre littoral exact, avec un script `fetch_littoral.py`
+## Phase 2 — Modules « Se situer » et « Jumeaux » · fait en novembre 2026
 
-## Phase 2 — Module « Jumeaux » · ≈ 2 à 3 jours
-
-Nouvel onglet dans le même fichier.
-
-- [ ] Normalisation des mesures (score z sur le périmètre de comparaison)
-- [ ] Distance pondérée à NCPA, poids égaux par thème par défaut, curseurs de repondération
-- [ ] Pour chaque jumeau : les indicateurs qui rapprochent et ceux qui éloignent
-- [ ] Périmètres : littoral et touristique, Normandie et façades maritimes, France entière
-- [ ] Position de NCPA en percentile, sur le périmètre puis en national
+- [x] Onglet *Se situer* : rang, percentile et répartition sur trois périmètres (littorales et
+      touristiques, CA de 25 à 80 k hab., France), export CSV long
+- [x] Encadré *NCPA face aux agglomérations* : médianes des CA et des CC de même taille
+- [x] Normalisation des mesures (score z sur le périmètre de comparaison)
+- [x] Distance pondérée à NCPA, poids égaux par thème par défaut, curseurs de repondération
+- [x] Pour chaque jumeau : les indicateurs qui rapprochent et ceux qui éloignent
 - [ ] Carte des EPCI colorés par ressemblance — contours EPCI à simplifier fortement
       (les 1 255 contours pèseraient plusieurs Mo : arbitrer entre fichier unique et
       chargement à la demande depuis Pages)
+
+## Phase 2 bis — Enrichir la comparaison · ≈ 2 à 3 jours
+
+Le comparateur INSEE ne contient ni tourisme, ni âges, ni chômage, ni équipements. Ce sont
+pourtant les arguments les plus forts pour montrer que NCPA « fonctionne comme une agglomération ».
+Les obtenir pour tous les EPCI en agrégeant des fichiers communaux nationaux via `epci_membres.csv` :
+
+- [ ] Capacité d'accueil touristique (INSEE, hébergement touristique) et population présente estimée
+- [ ] Part des 65 ans et plus, taux de chômage (RP, fichiers communaux)
+- [ ] Base permanente des équipements : gamme supérieure, santé, enseignement
+- [ ] Navettes domicile-travail : part des actifs travaillant dans l'EPCI, emplois occupés par des non-résidents
+- [ ] Page « messages clés » imprimable pour la DGS
 
 ## Phase 3 — Sortir progressivement du classeur manuel · au fil de l'eau
 

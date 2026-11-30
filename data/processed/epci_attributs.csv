@@ -1,0 +1,1256 @@
+siren,nom,nature,population,departement,nb_communes,nb_communes_littoral,perimetres,groupes_agglo
+200000172,CC Faucigny - Glières,CC,28363,74,7,0,france,cc
+200000438,CC du Pays de Pontchâteau St-Gildas-des-Bois,CC,36662,44,9,0,france,cc
+200000545,CC des Portes de Romilly sur Seine,CC,18846,10,6,0,france,
+200000628,CC Rhône Lez Provence,CC,24385,84,5,0,france,
+200000800,CC Coeur de Sologne,CC,10230,41,6,0,france,
+200000925,CC de la Plaine Dijonnaise,CC,22152,21,22,0,france,
+200000933,CC Sauldre et Sologne,CC,14335,18,14,0,france,
+200004802,CC du Pays de Fayence,CC,29769,83,9,0,france,cc
+200005932,CC des Portes de Sologne,CC,15654,45,7,0,france,
+200005957,CC de la Région de Rambervillers,CC,12833,88,30,0,france,
+200006682,"CA Beaune, Côte et Sud - Communauté Beaune-Chagny-Nolay",CA,50592,21,53,0,ca|france,ca
+200006716,CC du Nogentais,CC,16366,10,23,0,france,
+200006930,CC du Haut Allier Margeride,CC,5167,48,10,4,tour|france,
+200006971,CC du Perche,CC,17971,28,20,0,france,
+200007052,CC de la Marche Berrichonne,CC,5504,36,9,0,france,
+200007177,CC Pays de Nérondes,CC,4644,18,12,0,france,
+200010650,CA du Grand Dole,CA,54697,39,47,0,ca|france,ca
+200010700,CA Caux Seine Agglo,CA,77968,76,50,1,ca|france,ca
+200011773,CA Annemasse-Les Voirons-Agglomération,CA,95155,74,12,0,france,
+200011781,CC Portes du Berry entre Loire et Val d'Aubois,CC,9478,18,12,0,france,
+200013050,CC Sauer-Pechelbronn,CC,17281,67,24,0,france,
+200015162,CC de l'Oriente,CC,6173,2B,22,4,tour|france,
+200016905,CC du Pays de Lamastre,CC,6678,07,11,0,france,
+200017341,CC Lodévois et Larzac,CC,14824,34,28,0,france,
+200017846,CA Étampois Sud Essonne,CA,55848,91,37,0,ca|france,ca
+200018083,CC de Desvres-Samer,CC,23138,62,31,0,france,
+200018166,CC Le Grésivaudan,CC,103196,38,43,0,france,
+200018406,CC du Romorantinais et du Monestois,CC,33921,41,16,0,france,cc
+200018521,CC du Val de Bouzanne,CC,5969,36,12,0,france,
+200018653,CA CAP Excellence,CA,97558,971,3,3,france,
+200022986,CC du Grand Pic Saint-Loup,CC,51217,34,36,0,france,cc
+200023075,CC du Pays de Maîche,CC,18577,25,42,0,france,
+200023125,CC Les Portes Briardes Entre Villes et Forêts,CC,46241,77,5,0,france,cc
+200023240,CC Pays de Nemours,CC,29774,77,21,0,france,cc
+200023299,CC Coeur de Tarentaise,CC,9098,73,6,0,france,
+200023307,CA du Grand Villeneuvois,CA,47899,47,19,0,ca|france,ca
+200023372,CC de la Vallée de Chamonix-Mont-Blanc,CC,13759,74,4,0,france,
+200023414,Métropole Rouen Normandie,METRO,500703,76,71,0,france,
+200023620,CC de la Gascogne Toulousaine,CC,17060,32,13,0,france,
+200023737,CA du Grand Cahors,CA,42094,46,36,0,ca|france,ca
+200023778,CA du Pays de Saint-Gilles-Croix-de-Vie,CA,53176,85,14,5,tour|ca|france,ca
+200023794,CC de Blaye,CC,20458,33,20,3,france,
+200023919,CC Gâtinais Val de Loing,CC,18432,77,20,0,france,
+200026573,CC Haut-Jura Saint-Claude,CC,19431,39,22,0,france,
+200027027,CC Arc Sud Bretagne,CC,29113,56,12,5,tour|france,cc
+200027076,CC Arnon Boischaut Cher,CC,7855,18,18,0,france,
+200027100,CC Méditerranée Porte des Maures,CC,46540,83,6,3,tour|france,cc
+200027183,CU Perpignan Méditerranée Métropole,CU,277926,66,37,7,france,
+200027217,CC Sarlat-Périgord Noir,CC,16168,24,13,0,france,
+200027308,CC d'Auberive Vingeanne et Montsaugeonnais,CC,8097,52,51,0,france,
+200027548,CC des Savanes,CC,29113,973,4,4,france,cc
+200029734,CC des 4B Sud Charente,CC,19940,16,40,0,france,
+200029999,CC Rives de l'Ain - Pays du Cerdon,CC,14873,01,14,0,france,
+200030195,Métropole Nice Côte d'Azur,METRO,568596,06,51,8,france,
+200030385,CA de Blois ''Agglopolys'',CA,106574,41,43,0,france,
+200030435,CC d'Aire-sur-l'Adour,CC,12922,40,22,0,france,
+200030526,CC du Ried de Marckolsheim,CC,20664,67,18,0,france,
+200030633,CA du Caudrésis et du Catésis,CA,63265,59,46,0,ca|france,ca
+200030658,CC du Trièves,CC,10338,38,27,0,france,
+200030674,CA Val de Garonne Agglomération,CA,60690,47,43,0,ca|france,ca
+200032514,CC Berry-Loire-Vauvise,CC,5427,18,14,0,france,
+200033025,CA de Bar-le-Duc - Sud Meuse,CA,33485,55,33,0,ca|france,ca
+200033090,CC Plaines et Monts de France,CC,25662,77,20,0,france,cc
+200033116,CC Cluses-Arve et Montagnes,CC,47034,74,10,0,france,cc
+200033173,CC de la Haute Vallée de Chevreuse,CC,25225,78,10,0,france,cc
+200033181,CA Chartres Métropole,CA,136921,28,66,0,france,
+200033298,CC des Coëvrons,CC,26746,53,29,0,france,cc
+200033579,CU d'Arras,CU,109781,62,46,0,france,
+200033827,CC de Fium'Orbu Castellu,CC,13280,2B,13,5,tour|france,
+200033868,CC des Ballons des Hautes-Vosges,CC,14503,88,8,0,france,
+200034023,CC Tarn-Agout,CC,29922,81,21,0,france,cc
+200034031,CC des Monts d'Alban et du Villefranchois,CC,6360,81,14,0,france,
+200034049,CC Centre Tarn,CC,11276,81,11,0,france,
+200034056,CC du Lautrécois et du Pays d'Agout,CC,14303,81,28,0,france,
+200034064,CC du Cordais et du Causse (4 C),CC,5381,81,25,0,france,
+200034098,CC des Montagnes du Giffre,CC,12136,74,8,0,france,
+200034130,CC Gally Mauldre,CC,22529,78,11,0,france,
+200034197,CC de Montaigne Montravel et Gurson,CC,11859,24,18,0,france,
+200034205,CC de la Costa Verde,CC,10939,2B,23,9,tour|france,
+200034270,CC du Pays de Barr,CC,23882,67,20,0,france,
+200034379,CC Pays d'Uzès,CC,30894,30,35,0,france,cc
+200034411,CC du Piémont Cévenol,CC,22529,30,34,0,france,
+200034601,CC Causses Aigoual Cévennes,CC,5391,30,15,0,france,
+200034635,CC du Kochersberg,CC,26637,67,23,0,france,cc
+200034692,CA du Gard Rhodanien,CA,75893,30,44,0,ca|france,ca
+200034700,CA Durance-Lubéron-Verdon Agglomération,CA,63654,04,25,0,ca|france,ca
+200034718,"CC de Vitry, Champagne et Der",CC,23412,51,35,0,france,
+200034726,CC Bastides de Lomagne,CC,11318,32,41,0,france,
+200034825,CA du Grand Guéret,CA,28450,23,25,0,ca|france,ca
+200034833,CC des Bastides Dordogne-Périgord,CC,18601,24,47,0,france,
+200034874,CC Côtes de Meuse Woëvre,CC,6011,55,25,6,france,
+200034882,CC Pays du Mont-Blanc,CC,44954,74,10,0,france,cc
+200034957,CC du Frontonnais,CC,28757,31,10,0,france,cc
+200035087,CA Terre de Provence,CA,60440,13,13,0,ca|france,ca
+200035103,CC de la Vallée de la Haute Sarthe,CC,7531,61,31,0,france,
+200035111,CC des Sources de l'Orne,CC,11960,61,23,0,france,
+200035129,CC de Cèze Cévennes,CC,19141,30,23,0,france,
+200035137,CC Marche Occitane - Val d'Anglin,CC,6517,36,17,0,france,
+200035202,CC Charlieu-Belmont,CC,23400,42,25,0,france,
+200035319,CA Estérel Côte d'Azur Agglomération,CA,121390,83,5,3,tour|france,
+200035327,CC Cazals-Salviac,CC,5432,46,15,0,france,
+200035442,CC du Sud Artois,CC,26936,62,64,0,france,cc
+200035533,CC du Grand Saint Emilionnais,CC,14033,33,22,0,france,
+200035541,CC des Landes d'Armagnac,CC,10743,40,27,0,france,
+200035632,CC Armagnac Adour,CC,6568,32,24,0,france,
+200035707,CC Piège Lauragais Malepère,CC,16299,11,38,0,france,
+200035715,CA Carcassonne Agglo,CA,114411,11,83,0,france,
+200035723,CC Ventoux Sud,CC,9595,84,11,0,france,
+200035731,CA Roannais Agglomération,CA,101851,42,40,0,france,
+200035756,CC Astarac Arros en Gascogne,CC,7171,32,37,0,france,
+200035764,CC de la Beauce Loirétaine,CC,16991,45,23,0,france,
+200035772,CC du Pays du Saintois,CC,14229,54,55,0,france,
+200035814,CA Flers Agglo,CA,52509,61,42,0,ca|france,ca
+200035848,CC du Châtillonnais en Berry,CC,5638,36,10,0,france,
+200035855,CC Castelnaudary Lauragais Audois,CC,27777,11,43,0,france,cc
+200035863,"CC Région Lézignanaise, Corbières et Minervois",CC,33313,11,54,0,france,cc
+200035970,CC Vexin Centre,CC,25137,95,33,0,france,cc
+200036069,CC du Pays de Mortagne-au-Perche,CC,13515,61,33,0,france,
+200036077,CC du Golfe de Saint-Tropez,CC,57965,83,12,9,tour|france,cc
+200036135,CC Coeur de France,CC,18225,18,19,0,france,
+200036150,CC des Hauts du Val de Saône,CC,8373,70,48,0,france,
+200036465,CC de Thann-Cernay,CC,37567,68,16,0,france,cc
+200036473,"CA ""Saintes - Grandes Rives - L'Agglo""",CA,60600,17,36,0,ca|france,ca
+200036499,CC de Marana-Golo,CC,25474,2B,10,3,france,cc
+200036523,CC des Bastides en Haut Agenais Périgord,CC,17015,47,43,0,france,
+200036549,CC Val de Gray,CC,20109,70,48,0,france,
+200037059,CC de la Haute Somme (Combles - Péronne - Roisel),CC,26454,80,60,0,france,cc
+200037133,CC du Provinois,CC,34302,77,39,0,france,cc
+200038958,CC de la Pieve de l'Ornano et du Taravo,CC,13293,2A,28,5,tour|france,
+200038990,CC de Saint-Méen Montauban,CC,27350,35,17,0,france,cc
+200039022,CA Vitré Communauté,CA,82956,35,46,0,france,
+200039055,CC Ouche et Montagne,CC,11273,21,32,0,france,
+200039063,"CC Forêts, Seine et Suzon",CC,7054,21,25,0,france,
+200039204,CC de Lacq-Orthez,CC,52957,64,60,0,france,cc
+200039519,CC du Quercy Blanc,CC,7704,46,9,0,france,
+200039642,CC Le Tonnerrois en Bourgogne,CC,15138,89,52,0,france,
+200039709,CC du Serein,CC,7043,89,35,0,france,
+200039758,"CC Avallon, Vézelay, Morvan",CC,18488,89,48,0,france,
+200039808,CC des Gorges de l'Ardèche,CC,15681,07,20,0,france,
+200039824,CC Ardèche des Sources et Volcans,CC,9752,07,16,0,france,
+200039832,CC Pays des Vans en Cévennes,CC,9536,07,15,0,france,
+200039857,CA du Pays de Grasse,CA,101897,06,23,0,france,
+200039865,Metz Métropole,METRO,230314,57,46,0,france,
+200039907,CC du Sud Messin,CC,17033,57,34,0,france,
+200039915,CA Cannes Pays de Lérins,CA,156338,06,5,3,tour|france,
+200039931,CC Alpes d'Azur,CC,10015,06,34,0,france,
+200039949,CC Rives de Moselle,CC,53122,57,20,0,france,cc
+200040038,CC Saône Doubs Bresse,CC,12073,71,26,0,france,
+200040095,CC Isle Vern Salembre en Périgord,CC,18912,24,16,0,france,
+200040111,CC Coeur de Chartreuse,CC,17165,38,17,0,france,
+200040137,CC des Lacs de Champagne,CC,8976,10,43,2,france,
+200040178,CC de l'Outre-Forêt,CC,16194,67,13,0,france,
+200040202,CC Provence Verdon,CC,22923,83,15,0,france,
+200040210,CC Lacs et Gorges du Verdon,CC,8984,83,16,4,tour|france,
+200040244,CA du Bocage Bressuirais,CA,74140,79,33,0,ca|france,ca
+200040251,CC Bassée-Montois,CC,23165,77,42,0,france,
+200040277,CA Agglo du Pays de Dreux,CA,116484,28,81,0,france,
+200040293,CC du Clunisois,CC,14020,71,41,0,france,
+200040350,CC Bugey Sud,CC,34086,01,41,0,france,cc
+200040384,CC Isle Double Landais,CC,12546,24,9,0,france,
+200040392,CA Le Grand Périgueux,CA,104933,24,43,0,france,
+200040400,CC du Périgord Ribéracois,CC,19449,24,44,0,france,
+200040418,CC du Pays de Serres en Quercy,CC,8386,82,22,0,france,
+200040426,CC du Val de l'Oise,CC,15838,02,32,0,france,
+200040442,CA Luberon Monts de Vaucluse,CA,55163,84,16,0,ca|france,ca
+200040459,CA Montélimar Agglomération,CA,68756,26,27,0,ca|france,ca
+200040475,CC LBN Communauté,CC,17824,72,29,0,france,
+200040491,CC Porte de Dromardèche,CC,47996,26,34,0,france,cc
+200040509,CC du Crestois et de Pays de Saillans Coeur de Drôme,CC,16118,26,14,0,france,
+200040558,CC Écueillé-Valençay,CC,10933,36,18,0,france,
+200040566,CA de l'Ouest Rhodanien,CA,50935,69,31,0,ca|france,ca
+200040574,CC Beaujolais Pierres Dorées,CC,56155,69,32,0,france,cc
+200040590,CA Villefranche Beaujolais Saône,CA,73717,69,18,0,ca|france,ca
+200040624,CC Pays d'Apt-Luberon,CC,28347,84,25,0,france,cc
+200040657,CC de la Matheysine,CC,19010,38,43,0,france,
+200040681,CC Enclave des Papes - Pays de Grignan,CC,22626,84,19,0,france,
+200040715,Grenoble-Alpes-Métropole,METRO,449509,38,49,0,france,
+200040764,CC du Sud Corse,CC,21779,2A,7,6,tour|france,
+200040772,CC du Perche et Haut Vendômois,CC,9155,41,23,0,france,
+200040798,CC Val Vanoise,CC,9045,73,9,0,france,
+200040814,CC Briance Sud Haute Vienne,CC,9158,87,11,0,france,
+200040830,CC du Pays de Fénelon,CC,9728,24,17,0,france,
+200040889,CC de Portes Sud Périgord,CC,8450,24,25,0,france,
+200040905,CC Carmausin-Ségala,CC,30115,81,31,0,france,cc
+200040947,CA Coeur de Flandre,CA,102562,59,50,0,france,
+200040954,CC des Hauts de Flandre,CC,53525,59,40,0,france,cc
+200041010,CC Coeur de Savoie,CC,37780,73,41,0,france,cc
+200041051,CC Vallée de la Dordogne et Forêt Bessède,CC,8965,24,20,0,france,
+200041150,CC Terrassonnais Haut Périgord Noir,CC,22161,24,37,0,france,
+200041168,CC de la Vallée de l'Homme,CC,15989,24,26,0,france,
+200041283,CC de la Plaine du Rhin,CC,18379,67,19,0,france,
+200041317,CA du Niortais,CA,123389,79,40,0,france,
+200041325,CC du Pays Rhénan,CC,37259,67,17,0,france,cc
+200041333,CC de Parthenay-Gâtine,CC,36926,79,38,0,france,cc
+200041366,CC Rhône Crussol,CC,34874,07,13,0,france,cc
+200041416,CC Airvaudais-Val du Thouet,CC,6913,79,9,0,france,
+200041440,CC de Domme- Villefranche du Périgord,CC,8552,24,23,0,france,
+200041465,CC Val Eyrieux,CC,12291,07,29,0,france,
+200041499,CC Aunis Atlantique,CC,32371,17,20,1,france,cc
+200041507,CA La Riviéra du Levant,CA,66218,971,4,4,tour|ca|france,ca
+200041515,CC du Bassin de Pont-à-Mousson,CC,40203,54,31,0,france,cc
+200041523,CC de la Haute Saintonge,CC,68842,17,129,4,france,cc
+200041556,CC Portes de la Creuse en Marche,CC,6630,23,16,0,france,
+200041572,CC Dronne et Belle,CC,11393,24,16,0,france,
+200041614,CC Aunis Sud,CC,33181,17,24,0,france,cc
+200041622,CC Ardennes Thiérache,CC,9464,08,37,0,france,
+200041630,CA Ardenne Métropole,CA,120380,08,57,0,france,
+200041689,CC Vals de Saintonge Communauté,CC,52430,17,109,0,france,cc
+200041721,CC de la Haute Comté,CC,16798,70,37,0,france,
+200041762,CA Rochefort Océan,CA,64956,17,25,13,ca|france,ca
+200041788,CA du Pays Nord Martinique,CA,95658,972,18,13,france,
+200041853,CC du Pays de Montbozon et du Chanois,CC,6661,70,27,0,france,
+200041861,CC du Triangle Vert,CC,10976,70,42,0,france,
+200041879,CC Terres de Saône,CC,13103,70,39,0,france,
+200041887,CC du Val Marnaysien,CC,14652,25,45,0,france,
+200041960,CC Pévèle-Carembault,CC,98918,59,38,0,france,
+200041994,CC Haut Val de Sèvre,CC,30618,79,19,0,france,cc
+200042000,CC Bruyères-Vallons des Vosges,CC,14808,88,34,0,france,
+200042174,CA Lorient Agglomération,CA,208113,56,25,12,france,
+200042182,CC du Mont des Avaloirs,CC,15531,53,26,0,france,
+200042190,CA de la Porte du Hainaut,CA,158351,59,47,0,france,
+200042372,CC des Coteaux Arrats Gimone,CC,10784,32,30,0,france,
+200042414,CC Bresse Revermont 71,CC,10001,71,17,0,france,
+200042463,CC de la Montagne Noire,CC,5972,11,22,0,france,
+200042497,CC Dombes Saône Vallée,CC,40893,01,19,0,france,cc
+200042604,"CC de Granville, Terre et Mer",CC,45480,50,32,10,tour|france,cc
+200042620,CC de la Région de Suippes,CC,7765,51,16,0,france,
+200042646,CC Grand Orb Communauté de Communes en Languedoc,CC,19955,34,23,0,france,
+200042653,CC Sud-Hérault,CC,18369,34,17,0,france,
+200042703,CC de l'Argonne Champenoise,CC,11667,51,60,0,france,
+200042729,CC de la Baie du Cotentin,CC,22962,50,23,6,france,
+200042901,CC Drôme Sud Provence,CC,43119,26,14,0,france,cc
+200042935,CA Haut-Bugey Agglomération,CA,63653,01,42,0,ca|france,ca
+200042943,CC du Cap Corse,CC,6607,2B,18,17,tour|france,
+200042992,CC Perthois-Bocage et Der,CC,5542,51,25,6,france,
+200043016,CC Val de Charente,CC,13776,16,32,0,france,
+200043065,CC du Val d'Amboise,CC,28569,37,14,0,france,cc
+200043081,"CC Chinon, Vienne et Loire",CC,23735,37,19,0,france,
+200043123,CC Auray Quiberon Terre Atlantique,CC,91034,56,24,19,tour|france,
+200043156,CC du Pays Rethélois,CC,30021,08,65,0,france,cc
+200043172,CA du Bassin de Brive,CA,108611,19,48,0,france,
+200043263,CC Coeur de l'Avesnois,CC,28870,59,43,0,france,cc
+200043321,CC du Pays de Mormal,CC,48132,59,52,0,france,cc
+200043354,CC de Villedieu Intercom,CC,15676,50,27,0,france,
+200043396,CA Maubeuge Val de Sambre,CA,122909,59,43,0,france,
+200043404,CC du Sud Avesnois,CC,24414,59,12,0,france,
+200043438,CC de la Moivre à la Coole,CC,9374,51,28,0,france,
+200043495,CA du Pays de Laon,CA,41771,02,38,0,ca|france,ca
+200043602,"CC des Albères, de la Côte Vermeille et de l'Illibéris",CC,57632,66,15,6,tour|france,cc
+200043628,CC des Vallées du Clain,CC,27158,86,16,0,france,cc
+200043693,CC Terre Lorraine du Longuyonnais,CC,15334,54,27,0,france,
+200043776,CC Pyrénées audoises,CC,13522,11,61,0,france,
+200043974,CC du Sud Gironde,CC,39775,33,37,0,france,cc
+200043982,CC du Bazadais,CC,15905,33,31,0,france,
+200043990,CC Vallons de Haute-Bretagne Communauté,CC,45066,35,18,0,france,cc
+200044014,CC Creuse Grand Sud,CC,11509,23,26,2,tour|france,
+200044030,CC des 7 Vallées,CC,29425,62,66,0,france,cc
+200044048,CC Osartis Marquion,CC,42814,62,49,0,france,cc
+200044253,CC du Bassin de Joinville en Champagne,CC,12196,52,59,0,france,
+200044394,CC du Réolais en Sud Gironde,CC,24011,33,41,0,france,
+200044469,CC du Pays de Mirepoix,CC,10584,09,33,0,france,
+200044618,CA Douaisis Agglo,CA,148901,59,35,0,france,
+200044691,CA du Nord Grande Terre,CA,56792,971,5,5,ca|france,ca
+200046977,Métropole de Lyon,MET69,1433613,69,58,0,france,
+200048551,CC du Pays de Craon,CC,28594,53,37,0,france,cc
+200049187,CA du Grand Verdun,CA,27113,55,25,0,ca|france,ca
+200049211,CC Conflent-Canigó,CC,20918,66,45,0,france,
+200049484,CC Berry Grand Sud,CC,11437,18,32,0,france,
+200050532,CC de Petite-Terre,CC,29273,976,2,2,france,cc
+200054781,Métropole du Grand Paris,METRO,7115576,75,130,0,france,
+200054807,Métropole d'Aix-Marseille-Provence,METRO,1922626,13,92,20,france,
+200055481,CC Beauce Val de Loire,CC,19658,41,30,0,france,
+200055655,CA Roissy Pays de France,CA,362933,95,42,0,france,
+200055887,CC Mayenne Communauté,CC,36612,53,33,0,france,cc
+200056232,CA Communauté Paris-Saclay,CA,319695,91,27,0,france,
+200056380,CA Plaine Vallée,CA,186216,95,18,0,france,
+200057859,CA Coeur d'Essonne Agglomération,CA,208019,91,21,0,france,
+200057958,CA Paris - Vallée de la Marne,CA,232536,77,12,0,france,
+200058360,CC Entre Beauce et Perche,CC,21164,28,33,0,france,
+200058477,CA Val d'Yerres Val de Seine,CA,177954,91,9,0,france,
+200058485,CA Val Parisis,CA,288829,95,15,0,france,
+200058519,CA Saint Germain Boucles de Seine,CA,341547,78,19,0,france,
+200058782,CA de Saint Quentin en Yvelines,CA,233591,78,12,0,france,
+200059228,CA Grand Paris Sud Seine Essonne Sénart,CA,361024,91,23,0,france,
+200059392,CC Bièvre Isère,CC,56117,38,50,0,france,cc
+200059400,CC Porte Océane du Limousin,CC,25686,87,13,0,france,cc
+200059871,CC du Centre-Ouest,CC,50020,976,5,5,france,cc
+200059889,CU Grand Paris Seine et Oise,CU,433255,78,73,0,france,
+200060010,CA Mauges Communauté,CA,122374,49,6,0,france,
+200060457,CA de Dembeni / Mamoudzou,CA,87285,976,2,2,france,
+200060465,CA du Grand Nord de Mayotte,CA,59042,976,4,4,ca|france,ca
+200060473,CC du Sud,CC,30898,976,4,4,france,cc
+200065563,CC Normandie-Cabourg-Pays d'Auge,CC,31566,14,38,10,tour|france,cc
+200065589,CC Val ès Dunes,CC,20565,14,19,0,france,
+200065597,CU Caen la Mer,CU,277248,14,48,5,france,
+200065647,CA Pays de Montbéliard Agglomération,CA,139232,25,73,0,france,
+200065787,CC de Pont-Audemer / Val de Risle,CC,32563,27,32,3,france,cc
+200065886,CA Loire Forez Agglomération (LFA),CA,112261,42,84,0,france,
+200065894,CC de Forez-Est,CC,64654,42,42,0,france,cc
+200065928,CA Lannion-Trégor Communauté,CA,100877,22,57,27,tour|france,
+200066009,CA Mulhouse Alsace Agglomération,CA,272950,68,39,0,france,
+200066017,CC Lieuvin Pays d'Auge,CC,20316,27,51,0,france,
+200066025,CC Alsace Rhin Brisach,CC,34031,68,29,0,france,cc
+200066033,CC Sud Alsace Largue,CC,22331,68,44,0,france,
+200066041,CC Sundgau,CC,47603,68,64,0,france,cc
+200066058,CA Saint-Louis Agglomération,CA,84055,68,40,0,france,
+200066108,CC des Portes de Meuse,CC,16003,55,51,0,france,
+200066116,CC Argonne-Meuse,CC,6879,55,38,0,france,
+200066124,CA Gaillac-Graulhet,CA,76216,81,56,0,ca|france,ca
+200066132,CC du Pays de Stenay et du Val Dunois,CC,9430,55,41,0,france,
+200066140,CC de l'Aire à l'Argonne,CC,6382,55,47,0,france,
+200066157,CC de Commercy - Void - Vaucouleurs,CC,21952,55,54,0,france,
+200066165,CC Val de Meuse - Voie Sacrée,CC,8882,55,25,0,france,
+200066173,CC de Damvillers Spincourt,CC,8036,55,41,0,france,
+200066223,CC Arize Lèze,CC,11064,09,27,0,france,
+200066231,CC des Portes d'Ariège Pyrénées,CC,40642,09,34,0,france,cc
+200066280,CC du Pithiverais,CC,29093,45,31,0,france,cc
+200066322,CC Terres des Confluences,CC,42367,82,22,0,france,cc
+200066330,CC Terres du Haut Berry,CC,25976,18,30,0,france,cc
+200066348,CC du Minervois au Caroux,CC,14372,34,36,0,france,
+200066355,CA Sète Agglopôle Méditerranée,CA,129982,34,14,11,tour|france,
+200066363,CC de la Haute Ariège,CC,7149,09,51,0,france,
+200066371,CC Causses et Vallée de la Dordogne,CC,45320,46,77,0,france,cc
+200066389,CA Saint-Lô Agglo,CA,76674,50,61,0,ca|france,ca
+200066405,CC Roumois Seine,CC,41773,27,40,0,france,cc
+200066413,CC Intercom Bernay Terres de Normandie,CC,54314,27,75,0,france,cc
+200066462,CC Interco Normandie Sud Eure,CC,37606,27,41,0,france,cc
+200066512,CC Élan Limousin Avenir Nature,CC,27459,87,24,0,france,cc
+200066520,CC Ouest Limousin,CC,11370,87,16,0,france,
+200066553,CC du Haut-Languedoc,CC,7954,81,20,0,france,
+200066561,CC Sidobre Vals et Plateaux,CC,12437,81,16,0,france,
+200066587,CC des Monts du Lyonnais,CC,35237,69,32,0,france,cc
+200066603,CC du Pays de Lubersac-Pompadour,CC,6785,19,10,0,france,
+200066637,CC Hautes Terres,CC,11118,15,39,0,france,
+200066645,CC Vézère-Monédières-Millesources,CC,5691,19,20,0,france,
+200066652,CC Grand Sud Tarn-et-Garonne,CC,43301,82,25,0,france,cc
+200066660,CC de Saint-Flour,CC,23264,15,53,14,tour|france,
+200066678,CC de la Châtaigneraie Cantalienne,CC,21099,15,50,0,france,
+200066710,CC Cingal-Suisse Normande,CC,23506,14,41,0,france,
+200066728,CC Vallées de l'Orne et de l'Odon,CC,26436,14,22,0,france,cc
+200066744,CC Haute-Corrèze Communauté,CC,31994,19,70,4,tour|france,cc
+200066751,CC Xaintrie Val'Dordogne,CC,11120,19,30,0,france,
+200066769,CC Midi Corrézien,CC,13215,19,34,0,france,
+200066777,CC Ploërmel Communauté,CC,42842,56,30,0,france,cc
+200066785,CC de l'Oust à Brocéliande,CC,39885,56,26,0,france,cc
+200066793,CA du Grand Annecy,CA,211259,74,34,7,france,
+200066801,CC Isigny-Omaha Intercom,CC,26420,14,59,12,france,cc
+200066819,CC du Volvestre,CC,30806,31,32,0,france,cc
+200066827,CC du Pays de Honfleur-Beuzeville,CC,27103,14,23,10,tour|france,cc
+200066835,CC de Sézanne-Sud Ouest Marnais,CC,20917,51,62,0,france,
+200066850,CC des Paysages de la Champagne,CC,20721,51,51,0,france,
+200066868,CC Presqu'île de Crozon-Aulne maritime,CC,22603,29,10,10,tour|france,
+200066876,CA de Châlons-en-Champagne,CA,78298,51,45,0,ca|france,ca
+200066884,CC Quercy Vert-Aveyron,CC,21707,82,12,0,france,
+200066892,CC de Vendeuvre-Soulaines,CC,7359,10,38,1,france,
+200066918,CA Alès Agglomération,CA,135747,30,71,0,france,
+200066926,CA Grand Auch Coeur de Gascogne,CA,39498,32,34,0,ca|france,ca
+200066975,CC Senlis Sud Oise,CC,25012,60,17,0,france,cc
+200067023,CC Coutances Mer et Bocage,CC,47755,50,48,10,tour|france,cc
+200067031,CC Côte Ouest Centre Manche,CC,22194,50,30,7,tour|france,
+200067049,CC Spelunca-Liamone,CC,7815,2A,33,11,tour|france,
+200067064,CC Decazeville Communauté,CC,17928,12,12,0,france,
+200067072,CC Haut-Léon Communauté,CC,31706,29,14,11,tour|france,cc
+200067080,CC Chablis Villages et Terroirs,CC,14638,89,36,0,france,
+200067106,CA du Pays Basque,CA,325721,64,158,10,france,
+200067114,CA de l'Auxerrois,CA,68012,89,29,0,ca|france,ca
+200067122,CC du Pays de Lafrançaise,CC,11246,82,11,0,france,
+200067130,CC de Puisaye-Forterre,CC,33562,89,57,0,france,cc
+200067155,"CC Saint Affricain, Roquefort, Sept Vallons",CC,13444,12,14,0,france,
+200067163,"CC Monts, Rance et Rougier",CC,6323,12,23,0,france,
+200067171,"CC Aubrac, Carladez et Viadène",CC,9928,12,21,4,tour|france,
+200067189,CC Creuse Sud Ouest,CC,13483,23,43,1,tour|france,
+200067197,CC Monts d'Arrée Communauté,CC,7765,29,12,0,france,
+200067205,CA du Cotentin,CA,178684,50,129,32,france,
+200067213,CU du Grand Reims,CU,297492,51,143,0,france,
+200067239,CC des Luys en Béarn,CC,29307,64,66,0,france,cc
+200067247,CC Pleyben-Châteaulin-Porzay,CC,22863,29,17,6,france,
+200067254,CA Pau Béarn Pyrénées,CA,166794,64,31,0,france,
+200067262,CC du Haut Béarn,CC,32038,64,48,0,france,cc
+200067288,CC du Béarn des Gaves,CC,17547,64,53,0,france,
+200067296,CC du Nord Est Béarn,CC,34830,64,73,0,france,cc
+200067304,CC Serein et Armance,CC,23421,89,29,0,france,
+200067320,CC Serre-Ponçon Val d'Avance,CC,7859,05,16,1,france,
+200067346,CA Pornic Agglo Pays de Retz,CA,69252,44,15,7,tour|ca|france,ca
+200067361,CC Grand-Figeac,CC,43924,46,92,0,france,cc
+200067379,CC Côtes de Champagne et Val de Saulx,CC,11385,51,40,0,france,
+200067429,CC Haut Nivernais - Val d'Yonne,CC,11845,58,30,0,france,
+200067437,CA Provence-Alpes-Agglomération,CA,48726,04,46,2,ca|france,ca
+200067445,CC Buëch-Dévoluy,CC,9597,05,20,0,france,
+200067452,CC du Guillestrois et du Queyras,CC,7955,05,15,0,france,
+200067460,CC Loudéac Communauté - Bretagne Centre,CC,51811,22,38,0,france,cc
+200067478,CC Comtal Lot et Truyère,CC,19930,12,21,0,france,
+200067486,CC Bouzonvillois-Trois Frontières,CC,24154,57,40,0,france,
+200067502,CA Saint-Avold Synergie,CA,51750,57,41,0,ca|france,ca
+200067544,CC Creuse Confluence,CC,16479,23,41,0,france,
+200067551,CA Thonon Agglomération,CA,94873,74,25,9,france,
+200067593,CC Marche et Combraille en Aquitaine,CC,13041,23,50,0,france,
+200067627,CC Billom Communauté,CC,26098,63,25,0,france,cc
+200067635,CA Clisson Sèvre et Maine Agglo,CA,57167,44,16,0,ca|france,ca
+200067643,CC Meurthe Mortagne Moselle,CC,16456,54,37,0,france,
+200067650,CC Houve - Pays Boulageois,CC,22769,57,37,0,france,
+200067668,"CC de la Cléry, du Betz et de l'Ouanne",CC,20042,45,23,0,france,
+200067676,CC Canaux et Forêts en Gâtinais,CC,27348,45,38,0,france,cc
+200067684,"CA Epernay, Coteaux et Plaine de Champagne",CA,46800,51,47,0,ca|france,ca
+200067692,CC Tannay-Brinon-Corbigny,CC,9394,58,58,0,france,
+200067700,CC Sud Nivernais,CC,19771,58,20,0,france,
+200067742,CC Serre-Ponçon,CC,16945,05,17,9,tour|france,
+200067759,CC Vallées et Plateau d'Ardenne,CC,23974,08,31,0,france,
+200067767,CC du Royans-Vercors,CC,9733,26,18,0,france,
+200067783,CC de Hanau-La Petite Pierre,CC,26172,67,38,0,france,cc
+200067791,CA L'Agglo Foix-Varilhes,CA,32542,09,42,0,ca|france,ca
+200067817,CC Saône-Beaujolais,CC,45642,69,35,0,france,cc
+200067825,CA Gap-Tallard-Durance,CA,50743,05,17,0,ca|france,ca
+200067841,CC de l'Alsace Bossue,CC,23966,67,45,0,france,
+200067866,CC Sèvre et Loire,CC,49940,44,11,0,france,cc
+200067874,CA de Haguenau,CA,99129,67,36,0,france,
+200067882,CC Bazois Loire Morvan,CC,15029,58,46,0,france,
+200067890,CC Morvan Sommets et Grands Lacs,CC,12039,58,34,0,france,
+200067908,CC Amognes Coeur du Nivernais,CC,8527,58,28,0,france,
+200067916,CC Coeur de Loire,CC,25204,58,30,0,france,cc
+200067924,CC du Canton d'Erstein,CC,49088,67,28,0,france,cc
+200067932,CA Golfe du Morbihan - Vannes Agglomération,CA,177719,56,34,17,tour|france,
+200067940,CC Couserans-Pyrénées,CC,30003,09,94,0,france,cc
+200067957,CC Haut Chemin - Pays de Pange,CC,19286,57,28,0,france,
+200067965,CA de la Région de Compiègne et de la Basse Automne,CA,83708,60,22,0,france,
+200067973,CC Thelloise,CC,61730,60,41,0,france,cc
+200067981,CA Guingamp-Paimpol Agglomération de l'Armor à l'Argoat,CA,73835,22,57,6,ca|france,ca
+200067999,CA du Beauvaisis,CA,103404,60,53,0,france,
+200068005,CC de l'Oise Picarde,CC,20939,60,52,0,france,
+200068047,CA Creil Sud Oise,CA,89897,60,11,0,france,
+200068070,CC Loue-Lison,CC,25269,25,71,0,france,cc
+200068088,CC Les Bertranges,CC,19625,58,32,0,france,
+200068096,CC Champsaur-Valgaudemar,CC,11528,05,25,0,france,
+200068104,CA de la Provence Verte,CA,103248,83,28,0,france,
+200068112,CC du Pays de Saverne,CC,35675,67,35,0,france,cc
+200068120,CA Quimper Bretagne Occidentale,CA,102574,29,14,0,france,
+200068146,CC Sarrebourg Moselle Sud,CC,45143,57,76,0,france,cc
+200068229,CC des Baronnies en Drôme Provençale,CC,20753,26,67,0,france,
+200068278,CC Berry Loire Puisaye,CC,17525,45,20,0,france,
+200068294,CC des Deux Vallées Vertes,CC,15608,25,54,0,france,
+200068369,CC de Mirecourt Dompaire,CC,18441,88,76,0,france,
+200068377,CC de la Porte des Vosges Méridionales,CC,29017,88,10,0,france,cc
+200068435,CC Coeur du Perche,CC,11057,61,12,0,france,
+200068443,CC Andaine - Passais,CC,12837,61,12,0,france,
+200068450,CC Terres d'Argentan Interco,CC,33374,61,49,0,france,cc
+200068468,CC des Pays de L'Aigle,CC,24985,61,32,0,france,
+200068484,CC des Causses à l'Aubrac,CC,14487,12,17,0,france,
+200068500,CA de Cambrai,CA,80469,59,55,0,france,
+200068534,CC Terroir de Caux,CC,37763,76,79,1,france,cc
+200068542,CC Les Balcons du Dauphiné,CC,78705,38,47,0,france,cc
+200068559,CC de l'Ouest Vosgien,CC,22986,88,69,0,france,
+200068567,CC Les Vals du Dauphiné,CC,64457,38,36,0,france,cc
+200068625,"CC Alpes-Provence-Verdon ""Sources de lumière""",CC,11417,04,41,1,tour|france,
+200068641,CA Le Muretain Agglo,CA,129300,31,26,0,france,
+200068658,CA de Chaumont,CA,43665,52,63,0,ca|france,ca
+200068666,CA du Grand Saint-Dizier Der et Vallées,CA,55597,52,60,3,ca|france,ca
+200068674,CA Grand Lac,CA,79849,73,28,11,ca|france,ca
+200068682,CC Terre d'Eau,CC,17043,88,45,0,france,
+200068757,CA d'Epinal,CA,110099,88,78,0,france,
+200068765,CC du Sisteronais-Buëch,CC,25482,05,60,0,france,cc
+200068773,CC des Vosges côté Sud Ouest,CC,11564,88,60,0,france,
+200068781,CA Valence Romans Agglo,CA,224841,26,54,0,france,
+200068799,CC Intercom de la Vire au Noireau,CC,46187,14,17,0,france,cc
+200068807,CC du Bassin Auterivain Haut-Garonnais,CC,34207,31,19,0,france,cc
+200068815,CC Coeur de Garonne,CC,35091,31,48,0,france,cc
+200068831,CC Pays Ségali Communauté,CC,18318,12,23,0,france,
+200068856,CC des Hauts du Perche,CC,7882,61,10,0,france,
+200068864,CC de la Mossig et du Vignoble,CC,24826,67,24,0,france,
+200068872,CC Éguzon - Argenton - Vallée de la Creuse,CC,19302,36,21,0,france,
+200068880,CC Champagne Boischauts,CC,9691,36,30,0,france,
+200068914,CC La Rochefoucauld Porte du Périgord,CC,21882,16,27,0,france,
+200068922,CC du Confluent et des Coteaux de Prayssas,CC,17768,47,29,0,france,
+200068930,CC Fumel Vallée du Lot,CC,24601,47,27,0,france,
+200068948,CC Albret Communauté,CC,25866,47,33,0,france,cc
+200068955,CC Anjou Loir et Sarthe,CC,28260,49,17,0,france,cc
+200068963,CC Maine Coeur de Sarthe,CC,21871,72,13,0,france,
+200068989,CA Dinan Agglomération,CA,104442,22,64,14,france,
+200068997,CA Arlysère,CA,61836,73,39,0,ca|france,ca
+200069003,CC du Barséquanais en Champagne,CC,18320,10,53,0,france,
+200069029,CA des Deux Baies en Montreuillois,CA,65084,62,46,10,tour|ca|france,ca
+200069037,CA du Pays de Saint-Omer,CA,104320,62,53,0,france,
+200069052,CA Grand Belfort,CA,101451,90,52,0,france,
+200069060,CC des Vosges du Sud,CC,15046,90,22,0,france,
+200069086,CC Leff Armor Communauté,CC,32064,22,27,1,france,cc
+200069094,CC Isle et Crempse en Périgord,CC,14475,24,25,0,france,
+200069102,CC Randon - Margeride,CC,5201,48,15,0,france,
+200069110,CA du Grand Chambéry,CA,141091,73,38,0,france,
+200069128,CC Mont Lozère,CC,5827,48,21,0,france,
+200069136,CC des Cévennes au Mont Lozère,CC,5101,48,19,0,france,
+200069144,CC des Hautes Terres de l'Aubrac,CC,4973,48,17,1,tour|france,
+200069151,CC Gorges Causses Cévennes,CC,6928,48,17,0,france,
+200069169,CC Dômes Sancy Artense,CC,12591,63,27,3,tour|france,
+200069177,CC Mond'Arverne Communauté,CC,41032,63,27,0,france,cc
+200069185,CC des Terres d'Apcher-Margeride-Aubrac,CC,10484,48,20,0,france,
+200069193,CC de la Dombes,CC,40570,01,36,0,france,cc
+200069227,CC Pays Fort Sancerrois Val de Loire,CC,18143,18,36,0,france,
+200069235,CC du Haut Pays du Montreuillois,CC,15742,62,49,0,france,
+200069250,CA Troyes Champagne Métropole,CA,175540,10,81,3,france,
+200069268,CC Aubrac Lot Causses Tarn,CC,7884,48,15,0,france,
+200069300,CA Tarbes-Lourdes-Pyrénées,CA,127612,65,86,0,france,
+200069383,CC Ouest Aveyron Communauté,CC,27244,12,29,0,france,cc
+200069391,CA Lamballe Terre et Mer,CA,69087,22,38,4,tour|ca|france,ca
+200069409,CA Saint-Brieuc Armor Agglomération,CA,154023,22,32,9,france,
+200069417,CC Pays d'Orthe et Arrigans,CC,24363,40,24,0,france,
+200069425,CA Mont-Saint-Michel-Normandie,CA,87390,50,95,16,france,
+200069433,CC de Vezouze en Piémont,CC,11483,54,51,0,france,
+200069441,CC du Pays de Bitche,CC,33184,57,46,0,france,cc
+200069458,CC des Vallées d'Auge et du Merlerault,CC,14184,61,42,0,france,
+200069482,CC des Campagnes de l'Artois,CC,33290,62,96,0,france,cc
+200069516,CC Seulles Terre et Mer,CC,17577,14,28,4,france,
+200069524,CC Pré-Bocage Intercom,CC,24984,14,27,0,france,
+200069532,CA Lisieux Normandie,CA,72683,14,53,0,ca|france,ca
+200069540,CC Norge et Tille,CC,16671,21,14,0,france,
+200069565,CC des Lacs et Montagnes du Haut-Doubs,CC,16727,25,32,0,france,
+200069581,CC Convergence Garonne,CC,32781,33,27,0,france,cc
+200069599,CC Rurales de l'Entre-Deux-Mers,CC,16615,33,49,0,france,
+200069615,CC Bresse Haute Seille,CC,19149,39,54,0,france,
+200069623,CC Champagnole Nozeroy Jura,CC,22936,39,66,0,france,
+200069631,CC Terres de Chalosse,CC,18276,40,34,0,france,
+200069649,CC Chalosse Tursan,CC,26170,40,50,0,france,cc
+200069656,CC Coeur Haute Lande,CC,16305,40,26,0,france,
+200069664,CC Meuse Rognon,CC,10352,52,59,0,france,
+200069672,CC du Ternois,CC,37150,62,103,0,france,cc
+200069698,CC Mâconnais - Tournugeois,CC,15906,71,24,0,france,
+200069722,CC Interrégionale Aumale - Blangy-sur-Bresle,CC,21244,76,44,0,france,
+200069730,CC des Quatre Rivières en Bray,CC,28632,76,52,0,france,cc
+200069748,CC Val de Gâtine,CC,21570,79,31,0,france,
+200069755,CC Mellois en Poitou,CC,46490,79,58,0,france,cc
+200069763,CC du Haut Poitou,CC,41934,86,27,0,france,cc
+200069821,CA Fécamp Caux Littoral Agglomération,CA,38162,76,33,10,ca|france,ca
+200069839,CC de la Côte d'Albâtre,CC,27520,76,63,10,tour|france,cc
+200069847,CC Plateau de Caux,CC,21314,76,40,0,france,
+200069854,CU du Grand Poitiers,CU,196849,86,40,0,france,
+200069912,CC des Forêts du Perche,CC,7700,28,15,0,france,
+200069953,CC des Portes Euréliennes d'Ile de France,CC,48698,28,39,0,france,cc
+200069961,CC du Grand Châteaudun,CC,39734,28,23,0,france,cc
+200069995,CC Médoc Coeur de Presqu'île,CC,30896,33,18,7,france,cc
+200070035,CC du Civraisien en Poitou,CC,26737,86,35,0,france,cc
+200070043,CC Vienne et Gartempe,CC,38694,86,55,0,france,cc
+200070068,CC Bray-Eawy,CC,24882,76,46,0,france,
+200070092,CA du Libournais,CA,93359,33,45,0,france,
+200070100,CC du Val de Sully,CC,24081,45,19,0,france,
+200070118,CC Val de Saône Centre,CC,21022,01,15,0,france,
+200070126,CC Seine et Aube,CC,10213,10,25,0,france,
+200070142,CC Lyons Andelle,CC,20594,27,30,0,france,
+200070159,CC Coeur de Beauce,CC,24406,28,46,0,france,
+200070167,CC Terres de Perche,CC,14116,28,22,0,france,
+200070183,CC des Terres du Val de Loire,CC,50078,45,25,0,france,cc
+200070233,CA Terres de Montaigu,CA,50547,85,9,0,ca|france,ca
+200070282,CC Lavalette Tude Dronne,CC,17477,16,49,0,france,
+200070290,CC Coeur du Pays Haut,CC,23280,54,25,0,france,
+200070308,CA Mâconnais Beaujolais Agglomération,CA,79589,71,39,0,ca|france,ca
+200070316,"CC Entre Arroux, Loire et Somme",CC,21615,71,30,0,france,
+200070324,CC du Territoire de Lunéville à Baccarat,CC,40609,54,43,0,france,cc
+200070332,CC des Savoir-Faire,CC,15054,52,63,0,france,
+200070340,CC Haute Maurienne Vanoise,CC,8435,73,10,0,france,
+200070365,CC Corbières Salanque Méditerranée,CC,25195,66,21,2,france,cc
+200070373,CC Loir-Lucé-Bercé,CC,23207,72,24,0,france,
+200070407,CA Agglo Pays d'Issoire,CA,56681,63,87,0,ca|france,ca
+200070431,CC Saint-Marcellin Vercors Isère Communauté,CC,45048,38,47,0,france,cc
+200070449,CC Inter-Caux-Vexin,CC,55948,76,64,0,france,cc
+200070464,CC Coeur de Maurienne Arvan,CC,14302,73,14,0,france,
+200070506,CC Pays de Nexon Monts de Chalus,CC,13133,87,15,0,france,
+200070514,CA du Grand Cognac,CA,69065,16,54,0,ca|france,ca
+200070530,CC du Grand Autunois Morvan,CC,35106,71,55,0,france,cc
+200070548,CC Brionnais Sud Bourgogne,CC,14950,71,29,0,france,
+200070555,CC de la Veyle,CC,23254,01,18,0,france,
+200070563,CC Terres Touloises,CC,44293,54,41,0,france,cc
+200070571,CC Coeur de Berry,CC,6878,18,11,0,france,
+200070589,CC de Seille et Grand Couronné,CC,18955,54,42,0,france,
+200070647,CA Bergeracoise,CA,61551,24,38,0,ca|france,ca
+200070662,CC Bretagne Porte de Loire Communauté,CC,32801,35,20,0,france,cc
+200070670,CC du Pays de Dol et de la Baie du Mont Saint-Michel,CC,23907,35,19,5,france,
+200070688,CC Couesnon Marches de Bretagne,CC,21947,35,15,0,france,
+200070712,CC Thiers Dore et Montagne,CC,36767,63,30,0,france,cc
+200070720,CC Médoc Atlantique,CC,28306,33,14,13,tour|france,cc
+200070738,CC Mad et Moselle,CC,19144,54,47,3,france,
+200070746,CA Sarreguemines Confluences,CA,63122,57,38,0,ca|france,ca
+200070753,CA Riom Limagne et Volcans,CA,68319,63,31,0,ca|france,ca
+200070761,CC Ambert Livradois Forez,CC,27596,63,58,0,france,cc
+200070779,CC Brie des Rivières et Châteaux,CC,40561,77,31,0,france,cc
+200070787,CC du Plateau de Lannemezan,CC,17673,65,57,0,france,
+200070795,CC du Pays de Trie et du Magnoac,CC,6772,65,50,0,france,
+200070803,CC des Coteaux du Val d'Arros,CC,11143,65,53,0,france,
+200070811,CC Pyrénées Vallées des Gaves,CC,15144,65,46,0,france,
+200070829,CC Neste Barousse,CC,7354,65,43,0,france,
+200070845,CC Orne Lorraine Confluences,CC,52850,54,41,0,france,cc
+200070852,CC Usses et Rhône,CC,21475,74,26,0,france,
+200070894,CC de Gevrey-Chambertin et de Nuits-Saint-Georges,CC,29589,21,55,0,france,cc
+200070902,CC Auxonne Pontailler Val de Saône,CC,23448,21,35,0,france,
+200070910,CC Tille et Venelle,CC,4933,21,18,0,france,
+200070928,CC Terre de Picardie,CC,17997,80,43,0,france,
+200070936,CC Ponthieu-Marquenterre,CC,32650,80,70,7,tour|france,cc
+200070944,CC du Vimeu,CC,22234,80,25,0,france,
+200070951,CC du Territoire Nord Picardie,CC,30818,80,65,0,france,cc
+200070969,CC Avre Luce Noye,CC,21536,80,47,0,france,
+200070977,CC du Grand Roye,CC,25268,80,62,0,france,cc
+200070985,CC de l'Est de la Somme,CC,19688,80,41,0,france,
+200070993,CA de la Baie de Somme,CA,47779,80,43,5,ca|france,ca
+200071017,CC des Terres d'Auxois,CC,15602,21,76,0,france,
+200071025,CC Haute-Provence - Pays de Banon,CC,10059,04,21,0,france,
+200071033,CC Jabron-Lure-Vançon-Durance,CC,5393,04,14,0,france,
+200071041,CC du Chaourçois et du Val d'Armance,CC,10293,10,42,0,france,
+200071058,CC Les Avant-Monts,CC,27969,34,25,0,france,cc
+200071066,CA de Saint-Dié-des-Vosges,CA,72973,88,77,0,ca|france,ca
+200071074,CC Les Portes de l'Ile de France,CC,23147,78,18,0,france,
+200071082,CA Montluçon Communauté,CA,59380,03,21,0,ca|france,ca
+200071116,CA ECLA  (Espace Communautaire Lons Agglomération),CA,34210,39,32,0,ca|france,ca
+200071140,CA Moulins Communauté,CA,64246,03,44,0,ca|france,ca
+200071165,CA Les Sables d'Olonne Agglomération,CA,58531,85,5,2,tour|ca|france,ca
+200071173,CC du Pays Arnay Liernais,CC,7000,21,34,0,france,
+200071181,CC Somme Sud-Ouest,CC,38045,80,119,0,france,cc
+200071199,CC Plaine Limagne,CC,21410,63,25,0,france,
+200071207,CC de Pouilly-en-Auxois / Bligny-sur-Ouche,CC,8777,21,47,0,france,
+200071215,CC Chavanon Combrailles et Volcans,CC,12657,63,36,1,tour|france,
+200071223,CC Nièvre et Somme,CC,27719,80,36,0,france,cc
+200071298,CC des Terres du Lauragais,CC,42195,31,58,0,france,cc
+200071314,CC des Hauts-Tolosans,CC,35996,31,29,0,france,cc
+200071363,CA Vichy Communauté,CA,84566,03,39,0,france,
+200071371,CC Bresse et Saône,CC,25700,01,20,0,france,cc
+200071389,CC Saint-Pourçain Sioule Limagne,CC,33672,03,60,0,france,cc
+200071405,CC Ardèche Rhône Coiron,CC,23067,07,15,0,france,
+200071413,CA Privas Centre Ardèche,CA,44163,07,42,0,ca|france,ca
+200071454,CA Evreux Portes de Normandie,CA,112285,27,74,0,france,
+200071470,CC Entr'Allier Besbre et Loire,CC,24322,03,44,0,france,
+200071496,CC du Bocage Bourbonnais,CC,13654,03,25,0,france,
+200071504,CC des Collines du Perche Normand,CC,11894,61,16,0,france,
+200071512,CC Commentry Montmarault Néris Communauté,CC,25346,03,33,0,france,cc
+200071520,CC Domfront Tinchebray Interco,CC,15782,61,15,0,france,
+200071538,CC Terres de Bresse,CC,22711,71,25,0,france,
+200071546,CC Sud Retz Atlantique,CC,25607,44,8,1,france,cc
+200071553,CC Loire Layon Aubance,CC,57176,49,19,0,france,cc
+200071579,CC Bresse Louhannaise Intercom',CC,28331,71,30,0,france,cc
+200071587,CC Loches Sud Touraine,CC,50822,37,67,0,france,cc
+200071595,"CC Arbois, Poligny, Salins, Coeur du Jura",CC,21429,39,65,0,france,
+200071629,CC Challans-Gois Communauté,CC,50705,85,11,2,france,cc
+200071645,CC Saint Cyr Mère Boitier entre Charolais et Mâconnais,CC,8058,71,16,0,france,
+200071652,CC du Pays Fertois et du Bocage Carrougien,CC,4822,61,19,0,france,
+200071678,CA Cholet Agglomération,CA,104711,49,26,0,france,
+200071751,CA du Bassin de Bourg-en-Bresse,CA,135794,01,74,0,france,
+200071769,CC Picardie des Châteaux,CC,16677,02,36,0,france,
+200071777,"CC d'Arcis, Mailly, Ramerupt",CC,11802,10,39,0,france,
+200071785,CA Chauny Tergnier La Fère,CA,54316,02,48,0,ca|france,ca
+200071819,CC du Périgord Nontronnais,CC,15184,24,28,0,france,
+200071827,CA du Grand Angoulême,CA,142458,16,38,0,france,
+200071843,CC du Vexin Normand,CC,33174,27,39,0,france,cc
+200071850,CC du Pithiverais-Gâtinais,CC,25581,45,31,0,france,cc
+200071868,CC des Vallées du Haut-Anjou,CC,36469,49,15,0,france,cc
+200071876,CA Saumur Val de Loire,CA,98152,49,45,0,france,
+200071884,CC Le Grand Charolais,CC,39454,71,44,0,france,cc
+200071892,CA du Saint-Quentinois,CA,79327,02,39,0,ca|france,ca
+200071900,CC Vendée Grand Littoral,CC,36360,85,20,5,tour|france,cc
+200071918,CC du Pays de Saint-Fulgent - Les Essarts,CC,29052,85,12,0,france,cc
+200071926,CC du Limouxin,CC,27873,11,76,0,france,cc
+200071934,CC du Pays de Fontenay-Vendée,CC,35727,85,25,0,france,cc
+200071942,CC Haut Limousin en Marche,CC,22394,87,40,0,france,
+200071967,CC Pays d'Evian Vallée d'Abondance,CC,42979,74,22,7,tour|france,cc
+200071983,CC Thiérache Sambre et Oise,CC,16396,02,36,0,france,
+200071991,CC Retz en Valois,CC,28939,02,54,0,france,cc
+200072007,CC Montagne d'Ardèche,CC,4819,07,28,0,france,
+200072015,CA Annonay Rhône Agglo,CA,50326,07,29,0,ca|france,ca
+200072023,CC Coeur de Charente,CC,22006,16,48,0,france,
+200072031,CA de la Région de Château-Thierry,CA,54077,02,87,0,ca|france,ca
+200072049,CC de Charente Limousine,CC,35187,16,58,0,france,cc
+200072056,CC Porte du Jura,CC,10520,39,21,0,france,
+200072064,CC Val-de-Cher-Controis,CC,46974,41,33,0,france,cc
+200072072,CA Territoires Vendômois,CA,52136,41,65,0,ca|france,ca
+200072080,CC du Pays de Saint-Eloy,CC,15464,63,34,0,france,
+200072098,CC Combrailles Sioule et Morge,CC,19861,63,29,0,france,
+200072106,CC Adour Madiran,CC,23958,65,72,0,france,
+200072130,CA du Pays de Meaux,CA,110552,77,26,0,france,
+200072304,CC Vallée de l'Ubaye - Serre-Ponçon,CC,7620,04,13,2,tour|france,
+200072312,CA Seine Normandie Agglomération,CA,82981,27,61,0,france,
+200072320,CC Val de Gers,CC,9783,32,42,0,france,
+200072346,CA du Pays de Fontainebleau,CA,69205,77,26,0,ca|france,ca
+200072452,CA Fougères Agglomération,CA,56226,35,28,0,ca|france,ca
+200072460,"CA de Béthune-Bruay, Artois-Lys Romane",CA,275736,62,100,0,france,
+200072478,CC Pays d'Opale,CC,25182,62,23,0,france,cc
+200072544,CC des Deux Morin,CC,26471,77,31,0,france,cc
+200072635,CC Pyrénées Haut Garonnaises,CC,15379,31,76,0,france,
+200072643,CC Coeur et Coteaux du Comminges,CC,44243,31,104,0,france,cc
+200072650,CC Touraine Vallée de l'Indre,CC,54651,37,22,0,france,cc
+200072668,CC Touraine Val de Vienne,CC,24681,37,40,0,france,
+200072676,CC Maine Saosnois,CC,27476,72,51,0,france,cc
+200072684,CC Le Gesnois Bilurien,CC,30265,72,21,0,france,cc
+200072692,CC des Vallées de la Braye et de l'Anille,CC,14775,72,19,0,france,
+200072700,CC Haute Sarthe Alpes Mancelles,CC,22528,72,38,0,france,
+200072718,CC de la Champagne Conlinoise et du Pays de Sillé,CC,17914,72,24,0,france,
+200072726,CC Châteaubriant-Derval,CC,44697,44,26,0,france,cc
+200072734,CC Estuaire et Sillon,CC,41096,44,11,3,france,cc
+200072825,CC Mirebellois et Fontenois,CC,12549,21,32,0,france,
+200072874,CC Val Briard,CC,29261,77,21,0,france,cc
+200072882,CC de Vie et Boulogne,CC,46344,85,15,0,france,cc
+200072981,CC Touraine Ouest Val de Loire,CC,33284,37,28,0,france,cc
+200072999,CC du Grand Langres,CC,20701,52,54,0,france,
+200073013,CC Carnelle Pays-de-France,CC,33539,95,19,0,france,cc
+200073096,CA Arche Agglo,CA,59079,26,41,0,ca|france,ca
+200073104,CC de l'Ile-Rousse - Balagne,CC,10982,2B,22,6,tour|france,
+200073112,CC Sud Sarthe,CC,22583,72,19,0,france,
+200073120,CC Nebbiu - Conca d'Oro,CC,7783,2B,15,5,tour|france,
+200073138,CC Pasquale Paoli,CC,6117,2B,42,0,france,
+200073146,CC Cagire Garonne Salat,CC,17807,31,55,0,france,
+200073161,CC Touraine-Est Vallées,CC,41162,37,10,0,france,cc
+200073237,CC de Gâtine-Racan,CC,22444,37,19,0,france,
+200073245,CC du Bassin d'Aubenas,CC,40748,07,28,0,france,cc
+200073252,CC de la Castagniccia-Casinca,CC,13304,2B,42,5,tour|france,
+200073260,CC Sud Vendée Littoral,CC,55649,85,42,8,tour|france,cc
+200073344,CA Rambouillet Territoires,CA,79818,78,36,0,ca|france,ca
+200073393,CC des Rives du Haut Allier,CC,16416,43,60,0,france,
+200073401,CC Mézenc-Loire-Meygal,CC,11429,43,22,0,france,
+200073419,CA du Puy-en-Velay,CA,82819,43,72,0,france,
+200073427,CC Marches du Velay-Rochebaron,CC,31339,43,14,0,france,cc
+200077014,CA Vienne Condrieu,CA,94864,38,30,0,france,
+200083392,CA Laval Agglomération,CA,114872,53,34,0,france,
+200084952,CU Le Havre Seine Métropole,CU,266929,76,54,16,france,
+200085728,CC Brioude Sud Auvergne,CC,16706,43,27,0,france,
+200085751,CC Entre Bièvre et Rhône,CC,69968,38,37,0,france,cc
+200089456,CA Seine-Eure,CA,102892,27,60,0,france,
+200090504,CA Coulommiers Pays de Brie,CA,95640,77,54,0,france,
+200090561,CC Vierzon-Sologne-Berry,CC,38153,18,16,0,france,cc
+200090579,CC Terre d'Émeraude Communauté,CC,24295,39,92,13,france,
+200090751,CA Grand Calais Terres et Mers,CA,98913,62,14,4,france,
+200093201,Métropole Européenne de Lille,METRO,1194040,59,95,0,france,
+200096634,CC des Hautes Vosges,CC,20854,88,14,0,france,
+200096642,CC Gérardmer Hautes Vosges,CC,13990,88,8,0,france,
+200096675,CC Baud Communauté,CC,16419,56,6,0,france,
+200096683,CC Centre Morbihan Communauté,CC,27003,56,12,0,france,cc
+200096956,CA Agglomération d'Agen,CA,101727,47,44,0,france,
+240100610,CC de la Côtière à Montluel,CC,25504,01,9,0,france,cc
+240100750,CA du Pays de Gex,CA,104770,01,27,0,france,
+240100800,CC de Miribel et du Plateau,CC,25161,01,6,0,france,cc
+240100883,CC de la Plaine de l'Ain,CC,82840,01,53,0,france,
+240100891,CC Terre Valserhône (CCTV),CC,21657,01,12,0,france,
+240200444,CC de la Thiérache du Centre,CC,25752,02,68,0,france,cc
+240200469,CC du Pays de la Serre,CC,14372,02,42,0,france,
+240200477,CA GrandSoissons Agglomération,CA,52447,02,27,0,ca|france,ca
+240200493,CC du Pays du Vermandois,CC,30859,02,54,0,france,cc
+240200501,CC du Val de l'Aisne,CC,20284,02,56,0,france,
+240200519,CC du Canton d'Oulchy-le-Château,CC,5536,02,26,0,france,
+240200576,CC de la Champagne Picarde,CC,20858,02,46,0,france,
+240200584,CC du Canton de Charly-sur-Marne,CC,15339,02,21,0,france,
+240200592,CC du Chemin des Dames,CC,5501,02,30,0,france,
+240200600,CC des Trois Rivières,CC,20540,02,26,0,france,
+240200634,CC des Portes de la Thiérache,CC,6651,02,30,0,france,
+240300491,CC du Pays de Lapalisse,CC,8460,03,14,0,france,
+240300558,CC du Pays de Tronçais,CC,7431,03,15,0,france,
+240300566,CC du Val de Cher,CC,5461,03,7,0,france,
+240300657,CC du Pays d'Huriel,CC,7332,03,14,0,france,
+240400440,CC Pays Forcalquier et Montagne de Lure,CC,9996,04,13,0,france,
+240500439,CC du Briançonnais,CC,18947,05,13,0,france,
+240500462,CC du Pays des Ecrins,CC,6582,05,8,0,france,
+240600551,CA de la Riviera Française,CA,72316,06,15,2,tour|ca|france,ca
+240600585,CA de Sophia Antipolis,CA,183991,06,24,3,tour|france,
+240600593,CC du Pays des Paillons,CC,21426,06,11,0,france,
+240700302,CC du Pays Beaume-Drobie,CC,9170,07,19,0,france,
+240700617,CC Val de Ligne,CC,6048,07,11,0,france,
+240700716,CC du Val d'Ay,CC,5879,07,8,0,france,
+240700815,CC Berg et Coiron,CC,7981,07,13,0,france,
+240700864,CC du Rhône aux Gorges de l'Ardèche,CC,19145,07,9,0,france,
+240800821,"CC Ardenne, Rives de Meuse",CC,25753,08,19,0,france,cc
+240800847,CC des Portes du Luxembourg,CC,19472,08,49,0,france,
+240800862,CC des Crêtes Préardennaises,CC,21654,08,94,0,france,
+240800920,CC de l'Argonne Ardennaise,CC,16486,08,95,0,france,
+240900431,CC du Pays de Tarascon,CC,8581,09,20,0,france,
+240900464,CC du Pays d'Olmes,CC,14774,09,24,0,france,
+241000223,"CC Forêts, Lacs, Terres en Champagne",CC,6811,10,15,4,france,
+241000405,CC de la Région de Bar sur Aube,CC,10543,10,27,0,france,
+241000447,CC du Pays d'Othe,CC,7548,10,14,0,france,
+241000488,CC de l'Orvin et de l'Ardusson,CC,8459,10,25,0,france,
+241100593,CA Le Grand Narbonne,CA,133006,11,37,9,tour|france,
+241200187,CA Rodez Agglomération,CA,56303,12,8,0,ca|france,ca
+241200542,CC du Réquistanais,CC,5187,12,11,0,france,
+241200567,CC de Millau Grands Causses,CC,29374,12,15,0,france,cc
+241200625,CC du Pays Rignacois,CC,5579,12,8,0,france,
+241200641,CC Conques-Marcillac,CC,12143,12,12,0,france,
+241200658,CC du Pays de Salars,CC,8004,12,9,1,france,
+241200674,CC du Plateau de Montbazens,CC,6206,12,13,0,france,
+241200765,CC de Lévézou Pareloup,CC,5332,12,10,4,france,
+241200807,CC Aveyron Bas Ségala Viaur,CC,5573,12,7,0,france,
+241200906,CC Larzac et Vallées,CC,6730,12,16,0,france,
+241200914,CC de la Muse et des Raspes du Tarn,CC,5413,12,13,0,france,
+241300375,CC Vallée des Baux-Alpilles (CC VBA),CC,27706,13,10,0,france,cc
+241300417,CA d'Arles-Crau-Camargue-Montagnette,CA,84680,13,6,2,france,
+241400415,CC Coeur Côte Fleurie,CC,20687,14,12,7,tour|france,
+241400514,CC du Pays de Falaise,CC,27374,14,58,0,france,cc
+241400555,CC de Bayeux Intercom,CC,29939,14,36,7,france,cc
+241400860,CC Coeur de Nacre,CC,24161,14,12,5,tour|france,
+241400878,CC Terre d'Auge,CC,19801,14,44,0,france,
+241500230,CA du Bassin d'Aurillac,CA,54226,15,25,0,ca|france,ca
+241500255,CC du Pays Gentiane,CC,6495,15,17,0,france,
+241500271,CC du Pays de Mauriac,CC,6552,15,11,0,france,
+241501055,CC Sumène - Artense,CC,8201,15,16,2,tour|france,
+241501089,CC Cère et Goul en Carladès,CC,4997,15,11,0,france,
+241501139,CC du Pays de Salers,CC,8416,15,27,0,france,
+241600303,CC du Rouillacais,CC,9812,16,13,0,france,
+241700434,CA de La Rochelle,CA,181057,17,28,9,france,
+241700459,CC de l'Ile de Ré,CC,17891,17,10,10,tour|france,
+241700517,CC Coeur de Saintonge,CC,17765,17,18,0,france,
+241700624,CC de l'Ile d'Oléron,CC,22518,17,8,8,tour|france,
+241700632,CC de Gémozac et de la Saintonge Viticole,CC,14806,17,16,0,france,
+241700640,CA Royan Atlantique,CA,86221,17,33,21,tour|france,
+241700699,CC du Bassin de Marennes,CC,15522,17,6,5,france,
+241800374,CC la Septaine,CC,10794,18,15,0,france,
+241800424,CC le Dunois,CC,7132,18,16,0,france,
+241800432,CC les Trois Provinces,CC,5025,18,11,0,france,
+241800457,CC FerCher,CC,11296,18,9,0,france,
+241800507,CA Bourges Plus,CA,102172,18,17,0,france,
+241900133,CC de Ventadour - Egletons - Monédières,CC,10212,19,19,0,france,
+241927201,CA Tulle Agglo,CA,43550,19,43,0,ca|france,ca
+241927243,CC du Pays d'Uzerche,CC,10599,19,12,0,france,
+242000354,CA de Bastia,CA,61920,2B,5,5,ca|france,ca
+242000495,CC de l'Alta Rocca,CC,8795,2A,18,3,tour|france,
+242000503,CC Celavu-Prunelli,CC,9246,2A,10,0,france,
+242010056,CA du Pays Ajaccien,CA,92766,2A,10,4,france,
+242010130,CC du Sartenais Valinco Taravo,CC,12351,2A,18,4,tour|france,
+242020071,CC du Centre Corse,CC,10014,2B,10,0,france,
+242020105,CC de Calvi Balagne,CC,12638,2B,14,6,tour|france,
+242100154,CC des Vallées de la Tille et de l'Ignon,CC,13659,21,23,0,france,
+242100410,Dijon Métropole,METRO,258630,21,23,0,france,
+242101434,CC du Pays Châtillonnais,CC,19533,21,107,0,france,
+242101442,CC de Saulieu-Morvan,CC,5227,21,12,0,france,
+242101459,CC du Pays d'Alésia et de la Seine,CC,7352,21,24,0,france,
+242101491,CC du Montbardois,CC,10144,21,33,0,france,
+242101509,CC Rives de Saône,CC,20587,21,38,0,france,
+242200715,CC du Kreiz-Breizh (CCKB),CC,18400,22,23,0,france,
+242300135,CC du Pays Sostranien,CC,10203,23,10,0,france,
+242320000,CC de Bénévent Grand Bourg,CC,6785,23,16,0,france,
+242320109,CC du Pays Dunois,CC,6979,23,17,0,france,
+242400752,CC Périgord-Limousin,CC,14078,24,22,0,france,
+242400935,CC du Pays de Saint Aulaye,CC,6688,24,6,0,france,
+242401024,CC Isle-Loue-Auvézère en Périgord,CC,13805,24,28,0,france,
+242500320,CC Entre Doubs et Loue,CC,8255,25,12,0,france,
+242500338,CC du Grand Pontarlier,CC,28580,25,10,0,france,cc
+242500361,CU Grand Besançon Métropole,CU,198387,25,67,0,france,
+242504116,CC du Val de Morteau,CC,21035,25,8,0,france,
+242504181,CC des Portes du Haut-Doubs,CC,26872,25,47,0,france,cc
+242504355,CC du Plateau de Russey,CC,7007,25,17,0,france,
+242504371,CC du Pays de Sancey-Belleherbe,CC,5520,25,27,0,france,
+242504447,CC du Doubs Baumois,CC,16135,25,58,0,france,
+242504488,CC Altitude 800,CC,6675,25,9,0,france,
+242504496,CC du Plateau de Frasne et du Val de Drugeon,CC,6356,25,10,0,france,
+242600252,CC du Val de Drôme en Biovallée,CC,31033,26,29,0,france,cc
+242600492,CC Dieulefit-Bourdeaux,CC,9592,26,21,0,france,
+242600534,CC du Diois,CC,12081,26,50,0,france,
+242700276,CC du Pays de Conches,CC,18141,27,25,0,france,
+242700607,CC du Pays du Neubourg,CC,22537,27,41,0,france,
+242852465,CC du Bonnevalais,CC,12203,28,19,0,france,
+242900074,CC du Pays d'Iroise,CC,50017,29,19,14,france,cc
+242900314,Brest Métropole,METRO,213403,29,8,5,france,
+242900553,CC du Pays des Abers,CC,42029,29,13,7,france,cc
+242900561,CC de Haute Cornouaille,CC,14917,29,11,0,france,
+242900629,CC Cap Sizun - Pointe du Raz,CC,15313,29,10,8,tour|france,
+242900645,CC Douarnenez Communauté,CC,18412,29,5,3,france,
+242900660,CC du Pays Fouesnantais,CC,29273,29,7,4,tour|france,cc
+242900694,CA Quimperlé Communauté,CA,56977,29,16,3,ca|france,ca
+242900702,CC du Pays Bigouden Sud,CC,38259,29,12,11,tour|france,cc
+242900710,CC du Haut Pays Bigouden,CC,18622,29,10,4,france,
+242900744,CC Poher Communauté,CC,15416,29,11,0,france,
+242900751,CC du Pays de Landivisiau,CC,33667,29,19,0,france,cc
+242900769,CA Concarneau Cornouaille Agglomération,CA,52012,29,9,4,ca|france,ca
+242900793,CC Communauté Lesneven Côte des Légendes,CC,27619,29,14,5,france,cc
+242900801,CA du Pays de Landerneau-Daoulas,CA,49868,29,22,8,ca|france,ca
+242900835,CA Morlaix Communauté,CA,65507,29,26,11,ca|france,ca
+243000270,CC du Pays Viganais,CC,10025,30,21,0,france,
+243000296,CC du Pays de Sommières,CC,24802,30,18,0,france,
+243000569,"CC Rhony, Vistre, Vidourle",CC,28710,30,10,0,france,cc
+243000585,CC Beaucaire Terre d'Argence,CC,31587,30,5,0,france,cc
+243000593,CC de Petite Camargue,CC,28263,30,5,1,france,cc
+243000643,CA de Nîmes Métropole,CA,261624,30,39,0,france,
+243000650,CC Terre de Camargue,CC,20871,30,3,3,tour|france,
+243000684,CC du Pont du Gard,CC,23624,30,15,0,france,
+243100518,Toulouse Métropole,METRO,832348,31,37,0,france,
+243100567,CC Aux sources du Canal du Midi,CC,21764,31,28,0,france,
+243100633,CA du Sicoval,CA,83758,31,36,0,france,
+243100732,CC des Coteaux du Girou,CC,23257,31,18,0,france,
+243100773,CC Val'Aïgo,CC,18513,31,9,0,france,
+243100781,CC Le Grand Ouest Toulousain,CC,49059,31,8,0,france,cc
+243100815,CC des Coteaux Bellevue,CC,21371,31,7,0,france,
+243200391,CC de la Lomagne Gersoise,CC,19309,32,43,0,france,
+243200409,CC du Bas Armagnac,CC,8714,32,26,0,france,
+243200417,CC de la Tenarèze,CC,14327,32,26,0,france,
+243200425,CC Coeur d'Astarac en Gascogne,CC,7720,32,19,0,france,
+243200458,CC du Grand Armagnac,CC,13441,32,25,0,france,
+243200508,CC Bastides et Vallons du Gers,CC,6969,32,30,0,france,
+243200599,CC du Saves,CC,9849,32,32,0,france,
+243200607,CC Artagnan de Fezensac,CC,6953,32,25,0,france,
+243300316,Bordeaux Métropole,METRO,843738,33,28,0,france,
+243300563,CA Bassin d'Arcachon Sud (COBAS),CA,69892,33,4,4,tour|ca|france,ca
+243300811,CC de l'Estuaire,CC,16099,33,14,3,france,
+243301165,CC Jalle-Eau-Bourde,CC,32295,33,3,0,france,cc
+243301181,CC Latitude Nord Gironde,CC,21630,33,12,0,france,
+243301215,CC du Créonnais,CC,18263,33,15,0,france,
+243301223,CC du Grand Cubzaguais,CC,37566,33,16,0,france,cc
+243301249,CC Les Rives de la Laurence,CC,28873,33,6,0,france,cc
+243301264,CC de Montesquieu,CC,47276,33,13,0,france,cc
+243301355,CC les Coteaux Bordelais,CC,22075,33,8,0,france,
+243301371,CC du Pays Foyen,CC,16540,33,20,0,france,
+243301389,CC Médullienne,CC,22484,33,10,1,france,
+243301397,CC du Fronsadais,CC,17712,33,18,0,france,
+243301405,CC du Val de l'Eyre,CC,22418,33,5,0,france,
+243301439,CC des Portes de l'Entre-Deux-Mers,CC,22414,33,11,0,france,
+243301447,CC Médoc Estuaire,CC,30654,33,10,1,france,cc
+243301454,CC Castillon/Pujols,CC,19047,33,31,0,france,
+243301504,CA du Bassin d'Arcachon Nord (COBAN),CA,72703,33,8,6,tour|ca|france,ca
+243400017,Montpellier Méditerranée Métropole,METRO,516657,34,31,3,france,
+243400355,CC du Clermontais,CC,28964,34,21,0,france,cc
+243400470,CA du Pays de l'Or,CA,45624,34,8,5,tour|ca|france,ca
+243400488,CC la Domitienne,CC,29221,34,8,1,france,cc
+243400520,CA Lunel Agglo,CA,51919,34,14,1,ca|france,ca
+243400694,CC Vallée de l'Hérault,CC,41749,34,28,0,france,cc
+243400736,CC des Cévennes Gangeoises et Suménoises,CC,12727,34,13,0,france,
+243400769,CA de Béziers-Méditerranée,CA,131383,34,17,2,france,
+243400819,CA Hérault-Méditerranée,CA,82000,34,20,3,tour|france,
+243500139,Rennes Métropole,METRO,473973,35,43,0,france,
+243500550,CC Montfort Communauté,CC,26422,35,8,0,france,cc
+243500618,CC Brocéliande Communauté,CC,18987,35,8,0,france,
+243500634,CC Roche aux Fées Communauté,CC,27025,35,16,0,france,cc
+243500659,CC Pays de Châteaugiron Communauté,CC,27986,35,5,0,france,cc
+243500667,CC Val d'Ille-Aubigné,CC,38971,35,19,0,france,cc
+243500725,CC Côte d'Emeraude,CC,28799,35,8,7,tour|france,cc
+243500733,CC Bretagne Romantique,CC,36515,35,25,0,france,cc
+243500741,CA Redon Agglomération,CA,67121,35,31,0,ca|france,ca
+243500774,CC Liffré-Cormier Communauté,CC,28241,35,9,0,france,cc
+243500782,CA du Pays de Saint Malo Agglomération,CA,86484,35,18,10,tour|france,
+243600202,CC Chabris - Pays de Bazelle,CC,6185,36,10,0,france,
+243600236,CC du Pays d'Issoudun,CC,18778,36,12,0,france,
+243600293,CC Levroux Boischaut Champagne,CC,6162,36,10,0,france,
+243600301,CC Val de l'Indre - Brenne,CC,13242,36,12,0,france,
+243600319,CC Brenne - Val de Creuse,CC,17565,36,28,0,france,
+243600327,CA Châteauroux Métropole,CA,72566,36,14,0,ca|france,ca
+243600343,CC Coeur de Brenne,CC,4659,36,11,0,france,
+243600350,CC de la Châtre et Sainte-Sévère,CC,16134,36,30,0,france,
+243700499,CC du Castelrenaudais,CC,16011,37,16,0,france,
+243700754,Tours Métropole Val de Loire,METRO,299019,37,22,0,france,
+243700820,CC Autour de Chenonceaux Bléré-Val de Cher,CC,21948,37,15,0,france,
+243800604,CA Porte de l'Isère (CAPI),CA,111450,38,22,0,france,
+243800745,CC de l'Oisans,CC,10172,38,19,0,france,
+243800935,CC Lyon-Saint-Exupéry en Dauphiné,CC,29944,38,6,0,france,cc
+243800984,CA du Pays Voironnais,CA,96688,38,31,0,france,
+243801024,CC du Massif du Vercors,CC,11997,38,6,0,france,
+243801073,CC de Bièvre Est,CC,23032,38,14,0,france,
+243801255,CC Collines Isère Nord Communauté,CC,25455,38,10,0,france,cc
+243900354,CC de la Station des Rousses-Haut Jura,CC,7300,39,4,0,france,
+243900420,CC du Val d'Amour,CC,9054,39,24,0,france,
+243900479,CC Haut-Jura Arcade Communauté,CC,9097,39,4,0,france,
+243900560,CC Jura Nord,CC,11804,39,32,0,france,
+243900610,CC la Grandvallière,CC,5406,39,8,0,france,
+243901089,CC de la Plaine Jurassienne,CC,9077,39,21,0,france,
+244000543,CC de Mimizan,CC,12927,40,6,1,tour|france,
+244000659,CC du Seignanx,CC,29658,40,8,2,france,cc
+244000675,CA du Grand Dax,CA,58036,40,20,0,ca|france,ca
+244000691,CC du Pays Morcenais,CC,9434,40,6,0,france,
+244000766,CC du Pays Tarusate,CC,18074,40,17,0,france,
+244000774,CC du Pays de Villeneuve en Armagnac Landais,CC,6249,40,12,0,france,
+244000808,CA Mont de Marsan Agglomération,CA,56042,40,18,0,ca|france,ca
+244000824,CC du Pays Grenadois,CC,7713,40,11,0,france,
+244000857,CC Côte Landes Nature,CC,12672,40,10,3,tour|france,
+244000865,CC Maremne Adour Côte Sud,CC,71315,40,23,8,tour|france,cc
+244000873,CC des Grands Lacs,CC,32874,40,7,5,tour|france,cc
+244000881,CC Coteaux et Vallées des Luys,CC,7647,40,16,0,france,
+244100293,CC des Collines du Perche,CC,5885,41,12,0,france,
+244100780,CC de la Sologne des Etangs,CC,8651,41,12,0,france,
+244100798,CC du Grand Chambord,CC,20640,41,16,0,france,
+244100806,CC de la Sologne des Rivières,CC,10404,41,7,0,france,
+244200614,CC des Vals d'Aix et Isable,CC,5943,42,12,0,france,
+244200622,CC des Monts du Pilat,CC,15463,42,16,0,france,
+244200630,CC du Pays Entre Loire et Rhône,CC,14105,42,16,0,france,
+244200770,Saint-Étienne Métropole,METRO,407700,42,53,0,france,
+244200820,CC du Pays d'Urfé,CC,5104,42,11,0,france,
+244200895,CC du Pilat Rhodanien,CC,16953,42,14,0,france,
+244300307,CC Haut Pays du Velay,CC,8025,43,8,0,france,
+244301016,CC des Sucs,CC,18332,43,9,0,france,
+244301099,CC Auzon Communauté,CC,9348,43,12,0,france,
+244301107,CC du Haut Lignon,CC,8151,43,6,0,france,
+244301123,CC des Pays de Cayres et de Pradelles,CC,5148,43,20,0,france,
+244301131,CC Loire et Semène,CC,20448,43,7,0,france,
+244400404,Nantes Métropole,METRO,683981,44,24,2,france,
+244400438,CC Grand Lieu Communauté,CC,42037,44,9,3,france,cc
+244400453,CC du Pays de Blain,CC,16858,44,4,0,france,
+244400503,CC d'Erdre et Gesvres,CC,68096,44,12,0,france,cc
+244400537,CC de Nozay,CC,16406,44,7,0,france,
+244400552,CC du Pays d'Ancenis,CC,69666,44,20,0,france,cc
+244400586,CC du Sud Estuaire,CC,31126,44,6,5,tour|france,cc
+244400610,CA de la Presqu'île de Guérande Atlantique (Cap Atlantique),CA,77687,44,15,11,tour|ca|france,ca
+244400644,CA de la Région Nazairienne et de l'Estuaire (CARENE),CA,131317,44,10,4,france,
+244500203,CA Montargoise et Rives du Loing (AME),CA,62989,45,15,0,ca|france,ca
+244500211,CC Giennoises,CC,24145,45,11,0,france,
+244500419,CC des Quatre Vallées,CC,17270,45,20,0,france,
+244500427,CC des Loges,CC,43246,45,20,0,france,cc
+244500468,Orléans Métropole,METRO,293673,45,22,0,france,
+244500484,CC de la Forêt,CC,17601,45,10,0,france,
+244500542,CC de la Plaine du Nord Loiret,CC,6719,45,15,0,france,
+244600433,CC de la Vallée du Lot et du Vignoble,CC,14516,46,27,0,france,
+244600482,CC Quercy - Bouriane,CC,10247,46,20,0,france,
+244600532,CC du Pays de Lalbenque-Limogne,CC,8886,46,23,0,france,
+244600573,CC du Causse de Labastide Murat,CC,3915,46,17,0,france,
+244700449,CC du Pays de Duras,CC,5730,47,17,0,france,
+244700464,CC du Pays de Lauzun,CC,10362,47,20,0,france,
+244701355,CC des Coteaux et Landes de Gascogne,CC,12590,47,27,0,france,
+244701405,CC Lot et Tolzac,CC,7426,47,15,0,france,
+244800405,CC Coeur de Lozère,CC,15635,48,7,0,france,
+244800470,CC du Gévaudan,CC,9658,48,12,0,france,
+244900015,CU Angers Loire Métropole,CU,308806,49,29,0,france,
+244900809,CC Anjou Bleu Communauté,CC,34526,49,11,0,france,cc
+244900882,CC Baugeois Vallée,CC,34608,49,7,0,france,cc
+245100615,CC de la Grande Vallée de la Marne,CC,14171,51,14,0,france,
+245100888,CC de la Brie Champenoise,CC,7533,51,20,0,france,
+245100979,CC du Sud Marnais,CC,5834,51,14,0,france,
+245200597,CC des Trois Forêts,CC,7295,52,29,0,france,
+245300223,CC du Pays de Meslay-Grez,CC,13832,53,22,0,france,
+245300355,CC de l'Ernée,CC,20342,53,15,0,france,
+245300389,CC du Bocage Mayennais,CC,18256,53,27,0,france,
+245300447,CC du Pays de Château-Gontier,CC,29934,53,16,0,france,cc
+245400171,CC Moselle et Madon,CC,28192,54,19,0,france,cc
+245400189,CC des Pays du Sel et du Vermois,CC,28698,54,16,0,france,cc
+245400262,CA Grand Longwy Agglomération,CA,63645,54,21,0,ca|france,ca
+245400510,CC du Pays de Colombey et du Sud Toulois,CC,11235,54,38,0,france,
+245400601,CC du Bassin de Pompey,CC,39626,54,13,0,france,cc
+245400676,Métropole du Grand Nancy,METRO,258208,54,20,0,france,
+245400759,CC du Pays du Sanon,CC,5795,54,28,0,france,
+245500327,CC du Sammiellois,CC,8219,55,19,0,france,
+245501176,CC du Territoire de Fresnes-en-Woëvre,CC,4801,55,32,0,france,
+245501184,CC du Pays de Revigny-sur-Ornain,CC,6821,55,16,0,france,
+245501242,CC du Pays d'Étain,CC,7443,55,26,0,france,
+245501259,CC du Pays de Montmédy,CC,6860,55,25,0,france,
+245600440,CC Blavet Bellevue Océan,CC,18567,56,5,5,france,
+245600465,CC de Belle Ile en Mer,CC,5594,56,4,4,tour|france,
+245614383,CC Questembert Communauté,CC,24396,56,13,0,france,
+245614417,CC Roi Morvan Communauté,CC,25059,56,21,0,france,cc
+245614433,CC Pontivy Communauté,CC,46032,56,24,0,france,cc
+245700133,CC du District Urbain de Faulquemont (DUF),CC,24038,57,33,0,france,
+245700372,CA de Forbach Porte de France,CA,75399,57,21,0,ca|france,ca
+245700398,CC de Freyming-Merlebach,CC,31361,57,11,0,france,cc
+245700695,CC de Cattenom et Environs,CC,27687,57,22,0,france,cc
+245700950,CC du Pays de Phalsbourg,CC,17096,57,26,0,france,
+245701164,CC du Warndt,CC,17369,57,5,0,france,
+245701206,CC du Saulnois,CC,28102,57,128,0,france,cc
+245701222,CA du Val de Fensch,CA,70898,57,10,0,ca|france,ca
+245701271,CC du Pays Orne Moselle,CC,52783,57,12,0,france,cc
+245701354,CC de l'Arc Mosellan,CC,35812,57,26,0,france,cc
+245701362,CA Portes de France-Thionville,CA,84449,57,13,0,france,
+245701404,CC du Pays Haut Val d'Alzette,CC,29465,57,8,0,france,cc
+245801063,CC Loire et Allier,CC,4978,58,5,0,france,
+245804406,CA de Nevers,CA,67408,58,14,0,ca|france,ca
+245804497,CC du Nivernais Bourbonnais,CC,5176,58,9,0,france,
+245900428,CU de Dunkerque,CU,192635,59,17,9,france,
+245900758,CC Flandre Lys,CC,40142,59,8,0,france,cc
+245901038,CC du Pays Solesmois,CC,14568,59,15,0,france,
+245901152,CA Coeur d'Ostrevent,CA,70247,59,20,0,ca|france,ca
+245901160,CA Valenciennes Métropole,CA,191885,59,35,0,france,
+246000129,CC du Liancourtois,CC,23878,60,10,0,france,
+246000376,CC du Clermontois,CC,37784,60,18,0,france,cc
+246000566,CC du Plateau Picard,CC,29684,60,52,0,france,cc
+246000582,CC des Sablons,CC,38502,60,21,0,france,cc
+246000707,CC du Vexin-Thelle,CC,20561,60,37,0,france,
+246000749,CC des Lisières de l'Oise,CC,15940,60,20,0,france,
+246000756,CC du Pays Noyonnais,CC,31879,60,42,0,france,cc
+246000764,CC de l'Aire Cantilienne,CC,44820,60,11,0,france,cc
+246000772,CC des Deux Vallées,CC,22569,60,16,0,france,
+246000848,CC de la Picardie Verte,CC,32134,60,88,0,france,cc
+246000855,CC du Pays des Sources,CC,22141,60,48,0,france,
+246000871,CC du Pays de Valois,CC,55394,60,62,0,france,cc
+246000897,CC de la Plaine d'Estrées,CC,18167,60,19,0,france,
+246000913,CC du Pays de Bray,CC,18144,60,23,0,france,
+246000921,CC des Pays d'Oise et d'Halatte,CC,34438,60,17,0,france,cc
+246100390,CC du Val d'Orne,CC,5618,61,17,0,france,
+246100663,CU d'Alençon,CU,55405,61,31,0,france,
+246200299,CA d'Hénin-Carvin,CA,126133,62,14,0,france,
+246200364,CA de Lens - Liévin,CA,242591,62,36,0,france,
+246200380,CC de la Terre des Deux Caps,CC,22375,62,21,5,tour|france,
+246200729,CA du Boulonnais,CA,112463,62,22,9,france,
+246200844,CC de la Région d'Audruicq,CC,28187,62,15,1,france,cc
+246201016,CC du Pays de Lumbres,CC,24135,62,36,0,france,
+246300701,Clermont Auvergne Métropole,METRO,296677,63,21,0,france,
+246300966,CC du Massif du Sancy,CC,9576,63,20,0,france,
+246301097,CC Entre Dore et Allier,CC,19687,63,14,0,france,
+246400337,CC de la Vallée d'Ossau,CC,9728,64,18,0,france,
+246401756,CC Pays de Nay,CC,28877,64,29,0,france,cc
+246500482,CC de la Haute-Bigorre,CC,16510,65,25,0,france,
+246500573,CC Aure Louron,CC,6961,65,46,0,france,
+246600282,CC Sud-Roussillon,CC,25386,66,6,1,tour|france,cc
+246600373,CC du Vallespir,CC,20490,66,10,0,france,
+246600399,CC Pyrénées Cerdagne,CC,8709,66,19,0,france,
+246600415,CC Roussillon-Conflent,CC,17036,66,15,0,france,
+246600423,CC Agly Fenouillèdes,CC,6284,66,24,0,france,
+246600449,CC des Aspres,CC,22955,66,19,0,france,
+246600464,CC Pyrénées Catalanes,CC,5951,66,19,0,france,
+246600548,CC du Haut Vallespir,CC,9814,66,14,0,france,
+246700306,CC de la Vallée de la Bruche,CC,20517,67,26,0,france,
+246700488,Eurométropole de Strasbourg,METRO,517386,67,33,0,france,
+246700744,CC des Portes de Rosheim,CC,18395,67,9,0,france,
+246700777,CC de la Vallée de Villé,CC,10771,67,18,0,france,
+246700843,CC de la Basse-Zorn,CC,17802,67,7,0,france,
+246700926,CC du Pays de Wissembourg,CC,15749,67,12,0,france,
+246700959,CC du Pays de la Zorn,CC,16195,67,20,0,france,
+246700967,CC de Sélestat,CC,37404,67,12,0,france,cc
+246701064,CC de la Région de Molsheim-Mutzig,CC,40929,67,18,0,france,cc
+246701080,CC du Pays de Sainte-Odile,CC,19552,67,6,0,france,
+246701098,CC du Pays de Niederbronn-les-Bains,CC,23291,67,13,0,france,
+246800205,CC de la Vallée de Saint-Amarin,CC,11976,68,15,0,france,
+246800395,CC du Val d'Argent,CC,9133,68,4,0,france,
+246800445,CC du Centre du Haut-Rhin,CC,16348,68,9,0,france,
+246800494,"CC du Pays de Rouffach, Vignobles et Châteaux",CC,12891,68,11,0,france,
+246800551,CC de la Vallée de Kaysersberg,CC,16043,68,8,0,france,
+246800569,CC de la Région de Guebwiller,CC,38172,68,19,0,france,cc
+246800577,CC du Pays de Ribeauvillé,CC,18133,68,16,0,france,
+246800585,CC de la Vallée de Munster,CC,16258,68,16,0,france,
+246800676,CC de la Vallée de la Doller et du Soultzbach,CC,15914,68,15,0,france,
+246800726,CA Colmar Agglomération,CA,113600,68,20,0,france,
+246900575,CC de l'Est Lyonnais (CCEL),CC,42457,69,8,0,france,cc
+246900625,CC du Pays de l'Arbresle (CCPA),CC,38945,69,17,0,france,cc
+246900724,CC des Vallons du Lyonnais (CCVL),CC,32088,69,8,0,france,cc
+246900740,CC du Pays Mornantais (COPAMO),CC,29758,69,11,0,france,cc
+246900757,CC de la Vallée du Garon (CCVG),CC,32435,69,5,0,france,cc
+246900765,CC du Pays de l'Ozon,CC,27623,69,7,0,france,cc
+247000011,CA de Vesoul,CA,32339,70,20,0,ca|france,ca
+247000367,CC des Combes,CC,7541,70,27,0,france,
+247000623,CC des Quatre Rivières,CC,9437,70,41,0,france,
+247000664,CC du Pays de Lure,CC,19128,70,23,0,france,
+247000698,CC des Monts de Gy,CC,6143,70,24,0,france,
+247000706,CC du Pays Riolais,CC,13266,70,33,0,france,
+247000714,CC du Pays de Villersexel,CC,7726,70,32,0,france,
+247000722,CC du Pays d'Héricourt,CC,20925,70,23,0,france,
+247000755,CC du Pays de Luxeuil,CC,14856,70,15,0,france,
+247000821,CC Rahin et Chérimont,CC,11627,70,9,0,france,
+247000854,CC des 1000 étangs,CC,8471,70,26,0,france,
+247100290,CU Le Creusot Montceau-les-Mines,CU,90474,71,34,0,france,
+247100589,CA Le Grand Chalon,CA,113440,71,51,0,france,
+247100639,CC de Marcigny,CC,5999,71,12,0,france,
+247100647,CC Bresse Nord Intercom',CC,6544,71,16,0,france,
+247103765,CC Entre Saône et Grosne,CC,11101,71,23,0,france,
+247103864,CC de Semur en Brionnais,CC,5206,71,14,0,france,
+247104094,CC Sud Côte Chalonnaise,CC,11540,71,36,0,france,
+247200090,CC du Pays Sabolien,CC,28326,72,17,0,france,cc
+247200132,CU Le Mans Métropole,CU,209651,72,20,0,france,
+247200348,CC du Pays Fléchois,CC,27049,72,14,0,france,cc
+247200421,CC du Sud Est Manceau,CC,17929,72,5,0,france,
+247200447,CC Orée de Bercé - Belinois,CC,19472,72,7,0,france,
+247200629,CC du Val de Sarthe,CC,30404,72,16,0,france,cc
+247200686,CC du Pays de l'Huisne Sarthoise,CC,28362,72,33,0,france,cc
+247300015,CC des Vallées d'Aigueblanche,CC,7069,73,3,0,france,
+247300254,CC de Haute-Tarentaise,CC,15557,73,8,0,france,
+247300262,CC de Yenne,CC,7416,73,13,0,france,
+247300361,CC du Canton de La Chambre,CC,7389,73,12,0,france,
+247300452,CC Maurienne Galibier,CC,5399,73,6,0,france,
+247300528,CC Val Guiers,CC,12493,73,11,0,france,
+247300668,CC du Lac d'Aiguebelette (CCLA),CC,6312,73,10,0,france,
+247300676,CC Porte de Maurienne,CC,7104,73,11,0,france,
+247300817,CC Les Versants d'Aime,CC,9677,73,4,0,france,
+247400047,CC de la Vallée Verte,CC,8424,74,8,0,france,
+247400112,CC du Pays de Cruseilles,CC,17208,74,13,0,france,
+247400567,CC Fier et Usses,CC,16252,74,7,0,france,
+247400583,CC Arve et Salève,CC,20437,74,8,0,france,
+247400617,CC des Vallées de Thônes,CC,18737,74,12,0,france,
+247400666,CC des Quatre Rivières,CC,20046,74,11,0,france,
+247400682,CC du Haut Chablais,CC,12864,74,15,0,france,
+247400690,CC du Genevois,CC,49025,74,17,0,france,cc
+247400724,CC du Pays Rochois,CC,29529,74,9,0,france,cc
+247400740,CC Rumilly Terre de Savoie,CC,33198,74,17,0,france,cc
+247400773,CC des Sources du Lac d'Annecy,CC,15338,74,7,1,france,
+247600505,CC Campagne-de-Caux,CC,15021,76,22,0,france,
+247600588,CC des Villes Soeurs,CC,35612,76,28,7,tour|france,cc
+247600604,CC de Londinières,CC,5192,76,16,0,france,
+247600620,CC Yvetot Normandie,CC,26348,76,19,0,france,cc
+247600646,CC Caux - Austreberthe,CC,25137,76,9,0,france,cc
+247600729,CC Falaises du Talou,CC,23553,76,24,1,france,
+247600786,CA de la Région Dieppoise,CA,46229,76,16,4,ca|france,ca
+247700032,CC Moret Seine et Loing,CC,39247,77,18,0,france,cc
+247700057,CA Melun Val de Seine,CA,139112,77,20,0,france,
+247700065,CC du Pays de l'Ourcq,CC,17365,77,22,0,france,
+247700107,CC Pays de Montereau,CC,45085,77,21,0,france,cc
+247700339,CA Val d'Europe Agglomération,CA,53598,77,10,0,ca|france,ca
+247700594,CA Marne et Gondoire,CA,110064,77,20,0,france,
+247700644,CC l'Orée de la Brie,CC,28829,77,4,0,france,cc
+247700701,CC Brie Nangissienne,CC,28330,77,20,0,france,cc
+247800550,CC du Pays Houdanais (CCPH),CC,30287,78,36,0,france,cc
+247800584,CA Versailles Grand Parc (CAVGP),CA,268563,78,18,0,france,
+247800618,CC Coeur d'Yvelines,CC,51560,78,31,0,france,cc
+247900798,CC du Thouarsais,CC,35369,79,24,0,france,cc
+248000499,CC du Val de Somme,CC,26501,80,33,0,france,cc
+248000531,CA Amiens Métropole,CA,182854,80,39,0,france,
+248000747,CC du Pays du Coquelicot,CC,27909,80,65,0,france,cc
+248100158,CC du Sor et de l'Agout,CC,23206,81,26,0,france,
+248100430,CA de Castres Mazamet,CA,78974,81,14,0,ca|france,ca
+248100497,CC Val 81,CC,5559,81,19,0,france,
+248100737,CA de l'Albigeois (C2A),CA,84183,81,16,0,france,
+248100745,CC Thoré Montagne Noire,CC,5057,81,9,0,france,
+248200016,CC des Deux Rives,CC,19013,82,28,0,france,
+248200057,CC du Quercy Caussadais,CC,20434,82,19,0,france,
+248200065,CC de la Lomagne Tarn-et-Garonnaise,CC,10003,82,31,0,france,
+248200099,CA Grand Montauban,CA,81397,82,12,0,france,
+248200107,CC du Quercy Rouergue et des Gorges de l'Aveyron,CC,7848,82,17,0,france,
+248300394,CA Sud Sainte Baume,CA,65199,83,9,3,tour|ca|france,ca
+248300410,CC de la Vallée du Gapeau,CC,32961,83,5,0,france,cc
+248300493,CA Dracénie Provence Verdon Agglomération,CA,113515,83,23,0,france,
+248300543,Métropole Toulon-Provence-Méditerranée,METRO,449782,83,12,9,france,
+248300550,CC Coeur du Var,CC,45824,83,11,0,france,cc
+248400053,CA Ventoux-Comtat-Venaissin (COVE),CA,72174,84,25,0,ca|france,ca
+248400160,CC Aygues-Ouvèze en Provence (CCAOP),CC,20252,84,8,0,france,
+248400236,CC Pays d'Orange en Provence,CC,45401,84,5,0,france,cc
+248400251,CA du Grand Avignon (COGA),CA,198133,84,16,0,france,
+248400285,CC Territoriale Sud-Luberon,CC,25719,84,16,0,france,cc
+248400293,CA des Sorgues du Comtat,CA,51024,84,5,0,ca|france,ca
+248400319,CC du Pays des Sorgues et des Monts de Vaucluse,CC,34163,84,5,0,france,cc
+248400335,CC Vaison Ventoux,CC,16792,84,19,0,france,
+248500191,CC de l'Ile de Noirmoutier,CC,9270,85,4,4,tour|france,
+248500258,CC Océan Marais de Monts,CC,20203,85,5,3,tour|france,
+248500340,CC Pays de Chantonnay,CC,23216,85,10,0,france,
+248500415,CC du Pays de la Châtaigneraie,CC,15605,85,14,0,france,
+248500464,CC du Pays de Pouzauges,CC,23242,85,10,0,france,
+248500530,CC du Pays des Achards,CC,20174,85,9,0,france,
+248500563,"CC Vendée, Sèvre, Autise",CC,16191,85,15,0,france,
+248500589,CA La Roche-sur-Yon - Agglomération,CA,98488,85,13,0,france,
+248500621,CC du Pays des Herbiers,CC,30742,85,8,0,france,cc
+248500662,CC du Pays de Mortagne,CC,28234,85,11,0,france,cc
+248600413,CA Grand Châtellerault,CA,82964,86,47,0,france,
+248600447,CC du Pays Loudunais,CC,24352,86,45,0,france,
+248700189,CC du Pays de Saint Yrieix,CC,12161,87,9,0,france,
+248719262,CC Gartempe - Saint Pardoux,CC,5115,87,6,0,france,
+248719288,CC du Val de Vienne,CC,16305,87,9,0,france,
+248719312,CU Limoges Métropole,CU,207147,87,20,0,france,
+248719338,CC Briance-Combade,CC,5380,87,10,0,france,
+248719353,CC des Portes de Vassivière,CC,5698,87,12,2,tour|france,
+248719361,CC de Noblat,CC,11745,87,12,0,france,
+248900334,CA du Grand Sénonais,CA,59911,89,27,0,ca|france,ca
+248900383,CC de l'Agglomération Migennoise,CC,14353,89,8,0,france,
+248900524,CC de l'Aillantais en Bourgogne,CC,10116,89,13,0,france,
+248900664,CC de la Vanne et du Pays d'Othe,CC,8609,89,22,0,france,
+248900748,CC du Gâtinais en Bourgogne,CC,17619,89,26,0,france,
+248900896,CC Yonne Nord,CC,24434,89,23,0,france,
+248900938,CC du Jovinien,CC,20500,89,19,0,france,
+249000241,CC du Sud Territoire,CC,23585,90,27,0,france,
+249100074,CC du Pays de Limours (CCPL),CC,27290,91,14,0,france,cc
+249100157,CC des 2 Vallées,CC,18701,91,15,0,france,
+249100546,CC du Val d'Essonne (CCVE),CC,62746,91,21,0,france,cc
+249100553,CC Entre Juine et Renarde (CCEJR),CC,27947,91,16,0,france,cc
+249100595,CC le Dourdannais en Hurepoix (CCDH),CC,26697,91,11,0,france,cc
+249500109,CA de Cergy-Pontoise,CA,217763,95,13,0,france,
+249500430,CC Sausseron Impressionnistes,CC,19049,95,15,0,france,
+249500455,CC de la Vallée de l'Oise et des Trois Forêts,CC,39681,95,9,0,france,cc
+249500489,CC du Haut Val d'Oise,CC,40950,95,9,0,france,cc
+249500513,CC du Vexin-Val de Seine,CC,16545,95,26,0,france,
+249710047,CC de Marie-Galante,CC,10422,971,3,3,france,
+249710062,CA du Nord Basse-Terre,CA,77475,971,6,6,ca|france,ca
+249710070,CA Grand Sud Caraïbe,CA,75104,971,11,10,ca|france,ca
+249720053,CA de l'Espace Sud de la Martinique,CA,115038,972,12,11,france,
+249720061,CA du Centre de la Martinique,CA,150323,972,4,3,france,
+249730037,CC de l'Ouest Guyanais,CC,98344,973,8,2,france,
+249730045,CA du Centre Littoral,CA,152190,973,6,5,france,
+249730052,CC de l'Est Guyanais,CC,8735,973,4,3,france,
+249740077,CA CIVIS (Communauté Intercommunale des Villes Solidaires),CA,183641,974,6,5,france,
+249740085,CA du Sud,CA,133164,974,4,2,france,
+249740093,CA Intercommunale de la Réunion Est (CIREST),CA,128965,974,6,4,france,
+249740101,CA Territoire de la Côte Ouest (TCO),CA,218990,974,5,5,france,
+249740119,CA Intercommunale du Nord de la Réunion (CINOR),CA,216588,974,3,3,france,

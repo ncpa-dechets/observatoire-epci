@@ -149,6 +149,13 @@ tbody tr.hi{background:var(--rouge-clair)}
 .muted{color:#A9B1B0}
 .data-meta{display:block;font-size:11px;font-weight:400;line-height:1.35;color:var(--ardoise);letter-spacing:normal;text-transform:none;white-space:normal;max-width:26ch;margin-top:3px}
 
+/* ---------- comparaison inter-EPCI ---------- */
+tr.theme-row td{background:var(--sable); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--ardoise); font-weight:700; padding-top:9px}
+td.bande{padding:2px 10px; vertical-align:middle}
+td.bande svg{display:inline-block; width:260px; height:30px}
+.chip.loin{background:#FFF1E6; border-color:#EBCDB0}
+table.jumeaux td{vertical-align:middle}
+
 /* ---------- divers ---------- */
 .legend{display:flex; gap:16px; flex-wrap:wrap; font-size:12.5px; color:var(--ardoise); margin-top:10px}
 .legend i{display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:5px; vertical-align:-1px}
@@ -203,6 +210,9 @@ svg{display:block; width:100%; height:auto; overflow:visible}
     <button data-p="communes"><i class="dot"></i>Atlas des communes</button>
     <button data-p="duel"><i class="dot"></i>Comparer 2 communes</button>
     <button data-p="carte"><i class="dot"></i>Carte</button>
+    <div class="nav-group">Intercommunalités</div>
+    <button data-p="situer"><i class="dot"></i>Se situer</button>
+    <button data-p="jumeaux"><i class="dot"></i>EPCI jumeaux</button>
     <div class="nav-group">Coulisses</div>
     <button data-p="donnees"><i class="dot"></i>Données &amp; méthode</button>
   </nav>
@@ -382,6 +392,33 @@ svg{display:block; width:100%; height:auto; overflow:visible}
   <div id="map-legend" class="legend"></div>
 </section>
 
+<!-- ======================= SE SITUER ======================= -->
+<section class="page" id="p-situer">
+  <div class="page-head"><div class="eyebrow">Intercommunalités</div><h2>Situer NCPA parmi les EPCI</h2>
+  <p class="lede">Seize indicateurs du comparateur de territoires de l'INSEE, calculés de la même façon pour tous les EPCI de France. Choisissez le périmètre de comparaison : NCPA y est toujours placée pour pouvoir la situer. Le rang 1 correspond à la valeur la plus élevée.</p></div>
+  <div class="ctrls">
+    <div class="field"><label for="situer-perim">Comparer avec</label><select id="situer-perim"></select></div>
+    <div class="field"><label>&nbsp;</label><button class="btn" id="situer-csv">Exporter en CSV</button></div>
+  </div>
+  <div class="grid g4" id="situer-kpi" style="margin-bottom:16px"></div>
+  <div id="situer-corps"></div>
+  <div class="card" style="margin-top:16px"><h3>NCPA face aux agglomérations <span class="sub">médianes des CA et des CC de même taille, 25 000 à 80 000 habitants</span></h3><div id="situer-agglo"></div></div>
+</section>
+
+<!-- ======================= JUMEAUX ======================= -->
+<section class="page" id="p-jumeaux">
+  <div class="page-head"><div class="eyebrow">Intercommunalités</div><h2>Les EPCI qui ressemblent le plus à NCPA</h2>
+  <p class="lede">Chaque indicateur est ramené à un score z sur le périmètre choisi (les tailles en logarithme), puis l'écart à NCPA est mesuré par une distance pondérée : chaque thème pèse autant, quel que soit son nombre d'indicateurs. Faites varier les poids pour voir ce qui change. Cliquez une ligne pour le détail.</p></div>
+  <div class="ctrls">
+    <div class="field"><label for="jum-perim">Chercher parmi</label><select id="jum-perim"></select></div>
+    <div id="jum-poids" style="display:flex;gap:14px;flex-wrap:wrap"></div>
+    <div class="field"><label>&nbsp;</label><div style="display:flex;gap:6px"><button class="btn" id="jum-reset">Poids égaux</button><button class="btn" id="jum-csv">Exporter en CSV</button></div></div>
+  </div>
+  <div id="jum-liste"></div>
+  <div class="card" style="margin-top:16px" id="jum-detail"></div>
+  <p class="note" style="color:var(--ardoise);font-size:12.5px">Un écart de 0 signifierait un profil identique ; au-delà de 1, les profils diffèrent en moyenne d'un écart-type par indicateur. La ressemblance porte sur les seuls indicateurs disponibles : la capacité touristique, la structure par âge, le chômage et les équipements n'y figurent pas encore.</p>
+</section>
+
 <!-- ======================= DONNÉES ======================= -->
 <section class="page" id="p-donnees">
   <div class="page-head"><div class="eyebrow">Coulisses</div><h2>Données &amp; méthode</h2>
@@ -393,6 +430,7 @@ svg{display:block; width:100%; height:auto; overflow:visible}
     <div class="card"><h3>Indicateurs calculés par ce tableau de bord</h3><div id="tbl-derives"></div></div>
   </div>
   <div class="card"><h3>Points de vigilance relevés dans le classeur</h3><div id="vigilance"></div></div>
+  <div class="card"><h3>Comparaison inter-EPCI <span class="sub">onglets « Se situer » et « EPCI jumeaux »</span></h3><div id="methode-epci"></div></div>
   <div class="card"><h3>Sources mobilisées</h3><div id="tbl-sources"></div></div>
 </section>
 

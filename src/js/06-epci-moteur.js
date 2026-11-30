@@ -1,0 +1,115 @@
+/* ==========================================================================
+   Comparaison inter-EPCI — moteur (fonctions pures, testées)
+   Données : const EPCI, injectée par build_site.py depuis data/processed/epci_*.csv
+   ========================================================================== */
+const EP = (typeof EPCI!=='undefined' && EPCI && EPCI.epci) ? EPCI : null;
+const EP_RATIOS = EP ? EP.ratios : [];
+const EP_IDX = Object.fromEntries(EP_RATIOS.map((r,i)=>[r.id,i]));
+const EP_NCPA = EP ? EP.ncpa : '200065563';
+const EP_THEMES = [...new Set(EP_RATIOS.map(r=>r.t))];
+const EP_RATIO = id => EP_RATIOS[EP_IDX[id]];
+
+const epNom = s => EP?.epci[s]?.n || s;
+function epV(siren, id){
+  const e = EP?.epci[siren]; if(!e) return null;
+  const v = e.v[EP_IDX[id]]; return v==null ? null : v;
+}
+/* Membres d'un périmètre ; NCPA y est toujours ajoutée pour pouvoir la situer. */
+function epMembres(perim){
+  if(!EP) return [];
+  const l = Object.keys(EP.epci).filter(s=>perim==='france' || EP.epci[s].p.includes(perim));
+  if(!l.includes(EP_NCPA) && EP.epci[EP_NCPA]) l.push(EP_NCPA);
+  return l;
+}
+const epGroupe = g => EP ? Object.keys(EP.epci).filter(s=>EP.epci[s].g.includes(g)) : [];
+const epLibPerim = p => (EP?.perimetres.find(x=>x.id===p)||{}).l || p;
+
+function mediane(xs){
+  const t = xs.filter(x=>x!=null).sort((a,b)=>a-b); if(!t.length) return null;
+  const m = t.length>>1; return t.length%2 ? t[m] : (t[m-1]+t[m])/2;
+}
+function quantile(trie, q){
+  if(!trie.length) return null;
+  const p = (trie.length-1)*q, i = Math.floor(p);
+  return i+1<trie.length ? trie[i]+(trie[i+1]-trie[i])*(p-i) : trie[i];
+}
+/* Rang 1 = valeur la plus élevée. Percentile = part des EPCI à valeur inférieure,
+   les ex æquo comptant pour moitié (0 = la plus basse, 100 = la plus haute). */
+function epRang(id, siren, sirens){
+  const v = epV(siren,id); if(v==null) return null;
+  const xs = sirens.map(s=>epV(s,id)).filter(x=>x!=null);
+  const sup = xs.filter(x=>x>v).length, inf = xs.filter(x=>x<v).length, eg = xs.length-sup-inf;
+  return {v, rang:sup+1, n:xs.length, pct:xs.length>1 ? (inf+(eg-1)/2)/(xs.length-1)*100 : 50};
+}
+function epStats(id, sirens){
+  const xs = sirens.map(s=>epV(s,id)).filter(x=>x!=null).sort((a,b)=>a-b);
+  return {xs, n:xs.length, med:quantile(xs,.5), p02:quantile(xs,.02), p98:quantile(xs,.98),
+          min:xs[0], max:xs[xs.length-1]};
+}
+
+/* --- normalisation : score z sur le périmètre, après log pour les grandeurs de taille --- */
+const epT = (r, v) => v==null ? null : (r.log ? (v>0 ? Math.log(v) : null) : v);
+function epParams(sirens){
+  return EP_RATIOS.map(r=>{
+    const xs = sirens.map(s=>epT(r, epV(s,r.id))).filter(x=>x!=null);
+    const m = xs.reduce((a,b)=>a+b,0)/(xs.length||1);
+    const sd = Math.sqrt(xs.reduce((a,x)=>a+(x-m)**2,0)/((xs.length-1)||1));
+    return {m, sd: sd>0 ? sd : null};
+  });
+}
+function epZ(siren, i, params){
+  const r = EP_RATIOS[i], t = epT(r, epV(siren, r.id)), p = params[i];
+  if(t==null || !p.sd) return null;
+  return Math.max(-3, Math.min(3, (t-p.m)/p.sd));
+}
+/* poids par thème (curseurs), répartis à parts égales entre les ratios du thème */
+function epPoids(poidsTheme){
+  const nb = {}; EP_RATIOS.forEach(r=>nb[r.t]=(nb[r.t]||0)+1);
+  return EP_RATIOS.map(r=>(poidsTheme?.[r.t] ?? 1)/nb[r.t]);
+}
+/* Distance euclidienne pondérée, rapportée au poids effectivement comparé :
+   une valeur absente n'avantage ni ne pénalise. Nulle si moins de 70 % du poids est comparable. */
+function epDistance(a, b, params, poids){
+  let s=0, w=0, wt=0; const detail=[];
+  EP_RATIOS.forEach((r,i)=>{
+    if(!poids[i]) return; wt += poids[i];
+    const za = epZ(a,i,params), zb = epZ(b,i,params);
+    if(za==null || zb==null) return;
+    s += poids[i]*(za-zb)**2; w += poids[i];
+    detail.push({id:r.id, dz:zb-za, contrib:poids[i]*(za-zb)**2});
+  });
+  if(!wt || w/wt < 0.7) return null;
+  return {d:Math.sqrt(s/w), detail};
+}
+function epJumeaux(perim, poidsTheme, n){
+  const ref = epMembres(perim), params = epParams(ref), poids = epPoids(poidsTheme);
+  return ref.filter(s=>s!==EP_NCPA).map(s=>{
+    const r = epDistance(EP_NCPA, s, params, poids); if(!r) return null;
+    const tri = [...r.detail].sort((x,y)=>Math.abs(x.dz)-Math.abs(y.dz));
+    return {siren:s, d:r.d, detail:r.detail,
+            proches:tri.slice(0,3).map(x=>x.id), eloignes:tri.slice(-3).reverse().map(x=>x.id)};
+  }).filter(Boolean).sort((x,y)=>x.d-y.d).slice(0, n||10);
+}
+
+/* --- encadré « NCPA face aux agglomérations » --------------------------------- */
+function epFaceAgglo(){
+  const ca = epGroupe('ca'), cc = epGroupe('cc');
+  const lignes = EP_RATIOS.map(r=>{
+    const v = epV(EP_NCPA,r.id), mca = mediane(ca.map(s=>epV(s,r.id))), mcc = mediane(cc.map(s=>epV(s,r.id)));
+    const proche = (v==null||mca==null||mcc==null) ? null
+      : Math.abs(v-mca)<Math.abs(v-mcc) ? 'ca' : Math.abs(v-mca)>Math.abs(v-mcc) ? 'cc' : 'egal';
+    return {id:r.id, v, mca, mcc, proche};
+  });
+  return {lignes, nca:ca.length, ncc:cc.length, cotesCA:lignes.filter(l=>l.proche==='ca').length,
+          compares:lignes.filter(l=>l.proche).length};
+}
+
+const epFmt = (id, v) => { const r=EP_RATIO(id); return v==null ? '—' : fmtU(v, r.u, r.d) };
+function telecharger(nom, lignes){
+  const out = lignes.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n')+'\n';
+  const b = new Blob(['﻿'+out], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = nom; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+const csvNum = v => v==null ? '' : String(Math.round(v*1e4)/1e4).replace('.',',');
