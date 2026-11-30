@@ -1,0 +1,7 @@
+{
+  "source": "https://api.insee.fr/melodi/data",
+  "sha256": "2a1ceeec577b4fd9fc7ba9ab3d7125c5fa03a5e36b5ae088ed90b27966f5b84c",
+  "date_extraction": "2026-11-30",
+  "nb_lignes": 66507,
+  "nb_mesures": 53
+}

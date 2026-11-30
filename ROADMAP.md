@@ -43,21 +43,29 @@ Cinq phases, chacune utilisable seule. Les durées sont des ordres de grandeur.
 - [x] Normalisation des mesures (score z sur le périmètre de comparaison)
 - [x] Distance pondérée à NCPA, poids égaux par thème par défaut, curseurs de repondération
 - [x] Pour chaque jumeau : les indicateurs qui rapprochent et ceux qui éloignent
-- [ ] Carte des EPCI colorés par ressemblance — contours EPCI à simplifier fortement
-      (les 1 255 contours pèseraient plusieurs Mo : arbitrer entre fichier unique et
-      chargement à la demande depuis Pages)
+- [x] Carte des EPCI colorés par indicateur ou par ressemblance : contours Etalab à 1 000 m,
+      1,1 Mo, embarqués (le fichier passe à 2,9 Mo et reste consultable hors connexion)
+- [x] Site réorganisé en deux espaces (« Parmi les territoires » / « De l'intérieur »),
+      adresses partageables, synthèse comparative imprimable, duel avec n'importe quel EPCI
 
-## Phase 2 bis — Enrichir la comparaison · ≈ 2 à 3 jours
+## Phase 2 bis — Enrichir la comparaison · fait en novembre 2026
 
 Le comparateur INSEE ne contient ni tourisme, ni âges, ni chômage, ni équipements. Ce sont
 pourtant les arguments les plus forts pour montrer que NCPA « fonctionne comme une agglomération ».
 Les obtenir pour tous les EPCI en agrégeant des fichiers communaux nationaux via `epci_membres.csv` :
 
-- [ ] Capacité d'accueil touristique (INSEE, hébergement touristique) et population présente estimée
-- [ ] Part des 65 ans et plus, taux de chômage (RP, fichiers communaux)
-- [ ] Base permanente des équipements : gamme supérieure, santé, enseignement
-- [ ] Navettes domicile-travail : part des actifs travaillant dans l'EPCI, emplois occupés par des non-résidents
-- [ ] Page « messages clés » imprimable pour la DGS
+Plutôt que d'agréger des fichiers communaux, l'API Melodi de l'INSEE fournit directement le niveau EPCI.
+
+- [x] Capacité d'accueil touristique : lits marchands, taux de fonction touristique, part de l'hôtellerie
+- [x] Part des 65 ans et plus, taux de chômage
+- [x] Équipements structurants (sélection versionnée dans `melodi.json`), généralistes, spécialistes
+- [x] Concentration d'emploi, part des actifs travaillant dans leur commune
+- [x] Finances consolidées OFGL : fonctionnement, personnel, impôts, investissement, épargne, dette
+- [x] Page « Synthèse comparative » imprimable pour la DGS
+- [ ] Population présente estimée (pas de source ouverte au niveau EPCI ; proxys internes hors dépôt)
+- [ ] Navettes entre EPCI (emplois occupés par des non-résidents) : fichier détaillé MOBPRO, lourd
+- [ ] Déchets : tonnages collectés par habitant (ADEME, SINOE), par collectivité de collecte
+- [ ] Monter `fetch_epci.py` et `fetch_contours_epci.py` au millésime 2026 en janvier
 
 ## Phase 3 — Sortir progressivement du classeur manuel · au fil de l'eau
 

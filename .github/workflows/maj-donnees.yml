@@ -38,6 +38,12 @@ jobs:
       - name: Communes de la loi Littoral (ANCT)
         run: python scripts/fetch_littoral.py
 
+      - name: Mesures complémentaires (INSEE Melodi)
+        run: python scripts/fetch_melodi.py
+
+      - name: Finances des EPCI (OFGL)
+        run: python scripts/fetch_ofgl.py
+
       - name: Base de comparaison inter-EPCI
         run: python scripts/build_epci.py
 

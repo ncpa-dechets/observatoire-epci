@@ -8,6 +8,12 @@ const EP_IDX = Object.fromEntries(EP_RATIOS.map((r,i)=>[r.id,i]));
 const EP_NCPA = EP ? EP.ncpa : '200065563';
 const EP_THEMES = [...new Set(EP_RATIOS.map(r=>r.t))];
 const EP_RATIO = id => EP_RATIOS[EP_IDX[id]];
+/* La ressemblance porte sur le territoire : les finances, qui traduisent des choix de gestion
+   et des compétences différentes, sont exclues par défaut de la distance des jumeaux. */
+const EP_POIDS_DEFAUT = {Finances:0};
+const epPoidsDefaut = t => EP_POIDS_DEFAUT[t] ?? 1;
+const epSource = id => EP?.sources?.[EP_RATIO(id)?.src] || {fichier:EP?.source, extraction:EP?.extraction};
+const FINANCES_NOTE = 'Comptes consolidés (budget principal et budgets annexes). Les compétences exercées diffèrent d\'un EPCI à l\'autre : à comparer de préférence entre EPCI de même nature et de même régime fiscal.';
 
 const epNom = s => EP?.epci[s]?.n || s;
 function epV(siren, id){
@@ -39,7 +45,7 @@ function epRang(id, siren, sirens){
   const v = epV(siren,id); if(v==null) return null;
   const xs = sirens.map(s=>epV(s,id)).filter(x=>x!=null);
   const sup = xs.filter(x=>x>v).length, inf = xs.filter(x=>x<v).length, eg = xs.length-sup-inf;
-  return {v, rang:sup+1, n:xs.length, pct:xs.length>1 ? (inf+(eg-1)/2)/(xs.length-1)*100 : 50};
+  return {v, rang:sup+1, bas:inf+1, n:xs.length, pct:xs.length>1 ? (inf+(eg-1)/2)/(xs.length-1)*100 : 50};
 }
 function epStats(id, sirens){
   const xs = sirens.map(s=>epV(s,id)).filter(x=>x!=null).sort((a,b)=>a-b);
@@ -65,7 +71,7 @@ function epZ(siren, i, params){
 /* poids par thème (curseurs), répartis à parts égales entre les ratios du thème */
 function epPoids(poidsTheme){
   const nb = {}; EP_RATIOS.forEach(r=>nb[r.t]=(nb[r.t]||0)+1);
-  return EP_RATIOS.map(r=>(poidsTheme?.[r.t] ?? 1)/nb[r.t]);
+  return EP_RATIOS.map(r=>(poidsTheme?.[r.t] ?? epPoidsDefaut(r.t))/nb[r.t]);
 }
 /* Distance euclidienne pondérée, rapportée au poids effectivement comparé :
    une valeur absente n'avantage ni ne pénalise. Nulle si moins de 70 % du poids est comparable. */
@@ -94,7 +100,7 @@ function epJumeaux(perim, poidsTheme, n){
 /* --- encadré « NCPA face aux agglomérations » --------------------------------- */
 function epFaceAgglo(){
   const ca = epGroupe('ca'), cc = epGroupe('cc');
-  const lignes = EP_RATIOS.map(r=>{
+  const lignes = EP_RATIOS.filter(r=>r.t!=='Finances').map(r=>{
     const v = epV(EP_NCPA,r.id), mca = mediane(ca.map(s=>epV(s,r.id))), mcc = mediane(cc.map(s=>epV(s,r.id)));
     const proche = (v==null||mca==null||mcc==null) ? null
       : Math.abs(v-mca)<Math.abs(v-mcc) ? 'ca' : Math.abs(v-mca)>Math.abs(v-mcc) ? 'cc' : 'egal';

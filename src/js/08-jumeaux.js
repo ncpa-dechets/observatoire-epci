@@ -38,22 +38,9 @@ function pageJumeaux(){
 
 function detailJumeau(perim, j){
   const host = document.getElementById('jum-detail'); if(!j) { host.innerHTML=''; return }
-  const membres = epMembres(perim), e = EP.epci[j.siren];
-  const lignes = EP_THEMES.map(t=>`<tr class="theme-row"><td class="txt" colspan="5">${t}</td></tr>` +
-    EP_RATIOS.filter(r=>r.t===t).map(r=>{
-      const st = epStats(r.id, membres), a = epV(EP_NCPA,r.id), b = epV(j.siren,r.id);
-      const dz = j.detail.find(x=>x.id===r.id)?.dz;
-      return `<tr><td class="txt">${r.c}<small class="data-meta">${r.u} · ${r.per}</small></td>
-        <td style="color:var(--rouge);font-weight:600">${epFmt(r.id,a)}</td>
-        <td style="color:var(--maree);font-weight:600">${epFmt(r.id,b)}</td>
-        <td>${dz==null?'—':(dz>0?'+':'')+fmt(dz,1)}</td>
-        <td class="txt bande">${bande(r.id, st, [{v:b, c:C.maree},{v:a, c:C.rouge}])}</td></tr>`;
-    }).join('')).join('');
-  host.innerHTML = `<h3>NCPA et ${e.n} <span class="sub">${e.nat} · dép. ${e.dep} · ${fmt(e.pop,0)} hab. — écart global ${fmt(j.d,2)}</span></h3>
-    <div class="tbl-wrap" style="max-height:none"><table><thead><tr><th class="txt">Indicateur</th>
-    <th>NCPA</th><th>${e.n.length>28?e.n.slice(0,27)+'…':e.n}</th><th title="différence de scores z, en écarts-types du périmètre">Écart (σ)</th>
-    <th class="txt">Position dans le périmètre <span style="text-transform:none;letter-spacing:0;font-weight:400">— rouge : NCPA, bleu : jumeau</span></th></tr></thead>
-    <tbody>${lignes}</tbody></table></div>`;
+  const e = EP.epci[j.siren];
+  host.innerHTML = `<h3>NCPA et ${e.n} <span class="sub">${e.nat} · dép. ${e.dep} · ${fmt(e.pop,0)} hab. — écart global ${fmt(j.d,2)}</span></h3>` +
+    tableauCompare(perim, j.siren, 'jumeau');
 }
 
 function csvJumeaux(){
@@ -63,7 +50,7 @@ function csvJumeaux(){
   epJumeaux(perim, poids, 10).forEach((j,i)=>{ const e = EP.epci[j.siren];
     EP_RATIOS.forEach(r=>{ const dz = j.detail.find(x=>x.id===r.id)?.dz;
       rows.push([i+1, j.siren, e.n, e.nat, e.dep, e.pop, epLibPerim(perim), csvNum(j.d), r.id, r.l, r.per,
-        csvNum(epV(EP_NCPA,r.id)), csvNum(epV(j.siren,r.id)), csvNum(dz), csvNum(poids[r.t]), EP.source, EP.extraction]);
+        csvNum(epV(EP_NCPA,r.id)), csvNum(epV(j.siren,r.id)), csvNum(dz), csvNum(poids[r.t]), epSource(r.id).fichier, epSource(r.id).extraction]);
     });
   });
   return rows;
@@ -77,11 +64,11 @@ function initJumeaux(){
   s.onchange = ()=>{ jumeauSel = null; pageJumeaux() };
   document.getElementById('jum-poids').innerHTML = EP_THEMES.map((t,i)=>
     `<div class="field"><label for="jum-poids-${i}">${t}</label>
-      <div style="display:flex;align-items:center;gap:9px"><input type="range" id="jum-poids-${i}" min="0" max="2" step="0.5" value="1" style="width:130px">
-      <span class="yearval" id="jum-poids-${i}-v" style="min-width:30px">1</span></div></div>`).join('');
+      <div style="display:flex;align-items:center;gap:9px"><input type="range" id="jum-poids-${i}" min="0" max="2" step="0.5" value="${epPoidsDefaut(t)}" style="width:110px">
+      <span class="yearval" id="jum-poids-${i}-v" style="min-width:30px">${epPoidsDefaut(t)}</span></div></div>`).join('');
   EP_THEMES.forEach((t,i)=>{ const r = document.getElementById('jum-poids-'+i); if(r) r.oninput = pageJumeaux });
   document.getElementById('jum-reset').onclick = ()=>{
-    EP_THEMES.forEach((t,i)=>{ const r = document.getElementById('jum-poids-'+i); if(r) r.value = 1 });
+    EP_THEMES.forEach((t,i)=>{ const r = document.getElementById('jum-poids-'+i); if(r) r.value = epPoidsDefaut(t) });
     pageJumeaux();
   };
   document.getElementById('jum-csv').onclick = ()=>

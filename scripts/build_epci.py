@@ -3,15 +3,21 @@ Base de comparaison inter-EPCI : ratios calculés pour chaque EPCI à partir du 
 
 Entrées : data/config/comparaison.csv   ratios (numérateur, dénominateur, période)
           data/config/perimetres.json   périmètres de comparaison
-          data/processed/epci_insee.csv, epci_ref.csv, epci_membres.csv, communes_littoral.csv
+          data/processed/epci_insee.csv (comparateur), epci_melodi.csv (Melodi),
+          epci_finances.csv (OFGL), epci_ref.csv, epci_membres.csv, communes_littoral.csv
 Sorties (data/processed/, format long)
   - epci_comparaison.csv : 1 ligne = 1 EPCI × 1 ratio × 1 valeur (période en clair)
   - epci_attributs.csv   : 1 ligne par EPCI (nature, population, département, littoral, périmètres)
 
+Termes (colonnes num et den) : « [coef*]mesure[@période] » séparés par |, additionnés ;
+  ex. « 2*MELODI.TOUR_HOTEL_CH|3*MELODI.TOUR_CAMP_EMPL ». La période d'un terme peut forcer
+  celle de la ligne. Période « last » = dernière disponible, « lastN » = les N dernières.
+
 Types de ratio (colonne « type ») :
-  valeur  mesure brute à la période
-  ratio   somme des numérateurs (séparés par |) ÷ dénominateur × facteur ;
+  valeur  somme des termes du numérateur à la période
+  ratio   numérateur ÷ dénominateur × facteur ;
           le dénominateur est pris à periode_ref si elle est renseignée, sinon à la période
+  moyenne moyenne d'une mesure sur plusieurs périodes (ex. last3)
   tcam    croissance annuelle moyenne entre periode_ref et periode, en %/an
   solde   moyenne annuelle de (num − num_moins) sur les périodes listées ÷ dénominateur
           à periode_ref × facteur
@@ -33,54 +39,85 @@ CONF = RACINE / "data" / "config"
 SIREN_NCPA = "200065563"
 
 
+SOURCES = ["epci_insee.csv", "epci_melodi.csv", "epci_finances.csv"]
+
+
 def charger_mesures() -> dict:
-    e = pd.read_csv(P / "epci_insee.csv", dtype={"code_geo": str, "periode": str})
+    parts = [pd.read_csv(P / f, dtype={"code_geo": str, "periode": str}) for f in SOURCES if (P / f).exists()]
+    e = pd.concat(parts, ignore_index=True)
     e = e[(e.niveau_geo == "EPCI") & e.valeur.notna()]
     if e.duplicated(["code_geo", "id_mesure", "periode"]).any():
-        raise ValueError("Doublons dans epci_insee.csv (EPCI × mesure × période)")
+        raise ValueError("Doublons dans les sources EPCI (EPCI × mesure × période)")
     return {k: g.set_index("code_geo")["valeur"] for k, g in e.groupby(["id_mesure", "periode"])}
+
+
+def periodes_dispo(M, mesure) -> list:
+    """Périodes d'une mesure suffisamment renseignées (90 % de la meilleure couverture)."""
+    n = {per: len(s) for (m, per), s in M.items() if m == mesure}
+    if not n:
+        raise KeyError(f"Mesure absente des sources : {mesure}")
+    return sorted(per for per, k in n.items() if k >= 0.9 * max(n.values()))
+
+
+def resoudre(M, mesure, periode) -> list:
+    """« last » = dernière période disponible, « lastN » = les N dernières ; sinon la période donnée."""
+    if str(periode).startswith("last"):
+        n = int(str(periode)[4:] or 1)
+        return periodes_dispo(M, mesure)[-n:]
+    return str(periode).split("|")
 
 
 def serie(M, mesure, periode):
     s = M.get((mesure, str(periode)))
     if s is None:
-        raise KeyError(f"Mesure absente du comparateur : {mesure} à {periode}")
+        raise KeyError(f"Mesure absente des sources : {mesure} à {periode}")
     return s
 
 
-def calculer(M, r) -> pd.Series:
+def termes(M, expr, per, utilisees) -> pd.Series:
+    """Somme de termes « [coef*]mesure[@période] » séparés par |. Une composante absente → absent."""
+    morceaux = []
+    for t in expr.split("|"):
+        coef, _, reste = t.rpartition("*")
+        mesure, _, p = reste.partition("@")
+        p = resoudre(M, mesure, p or per)[-1]
+        utilisees.add(p)
+        morceaux.append(serie(M, mesure, p) * (float(coef) if coef else 1.0))
+    tab = pd.concat(morceaux, axis=1)
+    return tab[tab.notna().all(axis=1)].sum(axis=1)
+
+
+def calculer(M, r):
+    """Renvoie (valeurs par EPCI, libellé de période)."""
     per = str(r.periode)
     ref = str(r.periode_ref) if pd.notna(r.periode_ref) and str(r.periode_ref) else None
     fac = float(r.facteur) if pd.notna(r.facteur) else 1.0
+    vues = set()
     if r.type == "valeur":
-        return serie(M, r.num, per)
-    if r.type == "ratio":
-        nums = [serie(M, n, per) for n in r.num.split("|")]
-        num = pd.concat(nums, axis=1).sum(axis=1, min_count=len(nums))
-        num = num[pd.concat(nums, axis=1).notna().all(axis=1)]
-        den = serie(M, r.den, ref or per)
-        return (num / den.where(den > 0)) * fac
-    if r.type == "tcam":
+        s = termes(M, r.num, per, vues)
+    elif r.type == "ratio":
+        num = termes(M, r.num, per, vues)
+        den = termes(M, r.den, ref or per, set())   # le libellé suit la période du numérateur
+        s = (num / den.where(den > 0)) * fac
+    elif r.type == "moyenne":
+        ps = resoudre(M, r.num, per)
+        tab = pd.concat([serie(M, r.num, p) for p in ps], axis=1)
+        s = tab[tab.notna().all(axis=1)].mean(axis=1)
+        return s, f"moyenne {ps[0]}–{ps[-1]}"
+    elif r.type == "tcam":
         a, b = serie(M, r.num, ref), serie(M, r.num, per)
         n = int(per) - int(ref)
         ok = (a > 0) & (b > 0)
-        return ((b[ok] / a[ok]) ** (1 / n) - 1) * 100
-    if r.type == "solde":
+        return ((b[ok] / a[ok]) ** (1 / n) - 1) * 100, f"{ref}–{per}"
+    elif r.type == "solde":
         periodes = per.split("|")
         soldes = pd.concat([serie(M, r.num, p) - serie(M, r.num_moins, p) for p in periodes], axis=1)
         moy = soldes[soldes.notna().all(axis=1)].mean(axis=1)
         den = serie(M, r.den, ref)
-        return moy / den.where(den > 0) * fac
-    raise ValueError(f"Type de ratio inconnu : {r.type}")
-
-
-def libelle_periode(r) -> str:
-    if r.type == "tcam":
-        return f"{r.periode_ref}–{r.periode}"
-    if r.type == "solde":
-        p = str(r.periode).split("|")
-        return f"{p[0]}–{p[-1]}"
-    return str(r.periode)
+        return moy / den.where(den > 0) * fac, f"{periodes[0]}–{periodes[-1]}"
+    else:
+        raise ValueError(f"Type de ratio inconnu : {r.type}")
+    return s, " / ".join(sorted(vues))
 
 
 def dans(attr, regle, tx_rs) -> bool:
@@ -109,9 +146,9 @@ def main() -> int:
 
     lignes = []
     for r in ratios.itertuples():
-        s = calculer(M, r).dropna()
+        s, per = calculer(M, r)
+        s = s.dropna()
         s = s[s.index.isin(ref.siren) & s.map(math.isfinite)]
-        per = libelle_periode(r)
         lignes += [{"siren": k, "id_ratio": r.id, "periode": per, "valeur": round(float(v), 6)}
                    for k, v in s.items()]
         print(f"  {r.id:<10} {len(s):>5} EPCI   période {per}")

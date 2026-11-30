@@ -19,7 +19,9 @@
   --trait:#E2DED5;
   --ombre:0 1px 2px rgba(27,33,31,.06), 0 4px 14px rgba(27,33,31,.05);
   --rail:264px;
+  --accent:var(--rouge); --accent-clair:var(--rouge-clair);
 }
+.shell.espace-territoires{--accent:var(--maree); --accent-clair:var(--maree-clair)}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
@@ -40,10 +42,10 @@ a{color:var(--maree)}
   position:sticky; top:0; height:100vh; overflow-y:auto;
   display:flex; flex-direction:column;
 }
-.rail-head{padding:20px 20px 16px; border-top:4px solid var(--rouge)}
+.rail-head{padding:20px 20px 16px; border-top:4px solid var(--accent)}
 .eyebrow{
   font-size:10.5px; letter-spacing:.16em; text-transform:uppercase;
-  color:var(--rouge); font-weight:700;
+  color:var(--accent); font-weight:700;
 }
 .rail-head h1{font-size:19px; margin-top:6px; line-height:1.2}
 .rail-head p{margin:6px 0 0; font-size:12.5px; color:var(--ardoise)}
@@ -59,9 +61,19 @@ a{color:var(--maree)}
   padding:7px 10px; border-radius:6px; margin-bottom:1px;
 }
 .nav button:hover{background:var(--sable)}
-.nav button.on{background:var(--rouge-clair); color:var(--rouge); font-weight:600}
+.nav button.on{background:var(--accent-clair); color:var(--accent); font-weight:600}
 .nav button .dot{width:6px; height:6px; border-radius:50%; background:var(--trait); flex:0 0 6px}
-.nav button.on .dot{background:var(--rouge)}
+.nav button.on .dot{background:var(--accent)}
+.espaces{display:flex; flex-direction:column; gap:6px; padding:0 12px 6px}
+.espaces button{font:inherit; text-align:left; cursor:pointer; border:1px solid var(--trait); background:var(--sable);
+  border-radius:9px; padding:9px 12px; color:var(--encre); display:block; width:100%}
+.espaces button b{display:block; font-size:14px}
+.espaces button span{display:block; font-size:11.5px; color:var(--ardoise); margin-top:1px}
+.espaces button:hover{border-color:var(--accent)}
+.espaces button.on{background:var(--accent); border-color:var(--accent); color:#fff}
+.espaces button.on span{color:rgba(255,255,255,.85)}
+.nav-espace{display:none}
+.nav-espace.on{display:block}
 .rail-foot{padding:14px 20px 20px; border-top:1px solid var(--trait); font-size:11.5px; color:var(--ardoise)}
 
 .main{flex:1; min-width:0; padding:26px 30px 70px; max-width:1500px}
@@ -156,6 +168,25 @@ td.bande svg{display:inline-block; width:260px; height:30px}
 .chip.loin{background:#FFF1E6; border-color:#EBCDB0}
 table.jumeaux td{vertical-align:middle}
 
+/* ---------- synthèse comparative ---------- */
+.message{display:flex; gap:14px; padding:11px 0; border-bottom:1px solid var(--trait); align-items:baseline}
+.message:last-child{border-bottom:0}
+.message .theme{flex:0 0 118px; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--maree); font-weight:700}
+.message .corps{font-size:15px}
+.message .corps b{color:var(--encre)}
+.message .corps small{display:block; color:var(--ardoise); font-size:12.5px; margin-top:2px}
+.jum-mini{display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--trait); cursor:pointer}
+.jum-mini:hover{color:var(--maree)}
+.jum-mini:last-child{border-bottom:0}
+@media print{
+  .rail,.ctrls,.btn,#tip{display:none!important}
+  .shell{display:block} .main{padding:0; max-width:none}
+  .page{display:none!important} .page.on{display:block!important; animation:none}
+  .card,.kpi{box-shadow:none; break-inside:avoid}
+  body{background:#fff; font-size:12.5px}
+  @page{size:A4; margin:14mm}
+}
+
 /* ---------- divers ---------- */
 .legend{display:flex; gap:16px; flex-wrap:wrap; font-size:12.5px; color:var(--ardoise); margin-top:10px}
 .legend i{display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:5px; vertical-align:-1px}
@@ -192,13 +223,29 @@ svg{display:block; width:100%; height:auto; overflow:visible}
 <div class="shell">
 <aside class="rail">
   <div class="rail-head">
-    <div class="eyebrow">Observatoire territorial</div>
+    <div class="eyebrow" id="rail-eyebrow">Observatoire territorial</div>
     <h1>Normandie Cabourg<br>Pays d'Auge</h1>
     <p id="data-counts"></p>
   </div>
+  <div class="espaces" id="espaces" role="tablist" aria-label="Espaces du site">
+    <button data-espace="territoires" role="tab"><b>Parmi les territoires</b><span>NCPA comparée aux EPCI de France</span></button>
+    <button data-espace="communes" role="tab"><b>De l'intérieur</b><span>Les 38 communes de NCPA</span></button>
+  </div>
   <nav class="nav" id="nav">
+  <div class="nav-espace" data-espace="territoires">
     <div class="nav-group">Lecture d'ensemble</div>
-    <button data-p="synthese" class="on"><i class="dot"></i>Synthèse</button>
+    <button data-p="tsynthese"><i class="dot"></i>Synthèse comparative</button>
+    <div class="nav-group">Comparer</div>
+    <button data-p="situer"><i class="dot"></i>Se situer</button>
+    <button data-p="jumeaux"><i class="dot"></i>EPCI jumeaux</button>
+    <button data-p="tduel"><i class="dot"></i>Duel avec un EPCI</button>
+    <button data-p="tcarte"><i class="dot"></i>Carte des EPCI</button>
+    <div class="nav-group">Coulisses</div>
+    <button data-p="tmethode"><i class="dot"></i>Méthode des comparaisons</button>
+  </div>
+  <div class="nav-espace" data-espace="communes">
+    <div class="nav-group">Lecture d'ensemble</div>
+    <button data-p="synthese"><i class="dot"></i>Synthèse</button>
     <div class="nav-group">Thématiques</div>
     <button data-p="demo"><i class="dot"></i>Démographie</button>
     <button data-p="logement"><i class="dot"></i>Parc de logements</button>
@@ -210,11 +257,9 @@ svg{display:block; width:100%; height:auto; overflow:visible}
     <button data-p="communes"><i class="dot"></i>Atlas des communes</button>
     <button data-p="duel"><i class="dot"></i>Comparer 2 communes</button>
     <button data-p="carte"><i class="dot"></i>Carte</button>
-    <div class="nav-group">Intercommunalités</div>
-    <button data-p="situer"><i class="dot"></i>Se situer</button>
-    <button data-p="jumeaux"><i class="dot"></i>EPCI jumeaux</button>
     <div class="nav-group">Coulisses</div>
     <button data-p="donnees"><i class="dot"></i>Données &amp; méthode</button>
+  </div>
   </nav>
   <div class="rail-foot">Sources : données communales et revenus EPCI publiés par l'INSEE.<br>Les années d'observation sont distinctes de la date de construction du site.<br><span id="build-info"></span></div>
 </aside>
@@ -392,10 +437,61 @@ svg{display:block; width:100%; height:auto; overflow:visible}
   <div id="map-legend" class="legend"></div>
 </section>
 
+<!-- ======================= SYNTHÈSE COMPARATIVE ======================= -->
+<section class="page" id="p-tsynthese">
+  <div class="page-head"><div class="eyebrow">Lecture d'ensemble</div><h2>NCPA parmi les intercommunalités</h2>
+  <p class="lede">Ce qui distingue Normandie-Cabourg-Pays d'Auge des autres EPCI, en quelques chiffres tirés des mêmes sources pour toute la France. Les messages sont rédigés automatiquement à partir des données : ils changent avec le périmètre choisi et à chaque mise à jour.</p></div>
+  <div class="ctrls">
+    <div class="field"><label for="ts-perim">Comparer avec</label><select id="ts-perim"></select></div>
+    <div class="field"><label>&nbsp;</label><button class="btn" id="ts-print">Imprimer cette page</button></div>
+  </div>
+  <div class="grid g4" id="ts-kpi" style="margin-bottom:16px"></div>
+  <div class="card"><h3>Ce qu'il faut retenir <span class="sub" id="ts-sous-titre"></span></h3><div id="ts-messages"></div></div>
+  <div class="grid g2">
+    <div class="card"><h3>Ses plus proches jumeaux <span class="sub">profil du territoire, finances exclues, France entière</span></h3><div id="ts-jumeaux"></div></div>
+    <div class="card"><h3>Fonctionne-t-elle comme une agglomération ? <span class="sub">CA et CC de 25 000 à 80 000 habitants</span></h3><div id="ts-agglo"></div></div>
+  </div>
+  <p class="note" id="ts-sources" style="color:var(--ardoise);font-size:12.5px"></p>
+</section>
+
+<!-- ======================= DUEL D'EPCI ======================= -->
+<section class="page" id="p-tduel">
+  <div class="page-head"><div class="eyebrow">Comparer</div><h2>Duel : NCPA face à un autre EPCI</h2>
+  <p class="lede">Choisissez n'importe quel EPCI de France, ou l'un des voisins du Calvados. Chaque indicateur est placé sur la répartition du périmètre choisi ; l'écart est exprimé en écarts-types de ce périmètre.</p></div>
+  <div class="ctrls">
+    <div class="field"><label for="td-choix">EPCI à comparer</label><input type="text" id="td-choix" list="td-liste" placeholder="Tapez un nom : Lisieux, Honfleur…" style="width:340px"><datalist id="td-liste"></datalist></div>
+    <div class="field"><label for="td-perim">Répartition de référence</label><select id="td-perim"></select></div>
+    <div class="field"><label>&nbsp;</label><button class="btn" id="td-csv">Exporter en CSV</button></div>
+  </div>
+  <div class="field" style="margin:-4px 0 16px"><label>Voisins du Calvados</label><div class="chips" id="td-voisins"></div></div>
+  <div class="grid g4" id="td-kpi" style="margin-bottom:16px"></div>
+  <div class="card" id="td-tableau"></div>
+</section>
+
+<!-- ======================= CARTE DES EPCI ======================= -->
+<section class="page" id="p-tcarte">
+  <div class="page-head"><div class="eyebrow">Comparer</div><h2>Carte des EPCI</h2>
+  <p class="lede">Les 1 255 intercommunalités colorées selon un indicateur (cinq classes de même effectif sur la France entière) ou selon leur ressemblance avec NCPA. NCPA est cernée de rouge. Survolez un EPCI pour sa valeur et son rang ; cliquez pour ouvrir le duel.</p></div>
+  <div class="ctrls">
+    <div class="field"><label for="tc-ind">Colorer selon</label><select id="tc-ind"></select></div>
+    <div class="field"><label>Cadrer sur</label><div style="display:flex;gap:6px">
+      <button class="btn" data-cadre="france">France</button><button class="btn on" data-cadre="normandie">Normandie</button><button class="btn" data-cadre="manche">Façade Manche</button></div></div>
+  </div>
+  <div id="emap" style="height:620px;border-radius:8px;border:1px solid var(--trait)"></div>
+  <div id="emap-legende" class="legend"></div>
+</section>
+
+<!-- ======================= MÉTHODE DES COMPARAISONS ======================= -->
+<section class="page" id="p-tmethode">
+  <div class="page-head"><div class="eyebrow">Coulisses</div><h2>Méthode des comparaisons</h2>
+  <p class="lede">D'où viennent les chiffres de l'espace « Parmi les territoires », comment ils sont calculés et ce qu'ils ne disent pas. À lire avant de citer un rang ou un jumeau à l'extérieur.</p></div>
+  <div class="card"><div id="methode-epci"></div></div>
+</section>
+
 <!-- ======================= SE SITUER ======================= -->
 <section class="page" id="p-situer">
-  <div class="page-head"><div class="eyebrow">Intercommunalités</div><h2>Situer NCPA parmi les EPCI</h2>
-  <p class="lede">Seize indicateurs du comparateur de territoires de l'INSEE, calculés de la même façon pour tous les EPCI de France. Choisissez le périmètre de comparaison : NCPA y est toujours placée pour pouvoir la situer. Le rang 1 correspond à la valeur la plus élevée.</p></div>
+  <div class="page-head"><div class="eyebrow">Comparer</div><h2>Situer NCPA parmi les EPCI</h2>
+  <p class="lede">Une trentaine d'indicateurs (INSEE et OFGL), calculés de la même façon pour tous les EPCI de France. Choisissez le périmètre de comparaison : NCPA y est toujours placée pour pouvoir la situer. Le rang 1 correspond à la valeur la plus élevée.</p></div>
   <div class="ctrls">
     <div class="field"><label for="situer-perim">Comparer avec</label><select id="situer-perim"></select></div>
     <div class="field"><label>&nbsp;</label><button class="btn" id="situer-csv">Exporter en CSV</button></div>
@@ -407,16 +503,16 @@ svg{display:block; width:100%; height:auto; overflow:visible}
 
 <!-- ======================= JUMEAUX ======================= -->
 <section class="page" id="p-jumeaux">
-  <div class="page-head"><div class="eyebrow">Intercommunalités</div><h2>Les EPCI qui ressemblent le plus à NCPA</h2>
-  <p class="lede">Chaque indicateur est ramené à un score z sur le périmètre choisi (les tailles en logarithme), puis l'écart à NCPA est mesuré par une distance pondérée : chaque thème pèse autant, quel que soit son nombre d'indicateurs. Faites varier les poids pour voir ce qui change. Cliquez une ligne pour le détail.</p></div>
+  <div class="page-head"><div class="eyebrow">Comparer</div><h2>Les EPCI qui ressemblent le plus à NCPA</h2>
+  <p class="lede">Chaque indicateur est ramené à un score z sur le périmètre choisi (les tailles en logarithme), puis l'écart à NCPA est mesuré par une distance pondérée : chaque thème pèse autant, quel que soit son nombre d'indicateurs. Les finances sont exclues par défaut (poids 0) : la ressemblance porte sur le territoire, et les finances servent ensuite à se comparer entre jumeaux. Faites varier les poids pour voir ce qui change. Cliquez une ligne pour le détail.</p></div>
   <div class="ctrls">
     <div class="field"><label for="jum-perim">Chercher parmi</label><select id="jum-perim"></select></div>
     <div id="jum-poids" style="display:flex;gap:14px;flex-wrap:wrap"></div>
-    <div class="field"><label>&nbsp;</label><div style="display:flex;gap:6px"><button class="btn" id="jum-reset">Poids égaux</button><button class="btn" id="jum-csv">Exporter en CSV</button></div></div>
+    <div class="field"><label>&nbsp;</label><div style="display:flex;gap:6px"><button class="btn" id="jum-reset">Poids par défaut</button><button class="btn" id="jum-csv">Exporter en CSV</button></div></div>
   </div>
   <div id="jum-liste"></div>
   <div class="card" style="margin-top:16px" id="jum-detail"></div>
-  <p class="note" style="color:var(--ardoise);font-size:12.5px">Un écart de 0 signifierait un profil identique ; au-delà de 1, les profils diffèrent en moyenne d'un écart-type par indicateur. La ressemblance porte sur les seuls indicateurs disponibles : la capacité touristique, la structure par âge, le chômage et les équipements n'y figurent pas encore.</p>
+  <p class="note" style="color:var(--ardoise);font-size:12.5px">Un écart de 0 signifierait un profil identique ; au-delà de 1, les profils diffèrent en moyenne d'un écart-type par indicateur. La ressemblance ne porte que sur les indicateurs disponibles : ni la fréquentation touristique réelle, ni les compétences exercées n'y figurent.</p>
 </section>
 
 <!-- ======================= DONNÉES ======================= -->
@@ -430,7 +526,6 @@ svg{display:block; width:100%; height:auto; overflow:visible}
     <div class="card"><h3>Indicateurs calculés par ce tableau de bord</h3><div id="tbl-derives"></div></div>
   </div>
   <div class="card"><h3>Points de vigilance relevés dans le classeur</h3><div id="vigilance"></div></div>
-  <div class="card"><h3>Comparaison inter-EPCI <span class="sub">onglets « Se situer » et « EPCI jumeaux »</span></h3><div id="methode-epci"></div></div>
   <div class="card"><h3>Sources mobilisées</h3><div id="tbl-sources"></div></div>
 </section>
 

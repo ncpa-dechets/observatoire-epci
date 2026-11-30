@@ -4,28 +4,70 @@
 const RENDU = {synthese:pageSynthese, demo:pageDemo, logement:pageLogement,
   construction:pageConstruction, emploi:pageEmploi, tourisme:pageTourisme,
   revenus:pageRevenus, communes:pageAtlas, duel:pageDuel, donnees:pageDonnees,
-  situer:pageSituer, jumeaux:pageJumeaux,
-  carte:()=>{initCarte(); if(GEO) montreCarte()}};
+  carte:()=>{initCarte(); if(GEO) montreCarte()},
+  tsynthese:pageSyntheseComparee, situer:pageSituer, jumeaux:pageJumeaux,
+  tduel:pageDuelEPCI, tcarte:pageCarteEPCI, tmethode:methodeEPCI};
 const FAIT = {};
 
-function ouvre(p){
+/* Deux espaces : « parmi les territoires » (comparaisons) et « de l'intérieur » (communes).
+   L'adresse #espace/page permet d'envoyer un lien direct vers une page. */
+const ESPACES = {
+  territoires:{pages:['tsynthese','situer','jumeaux','tduel','tcarte','tmethode'],
+               eyebrow:'Observatoire · parmi les territoires'},
+  communes:{pages:['synthese','demo','logement','construction','emploi','tourisme','revenus',
+                   'communes','duel','carte','donnees'], eyebrow:'Observatoire · de l\'intérieur'}
+};
+const espaceDe = p => Object.keys(ESPACES).find(e=>ESPACES[e].pages.includes(p));
+const DERNIERE = {territoires:'tsynthese', communes:'synthese'};
+const REDESSINE = new Set(['carte','tcarte']);
+let PAGE = null;
+
+function ouvre(p, depuisAdresse){
+  const esp = espaceDe(p); if(!esp) return;
+  PAGE = p; DERNIERE[esp] = p;
+  const shell = document.querySelector('.shell');
+  if(shell && shell.classList){ shell.classList.toggle('espace-territoires', esp==='territoires');
+    shell.classList.toggle('espace-communes', esp==='communes') }
   document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on', s.id==='p-'+p));
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.p===p));
+  document.querySelectorAll('.nav-espace').forEach(n=>n.classList.toggle('on', n.dataset.espace===esp));
+  document.querySelectorAll('#espaces button').forEach(b=>{
+    b.classList.toggle('on', b.dataset.espace===esp); b.setAttribute('aria-selected', b.dataset.espace===esp) });
+  document.getElementById('rail-eyebrow').textContent = ESPACES[esp].eyebrow;
+  compteurs(esp);
   if(!FAIT[p]){ RENDU[p] && RENDU[p](); FAIT[p]=1 }
-  else if(p==='carte'){ RENDU.carte() }
+  else if(REDESSINE.has(p)){ RENDU[p]() }
+  if(!depuisAdresse) majAdresse();
   scrollTo({top:0, behavior:'instant'});
+}
+/* le duel garde l'EPCI choisi dans l'adresse : #territoires/tduel/241400415 */
+function majAdresse(){
+  if(typeof history==='undefined' || !history.replaceState || !PAGE) return;
+  const suite = PAGE==='tduel' && duelSiren ? '/'+duelSiren : '';
+  history.replaceState(null, '', '#'+espaceDe(PAGE)+'/'+PAGE+suite);
+}
+function pageDeAdresse(h){
+  const [esp, p, extra] = String(h||'').replace(/^#/,'').split('/');
+  if(p==='tduel' && extra && EP?.epci[extra]) duelSiren = extra;
+  if(p && espaceDe(p)===esp) return p;
+  if(ESPACES[esp]) return DERNIERE[esp];
+  return null;
 }
 document.getElementById('nav').addEventListener('click', e=>{
   const b=e.target.closest('button'); if(b) ouvre(b.dataset.p);
 });
+document.getElementById('espaces').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(b) ouvre(DERNIERE[b.dataset.espace]);
+});
+addEventListener('hashchange', ()=>{ const p=pageDeAdresse(location.hash); if(p && p!==PAGE) ouvre(p, true) });
 
 let tRedim;
 addEventListener('resize', ()=>{
   clearTimeout(tRedim);
   tRedim = setTimeout(()=>{
-    const p = document.querySelector('#nav button.on').dataset.p;
-    RENDU[p] && RENDU[p]();
+    RENDU[PAGE] && RENDU[PAGE]();
     if(LMAP) LMAP.resize();
+    if(EMAP) EMAP.resize();
   }, 220);
 });
 
@@ -51,7 +93,14 @@ function initSliders(){
   document.getElementById('duel-annee').oninput = pageDuel;
   initSituer();
   initJumeaux();
+  initSyntheseComparee();
+  initDuelEPCI();
+  initCarteEPCI();
 }
 initSliders();
-document.getElementById('data-counts').innerHTML = `${COM.length} communes · ${AN_MIN}–${AN_MAX}<br>${Object.keys(DATA.indicateurs).length} indicateurs communaux renseignés · ${NF.format(DATA.nb_valeurs)} valeurs`;
-ouvre('synthese');
+function compteurs(esp){
+  document.getElementById('data-counts').innerHTML = esp==='territoires' && EP
+    ? `${NF.format(Object.keys(EP.epci).length)} EPCI comparés · ${EP_RATIOS.length} indicateurs<br>${EP_THEMES.length} thèmes · même calcul pour tous`
+    : `${COM.length} communes · ${AN_MIN}–${AN_MAX}<br>${Object.keys(DATA.indicateurs).length} indicateurs communaux renseignés · ${NF.format(DATA.nb_valeurs)} valeurs`;
+}
+ouvre(pageDeAdresse(typeof location!=='undefined' ? location.hash : '') || 'tsynthese', true);

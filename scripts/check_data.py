@@ -81,10 +81,12 @@ def controle_comparaison(t):
     if absents:
         erreur(f"ratios de comparaison sans aucune valeur : {absents}")
     couverture = comp.groupby("id_ratio")["siren"].nunique()
-    faibles = {k: int(n) for k, n in couverture.items() if n < 0.95 * n_epci}
-    (erreur if faibles else ok)(f"couverture des ratios >= 95 % des EPCI {faibles or ''}".strip())
+    # Finances : quelques EPCI n'ont pas de comptes publiés ou une épargne négative
+    seuil = {r.id: (0.90 if r.theme == "Finances" else 0.95) for r in ratios.itertuples()}
+    faibles = {k: int(n) for k, n in couverture.items() if n < seuil.get(k, 0.95) * n_epci}
+    (erreur if faibles else ok)(f"couverture des ratios >= 95 % des EPCI (90 % en finances) {faibles or ''}".strip())
 
-    pct = set(ratios.loc[ratios["unite"] == "%", "id"])
+    pct = set(ratios.loc[ratios.get("part", "non") == "oui", "id"])
     hors = comp[comp.id_ratio.isin(pct) & ((comp.valeur < 0) | (comp.valeur > 100))]
     (erreur if len(hors) else ok)(f"parts en % comprises entre 0 et 100 ({len(hors)} hors bornes)")
 
@@ -100,6 +102,32 @@ def controle_comparaison(t):
         (erreur if ecart > 1 else ok)(
             f"% résidences secondaires NCPA 2023 : comparateur {ncpa['TX_RS']:.1f} / classeur "
             f"{rs / parc * 100:.1f} (écart {ecart:.2f} pt, tolérance 1)")
+
+    # Hébergement touristique : Melodi et classeur communal, même source INSEE, même millésime
+    fm = P / "epci_melodi.csv"
+    if fm.exists():
+        m = pd.read_csv(fm, dtype={"code_geo": str, "periode": str})
+        m = m[m.code_geo == "200065563"].set_index("id_mesure")
+        for mesure, ind in [("MELODI.TOUR_HOTEL_CH", "I385"), ("MELODI.TOUR_CAMP_EMPL", "I387"),
+                            ("MELODI.TOUR_AHC_LITS", "I390")]:
+            if mesure not in m.index:
+                erreur(f"{mesure} absente pour NCPA")
+                continue
+            an = int(m.loc[mesure, "periode"])
+            vals = [t.get((ind, "", c, an)) for c in {k[2] for k in t}]
+            if any(x is None for x in vals):
+                avert(f"{ind} {an} incomplet dans le classeur : comparaison avec Melodi impossible")
+                continue
+            a, b = float(m.loc[mesure, "valeur"]), sum(vals)
+            (erreur if abs(a - b) > 0.02 * max(b, 1) else ok)(
+                f"{ind} {an} NCPA : Melodi {a:.0f} / classeur {b:.0f} (tolérance 2 %)")
+
+    # Concordance des identifiants : chaque source doit retrouver le référentiel Etalab
+    for f in ("epci_insee.csv", "epci_melodi.csv", "epci_finances.csv"):
+        if (P / f).exists():
+            codes = set(pd.read_csv(P / f, dtype={"code_geo": str}, usecols=["code_geo"])["code_geo"])
+            part = len(codes & set(attr["siren"])) / n_epci
+            (ok if part >= 0.99 else avert)(f"{f} : {part:.1%} des EPCI du référentiel retrouvés")
 
     for p in perim["perimetres"]:
         n = attr["perimetres"].str.split("|").map(lambda x: p["id"] in x).sum()

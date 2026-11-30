@@ -75,6 +75,7 @@ test('une lacune à un millésime connu ne récupère pas une valeur antérieure
   assert.equal(a.run("g('I001','14117',2026)"),null);
   assert.equal(a.run("E('I001',2023)"),null);
   assert.equal(a.run("E('D_DENSP',2023)"),null);
+  a.run("ouvre('synthese')");
   assert.match(a.node('kpi-synth').innerHTML,/Population municipale<\/div>\s*<div class="val">—/);
 });
 
@@ -156,6 +157,7 @@ test('le CSV conserve année demandée, sources, millésimes réels et valeurs a
 
 test('le bandeau applique les proportions une seule fois et les compteurs viennent des données',()=>{
   const a=app();
+  a.run("ouvre('synthese')");
   const widths=[...a.node('ruban').innerHTML.matchAll(/class="rub-fill" style="width:([^%]+)%"/g)].map(m=>+m[1]);
   assert.deepEqual(widths,[100,100,100]);
   const segments=[...a.node('ruban').innerHTML.matchAll(/class="rub-seg" style="width:([^%]+)%/g)].map(m=>+m[1]);
@@ -220,10 +222,30 @@ test('jumeaux : distance nulle à soi-même, NCPA exclue, classement sensible au
   assert.equal(egaux.length,10);
   assert.ok(!egaux.some(j=>j.siren==='200065563'));
   egaux.slice(1).forEach((j,i)=>assert.ok(j.d>=egaux[i].d));
-  const eco=a.run("epJumeaux('france',{'Démographie':0,'Logement':0,'Économie':2,'Revenus':0},10)");
+  const seul=t=>`Object.fromEntries(EP_THEMES.map(x=>[x, x==='${t}'?2:0]))`;
+  const eco=a.run(`epJumeaux('france',${seul('Économie')},10)`);
   assert.notDeepEqual(eco.map(j=>j.siren),egaux.map(j=>j.siren));
   eco.forEach(j=>j.detail.forEach(x=>assert.equal(a.run(`EP_RATIO('${x.id}').t`),'Économie')));
-  assert.equal(a.run("epJumeaux('france',{'Démographie':0,'Logement':0,'Économie':0,'Revenus':0},10).length"),0);
+  assert.equal(a.run(`epJumeaux('france',${seul('aucun')},10).length`),0);
+});
+
+test('jumeaux : les finances sont exclues par défaut de la ressemblance',()=>{
+  const a=app();
+  const defaut=a.run("epJumeaux('france',null,10)").map(j=>j.siren);
+  const explicite=a.run("epJumeaux('france',Object.fromEntries(EP_THEMES.map(t=>[t,t==='Finances'?0:1])),10)").map(j=>j.siren);
+  assert.deepEqual(defaut,explicite);
+  assert.ok(a.run("epJumeaux('france',null,1)[0].detail.every(x=>EP_RATIO(x.id).t!=='Finances')"));
+  assert.ok(a.run("EP_THEMES.includes('Finances') && EP_THEMES.includes('Rayonnement') && EP_THEMES.includes('Tourisme')"));
+});
+
+test('les valeurs Melodi et OFGL de NCPA sont celles des sources',()=>{
+  const lire=(f,m)=>fs.readFileSync(path.join(root,'data/processed',f),'utf8').split('\n')
+    .filter(l=>l.startsWith('200065563,EPCI,'+m+','));
+  const ofgl=lire('epci_finances.csv','OFGL.DRF').map(l=>l.split(',')).sort((x,y)=>x[3]-y[3]).pop();
+  const a=app();
+  close(a.run("epV(EP_NCPA,'DRF_HAB')"), Math.round(+ofgl[4]*1e4)/1e4);
+  const v=m=>+lire('epci_melodi.csv',m)[0].split(',')[4];
+  close(a.run("epV(EP_NCPA,'ICE')"), Math.round(v('MELODI.EMP_LT')/v('MELODI.NAV_TOTAL')*100*1e4)/1e4);
 });
 
 test('les exports inter-EPCI sont en format long et complets',()=>{
@@ -246,4 +268,68 @@ test('les onglets inter-EPCI se rendent sans NaN ni Infinity',()=>{
     assert.ok(!/NaN|Infinity|undefined/.test(h),id);
   }
   assert.ok(a.node('situer-corps').innerHTML.includes('31 981') || a.node('situer-corps').innerHTML.includes('31 981'));
+});
+
+/* --- deux espaces, synthèse comparative, duel, carte ------------------------ */
+test('deux espaces : chaque page appartient à un seul espace, adresse lue et réécrite',()=>{
+  const a=app();
+  assert.equal(a.run('PAGE'),'tsynthese');
+  const pages=a.run('Object.values(ESPACES).flatMap(e=>e.pages)');
+  assert.equal(new Set(pages).size,pages.length);
+  assert.equal(a.run('Object.keys(RENDU).filter(p=>!espaceDe(p)).length'),0);
+  assert.equal(a.run("pageDeAdresse('#communes/demo')"),'demo');
+  assert.equal(a.run("pageDeAdresse('#communes/jumeaux')"),'synthese');   // page d'un autre espace
+  assert.equal(a.run("pageDeAdresse('#inconnu/x')"),null);
+  assert.equal(a.run("pageDeAdresse('#territoires/tduel/200069532')"),'tduel');
+  assert.equal(a.run('duelSiren'),'200069532');
+  a.run("ouvre('tduel')");
+  assert.ok(a.node('td-tableau').innerHTML.includes('CA Lisieux Normandie'));
+  a.run("ouvre('demo')"); assert.equal(a.run('DERNIERE.communes'),'demo');
+  assert.equal(a.run('DERNIERE.territoires'),'tduel');
+});
+
+test('synthèse comparative : un message par thème, rangs cohérents, sans NaN',()=>{
+  const a=app();
+  a.run("ouvre('tsynthese')");
+  for(const id of ['ts-kpi','ts-messages','ts-jumeaux','ts-agglo','ts-sources']){
+    const h=a.node(id).innerHTML; assert.ok(h.length>100,id); assert.ok(!/NaN|Infinity|undefined/.test(h),id);
+  }
+  const m=a.run("messagesSynthese('tour')");
+  assert.equal(m.length, a.run('EP_THEMES.length'));
+  m.forEach(x=>{
+    const rg=a.run(`epRang('${x.r.id}',EP_NCPA,epMembres('tour'))`);
+    assert.deepEqual([x.rg.rang,x.rg.bas,x.rg.n],[rg.rang,rg.bas,rg.n]);
+    assert.ok(!a.run(`EP_SANS_MESSAGE.has('${x.r.id}')`));
+  });
+  assert.ok(a.run("epFaceAgglo().lignes.every(l=>EP_RATIO(l.id).t!=='Finances')"));
+});
+
+test('duel : n’importe quel EPCI s’affiche sans NaN, recherche par nom',()=>{
+  const a=app();
+  const sirens=Object.keys(epci.epci).filter(s=>s!=='200065563');
+  for(const s of [sirens[0], sirens[Math.floor(sirens.length/2)], sirens[sirens.length-1]]){
+    a.run(`duelVers('${s}')`);
+    const h=a.node('td-tableau').innerHTML+a.node('td-kpi').innerHTML;
+    assert.ok(h.includes(epci.epci[s].n.replace(/&/g,'&amp;').slice(0,10)) || h.includes(epci.epci[s].n.slice(0,10)));
+    assert.ok(!/NaN|Infinity|undefined/.test(h), s);
+  }
+  assert.equal(a.run("sirenDeChoix('CA Lisieux Normandie (14)')"),'200069532');
+  assert.equal(a.run("sirenDeChoix('cc coeur côte fleurie')"),'241400415');
+  assert.equal(a.run('csvDuel().length-1'), epci.ratios.length);
+  assert.ok(a.run("voisinsCalvados().every(s=>EP.epci[s].dep==='14' && s!==EP_NCPA)"));
+});
+
+test('carte : les contours couvrent la base EPCI et les classes sont ordonnées',()=>{
+  const geo=JSON.parse(fs.readFileSync(path.join(root,'data/processed/epci_contours.geojson'),'utf8'));
+  const codes=new Set(geo.features.map(f=>f.properties.s));
+  const base=Object.keys(epci.epci);
+  assert.ok(base.filter(s=>codes.has(s)).length/base.length>=0.99);
+  assert.ok(html.includes('const GEO_EPCI = {"type":"FeatureCollection"'));
+  const a=app();
+  for(const k of ['TX_RS','__ressemblance']){
+    const c=a.run(`classesCarte('${k}')`);
+    c.seuils.slice(1).forEach((s,i)=>assert.ok(s>=c.seuils[i]));
+    assert.ok(Object.keys(c.valeurs).length>1000);
+  }
+  assert.ok(!('200065563' in a.run("classesCarte('__ressemblance').valeurs")));
 });

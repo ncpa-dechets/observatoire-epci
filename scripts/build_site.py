@@ -95,6 +95,24 @@ def comparaison_epci() -> dict:
     comp = pd.read_csv(fc, dtype={"siren": str})
     attr = pd.read_csv(fa, dtype={"siren": str, "departement": str}, keep_default_na=False)
     meta = json.loads((P / "epci_insee_meta.json").read_text(encoding="utf-8"))
+    def extraction(nom):
+        f = P / nom
+        return json.loads(f.read_text(encoding="utf-8"))["date_extraction"] if f.exists() else ""
+
+    ofgl = "https://data.ofgl.fr/explore/dataset/ofgl-base-gfp-consolidee/"
+    sources = {
+        "insee": {"l": "INSEE, comparateur de territoires", "url": "https://www.insee.fr/fr/statistiques/2521169",
+                  "fichier": meta["source"], "extraction": meta["date_extraction"]},
+        "melodi": {"l": "INSEE, Melodi (recensement, BPE, hébergement touristique)",
+                   "url": "https://api.insee.fr/melodi", "fichier": "https://api.insee.fr/melodi/data",
+                   "extraction": extraction("epci_melodi_meta.json")},
+        "ofgl": {"l": "OFGL, comptes consolidés des groupements à fiscalité propre", "url": ofgl,
+                 "fichier": ofgl, "extraction": extraction("epci_finances_meta.json")},
+    }
+
+    def source_de(num):
+        prefixe = num.split(".")[0]
+        return "ofgl" if prefixe == "OFGL" else "melodi" if prefixe in ("MELODI", "BPE") else "insee"
     ids = list(ratios["id"])
     periodes = comp.groupby("id_ratio")["periode"].first().to_dict()
     valeurs = comp.pivot(index="siren", columns="id_ratio", values="valeur")
@@ -110,15 +128,22 @@ def comparaison_epci() -> dict:
                          "g": [x for x in a.groupes_agglo.split("|") if x], "v": v}
     return {
         "ncpa": "200065563",
-        "source": meta["source"], "extraction": meta["date_extraction"],
+        "source": meta["source"], "extraction": meta["date_extraction"], "sources": sources,
         "ratios": [{"id": r.id, "l": r.libelle, "c": r.court, "t": r.theme, "u": r.unite,
-                    "d": int(r.decimales), "log": r.echelle == "log", "per": periodes.get(r.id, "")}
+                    "d": int(r.decimales), "log": r.echelle == "log", "per": periodes.get(r.id, ""),
+                    "src": source_de(r.num.split("|")[0].split("*")[-1])}
                    for r in ratios.itertuples()],
         "perimetres": [{"id": p["id"], "l": p["libelle"], "desc": p.get("description", "")}
                        for p in perim["perimetres"]],
         "groupes": {k: g["libelle"] for k, g in perim["groupes_agglo"].items() if not k.startswith("_")},
         "epci": epci,
     }
+
+
+def contours_epci() -> str:
+    """Contours simplifiés des EPCI (fetch_contours_epci.py), embarqués tels quels ; null si absents."""
+    f = P / "epci_contours.geojson"
+    return f.read_text(encoding="utf-8").replace("</", "<\\/") if f.exists() else "null"
 
 
 def info_construction() -> dict:
@@ -160,6 +185,7 @@ def main() -> int:
         f"const GEO_NCPA = {js(geo)};\n"
         f"const SUPERFICIES = {js(superficies)};\n"
         f"const EPCI = {js(comparaison_epci())};\n"
+        f"const GEO_EPCI = {contours_epci()};\n"
         f"const BUILD = {js(build)};\n"
         "</script>\n"
         f"<script>\n{app}\n"

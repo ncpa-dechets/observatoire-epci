@@ -1,17 +1,33 @@
-id,libelle,court,theme,unite,decimales,echelle,type,num,num_moins,den,facteur,periode,periode_ref
-POP,Population municipale,Population,Démographie,hab.,0,log,valeur,DS_RP_SERIE_HISTORIQUE.POP,,,,2023,
-DENS,Densité de population,Densité,Démographie,hab./km²,0,log,ratio,DS_RP_SERIE_HISTORIQUE.POP,,DS_RP_SERIE_HISTORIQUE.SUP,1,2023,
-TCAM_POP,Croissance annuelle de la population 2012–2023,Croissance pop.,Démographie,%/an,2,lin,tcam,DS_RP_SERIE_HISTORIQUE.POP,,,,2023,2012
-SOLDE_NAT,Solde naturel annuel moyen 2021–2024 pour 1 000 habitants,Solde naturel,Démographie,‰,1,lin,solde,DS_ETAT_CIVIL_NAIS_COMMUNES.LVB,DS_ETAT_CIVIL_DECES_COMMUNES.DTH,DS_RP_SERIE_HISTORIQUE.POP,1000,2021|2022|2023|2024,2023
-PART_1564,Part des 15–64 ans dans la population,15–64 ans,Démographie,%,1,lin,ratio,DS_RP_EMPLOI_LR_PRINC.POP_AGE_Y15T64,,DS_RP_SERIE_HISTORIQUE.POP,100,2023,
-TX_RS,Part des résidences secondaires et logements occasionnels,% rés. secondaires,Logement,%,1,lin,ratio,DS_RP_LOGEMENT_PRINC.DWELLINGS_OCS_DW_SEC_DW_OCC,,DS_RP_LOGEMENT_PRINC.DWELLINGS,100,2023,
-TX_VAC,Part des logements vacants,% vacants,Logement,%,1,lin,ratio,DS_RP_LOGEMENT_PRINC.DWELLINGS_OCS_DW_VAC,,DS_RP_LOGEMENT_PRINC.DWELLINGS,100,2023,
-TX_PROP,Part des résidences principales occupées par leur propriétaire,% propriétaires,Logement,%,1,lin,ratio,DS_RP_LOGEMENT_PRINC.DWELLINGS_OCS_DW_MAIN_TSH_100,,DS_RP_LOGEMENT_PRINC.DWELLINGS_OCS_DW_MAIN,100,2023,
-TCAM_LOG,Croissance annuelle du parc de logements 2012–2023,Croissance parc,Logement,%/an,2,lin,tcam,DS_RP_LOGEMENT_PRINC.DWELLINGS,,,,2023,2012
-EMP_1564,Emplois salariés au lieu de travail pour 100 habitants de 15–64 ans,Emplois sal./100 hab.,Économie,emplois/100 hab.,1,lin,ratio,DS_RP_EMPLOI_LT_PRINC.NBEMP_EMPFORM_2,,DS_RP_EMPLOI_LR_PRINC.POP_AGE_Y15T64,100,2023,
-ETAB_1000,Établissements pour 1 000 habitants (2024),Établ./1 000 hab.,Économie,établ./1000 hab.,1,lin,ratio,DS_FLORES_A5.UNIT_LOC,,DS_RP_SERIE_HISTORIQUE.POP,1000,2024,2023
-PART_GU,Part des établissements de services marchands,% services marchands,Économie,%,1,lin,ratio,DS_FLORES_A5.UNIT_LOC_ACTIVITY_GU,,DS_FLORES_A5.UNIT_LOC,100,2024,
-PART_FZ,Part des établissements de la construction,% construction,Économie,%,1,lin,ratio,DS_FLORES_A5.UNIT_LOC_ACTIVITY_FZ,,DS_FLORES_A5.UNIT_LOC,100,2024,
-PART_10P,Part des établissements de 10 salariés et plus,% établ. ≥ 10 sal.,Économie,%,1,lin,ratio,DS_FLORES_A5.UNIT_LOC_NUMBER_EMPL_E10T19|DS_FLORES_A5.UNIT_LOC_NUMBER_EMPL_E20T49|DS_FLORES_A5.UNIT_LOC_NUMBER_EMPL_E50T99|DS_FLORES_A5.UNIT_LOC_NUMBER_EMPL_E100T199|DS_FLORES_A5.UNIT_LOC_NUMBER_EMPL_E200T499|DS_FLORES_A5.UNIT_LOC_NUMBER_EMPL_E_GE500,,DS_FLORES_A5.UNIT_LOC,100,2024,
-MED_SL,Niveau de vie médian,Niveau de vie méd.,Revenus,€/an,0,lin,valeur,DS_FILOSOFI_CC.MED_SL,,,,2023,
-PAUV,Taux de pauvreté au seuil de 60 %,Taux de pauvreté,Revenus,%,1,lin,valeur,DS_FILOSOFI_CC.PR_MD60,,,,2023,
+id,libelle,court,theme,unite,decimales,echelle,type,num,num_moins,den,facteur,periode,periode_ref,part
+POP,Population municipale,Population,Démographie,hab.,0,log,valeur,DS_RP_SERIE_HISTORIQUE.POP,,,,2023,,non
+DENS,Densité de population,Densité,Démographie,hab./km²,0,log,ratio,DS_RP_SERIE_HISTORIQUE.POP,,DS_RP_SERIE_HISTORIQUE.SUP,1,2023,,non
+TCAM_POP,Croissance annuelle de la population 2012–2023,Croissance pop.,Démographie,%/an,2,lin,tcam,DS_RP_SERIE_HISTORIQUE.POP,,,,2023,2012,non
+SOLDE_NAT,Solde naturel annuel moyen 2021–2024 pour 1 000 habitants,Solde naturel,Démographie,‰,1,lin,solde,DS_ETAT_CIVIL_NAIS_COMMUNES.LVB,DS_ETAT_CIVIL_DECES_COMMUNES.DTH,DS_RP_SERIE_HISTORIQUE.POP,1000,2021|2022|2023|2024,2023,non
+PART_1564,Part des 15–64 ans dans la population,15–64 ans,Démographie,%,1,lin,ratio,DS_RP_EMPLOI_LR_PRINC.POP_AGE_Y15T64,,DS_RP_SERIE_HISTORIQUE.POP,100,2023,,oui
+PART_65P,Part des 65 ans et plus dans la population,65 ans et +,Démographie,%,1,lin,ratio,MELODI.POP_65P,,MELODI.POP_TOT,100,2023,,oui
+TX_RS,Part des résidences secondaires et logements occasionnels,% rés. secondaires,Logement,%,1,lin,ratio,DS_RP_LOGEMENT_PRINC.DWELLINGS_OCS_DW_SEC_DW_OCC,,DS_RP_LOGEMENT_PRINC.DWELLINGS,100,2023,,oui
+TX_VAC,Part des logements vacants,% vacants,Logement,%,1,lin,ratio,DS_RP_LOGEMENT_PRINC.DWELLINGS_OCS_DW_VAC,,DS_RP_LOGEMENT_PRINC.DWELLINGS,100,2023,,oui
+TX_PROP,Part des résidences principales occupées par leur propriétaire,% propriétaires,Logement,%,1,lin,ratio,DS_RP_LOGEMENT_PRINC.DWELLINGS_OCS_DW_MAIN_TSH_100,,DS_RP_LOGEMENT_PRINC.DWELLINGS_OCS_DW_MAIN,100,2023,,oui
+TCAM_LOG,Croissance annuelle du parc de logements 2012–2023,Croissance parc,Logement,%/an,2,lin,tcam,DS_RP_LOGEMENT_PRINC.DWELLINGS,,,,2023,2012,non
+EMP_1564,Emplois salariés au lieu de travail pour 100 habitants de 15–64 ans,Emplois sal./100 hab.,Économie,emplois/100 hab.,1,lin,ratio,DS_RP_EMPLOI_LT_PRINC.NBEMP_EMPFORM_2,,DS_RP_EMPLOI_LR_PRINC.POP_AGE_Y15T64,100,2023,,non
+CHOMAGE,Taux de chômage des 15–64 ans (au sens du recensement),Chômage,Économie,%,1,lin,ratio,MELODI.CHO_1564,,MELODI.ACT_1564,100,2023,,oui
+ETAB_1000,Établissements pour 1 000 habitants (2024),Établ./1 000 hab.,Économie,établ./1000 hab.,1,lin,ratio,DS_FLORES_A5.UNIT_LOC,,DS_RP_SERIE_HISTORIQUE.POP,1000,2024,2023,non
+PART_GU,Part des établissements de services marchands,% services marchands,Économie,%,1,lin,ratio,DS_FLORES_A5.UNIT_LOC_ACTIVITY_GU,,DS_FLORES_A5.UNIT_LOC,100,2024,,oui
+PART_FZ,Part des établissements de la construction,% construction,Économie,%,1,lin,ratio,DS_FLORES_A5.UNIT_LOC_ACTIVITY_FZ,,DS_FLORES_A5.UNIT_LOC,100,2024,,oui
+PART_10P,Part des établissements de 10 salariés et plus,% établ. ≥ 10 sal.,Économie,%,1,lin,ratio,DS_FLORES_A5.UNIT_LOC_NUMBER_EMPL_E10T19|DS_FLORES_A5.UNIT_LOC_NUMBER_EMPL_E20T49|DS_FLORES_A5.UNIT_LOC_NUMBER_EMPL_E50T99|DS_FLORES_A5.UNIT_LOC_NUMBER_EMPL_E100T199|DS_FLORES_A5.UNIT_LOC_NUMBER_EMPL_E200T499|DS_FLORES_A5.UNIT_LOC_NUMBER_EMPL_E_GE500,,DS_FLORES_A5.UNIT_LOC,100,2024,,oui
+ICE,Indicateur de concentration d'emploi : emplois au lieu de travail pour 100 actifs occupés résidents,Concentration d'emploi,Rayonnement,emplois/100 actifs,1,lin,ratio,MELODI.EMP_LT,,MELODI.NAV_TOTAL,100,2023,,non
+TRAV_COM,Part des actifs occupés travaillant dans leur commune de résidence,Travail sur place,Rayonnement,%,1,lin,ratio,MELODI.NAV_COMMUNE,,MELODI.NAV_TOTAL,100,2023,,oui
+EQUIP_STRUCT,"Équipements structurants pour 10 000 habitants : hôpital, urgences, maternité, lycées, enseignement supérieur, cinéma, conservatoire, hypermarché, gares, tribunal",Équip. structurants,Rayonnement,pour 10 000 hab.,1,lin,ratio,BPE.D101|BPE.D106|BPE.D107|BPE.C301|BPE.C302|BPE.C303|BPE.C401|BPE.C501|BPE.C502|BPE.C503|BPE.C504|BPE.C505|BPE.C509|BPE.F303|BPE.F305|BPE.B104|BPE.E107|BPE.E108|BPE.A131,,MELODI.POP_TOT@2023,10000,2025,,non
+MED_GEN,Médecins généralistes pour 10 000 habitants,Généralistes,Rayonnement,pour 10 000 hab.,1,lin,ratio,BPE.D265,,MELODI.POP_TOT@2023,10000,2025,,non
+MED_SPE,Médecins spécialistes libéraux pour 10 000 habitants,Spécialistes,Rayonnement,pour 10 000 hab.,1,lin,ratio,BPE.D251|BPE.D252|BPE.D253|BPE.D254|BPE.D255|BPE.D256|BPE.D257|BPE.D258|BPE.D259|BPE.D260|BPE.D261|BPE.D262|BPE.D266|BPE.D267|BPE.D268|BPE.D269|BPE.D270|BPE.D271|BPE.D272|BPE.D273|BPE.D274|BPE.D275|BPE.D276,,MELODI.POP_TOT@2023,10000,2025,,non
+LITS_MARCH,"Lits touristiques marchands pour 100 habitants (2 par chambre d'hôtel, 3 par emplacement de camping, places-lits des autres hébergements)",Lits marchands,Tourisme,lits/100 hab.,1,lin,ratio,2*MELODI.TOUR_HOTEL_CH|3*MELODI.TOUR_CAMP_EMPL|MELODI.TOUR_AHC_LITS,,MELODI.POP_TOT@2023,100,2026,,non
+FONC_TOUR,"Taux de fonction touristique : lits marchands et 5 lits par résidence secondaire, pour 100 habitants",Fonction touristique,Tourisme,lits/100 hab.,0,log,ratio,2*MELODI.TOUR_HOTEL_CH|3*MELODI.TOUR_CAMP_EMPL|MELODI.TOUR_AHC_LITS|5*DS_RP_LOGEMENT_PRINC.DWELLINGS_OCS_DW_SEC_DW_OCC@2023,,MELODI.POP_TOT@2023,100,2026,,non
+PART_HOTEL,Part de l'hôtellerie dans les lits marchands,Part hôtellerie,Tourisme,%,1,lin,ratio,2*MELODI.TOUR_HOTEL_CH,,2*MELODI.TOUR_HOTEL_CH|3*MELODI.TOUR_CAMP_EMPL|MELODI.TOUR_AHC_LITS,100,2026,,oui
+MED_SL,Niveau de vie médian,Niveau de vie méd.,Revenus,€/an,0,lin,valeur,DS_FILOSOFI_CC.MED_SL,,,,2023,,non
+PAUV,Taux de pauvreté au seuil de 60 %,Taux de pauvreté,Revenus,%,1,lin,valeur,DS_FILOSOFI_CC.PR_MD60,,,,2023,,oui
+DRF_HAB,Dépenses de fonctionnement par habitant (comptes consolidés),Dépenses de fonct.,Finances,€/hab,0,lin,valeur,OFGL.DRF,,,,last,,non
+PERS_HAB,Frais de personnel par habitant (comptes consolidés),Frais de personnel,Finances,€/hab,0,lin,valeur,OFGL.PERS,,,,last,,non
+IMPOTS_HAB,"Impôts et taxes par habitant, TEOM et TVA transférée comprises (comptes consolidés)",Impôts et taxes,Finances,€/hab,0,lin,valeur,OFGL.IMPOTS,,,,last,,non
+EQUIP_HAB,"Dépenses d'équipement par habitant, moyenne des trois derniers exercices",Investissement,Finances,€/hab,0,lin,moyenne,OFGL.EQUIP,,,,last3,,non
+TX_EPARGNE,Taux d'épargne brute : épargne brute rapportée aux recettes de fonctionnement,Taux d'épargne,Finances,%,1,lin,ratio,OFGL.EPARGNE,,OFGL.RRF,100,last,,non
+DESENDET,Capacité de désendettement : encours de dette rapporté à l'épargne brute,Désendettement,Finances,années,1,lin,ratio,OFGL.DETTE,,OFGL.EPARGNE,1,last,,non

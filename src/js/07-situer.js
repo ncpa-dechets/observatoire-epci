@@ -46,7 +46,7 @@ function pageSituer(){
 
   let lignes = '';
   EP_THEMES.forEach(t=>{
-    lignes += `<tr class="theme-row"><td class="txt" colspan="6">${t}</td></tr>`;
+    lignes += `<tr class="theme-row"><td class="txt" colspan="6">${t}${t==='Finances'?`<small class="data-meta" style="max-width:none">${FINANCES_NOTE}</small>`:''}</td></tr>`;
     EP_RATIOS.filter(r=>r.t===t).forEach(r=>{
       const st = epStats(r.id, membres), rg = epRang(r.id, EP_NCPA, membres);
       lignes += `<tr><td class="txt" title="${r.l} (${r.per})">${r.c}<small class="data-meta">${r.u} · ${r.per}</small></td>
@@ -63,6 +63,33 @@ function pageSituer(){
     </tr></thead><tbody>${lignes}</tbody></table></div>`;
 
   faceAgglo();
+}
+
+/* Tableau NCPA / autre EPCI, par thème, avec l'écart en scores z du périmètre et les bandes
+   de répartition. Partagé par le détail d'un jumeau et la page « Duel ». */
+const EP_PARAMS = {};
+function epParamsDe(perim){ return EP_PARAMS[perim] || (EP_PARAMS[perim] = epParams(epMembres(perim))) }
+function epEcartZ(perim, sirenB, id){
+  const p = epParamsDe(perim), i = EP_IDX[id];
+  const za = epZ(EP_NCPA, i, p), zb = epZ(sirenB, i, p);
+  return za==null || zb==null ? null : zb-za;
+}
+function tableauCompare(perim, sirenB, quoi){
+  const membres = epMembres(perim), e = EP.epci[sirenB];
+  const nomB = e.n.length>28 ? e.n.slice(0,27)+'…' : e.n;
+  const lignes = EP_THEMES.map(t=>`<tr class="theme-row"><td class="txt" colspan="5">${t}${t==='Finances'?`<small class="data-meta" style="max-width:none">${FINANCES_NOTE}</small>`:''}</td></tr>` +
+    EP_RATIOS.filter(r=>r.t===t).map(r=>{
+      const st = epStats(r.id, membres), a = epV(EP_NCPA,r.id), b = epV(sirenB,r.id), dz = epEcartZ(perim, sirenB, r.id);
+      return `<tr><td class="txt">${r.c}<small class="data-meta">${r.u} · ${r.per}</small></td>
+        <td style="color:var(--rouge);font-weight:600">${epFmt(r.id,a)}</td>
+        <td style="color:var(--maree);font-weight:600">${epFmt(r.id,b)}</td>
+        <td>${dz==null?'—':(dz>0?'+':'')+fmt(dz,1)}</td>
+        <td class="txt bande">${bande(r.id, st, [{v:b, c:C.maree},{v:a, c:C.rouge}])}</td></tr>`;
+    }).join('')).join('');
+  return `<div class="tbl-wrap" style="max-height:none"><table><thead><tr><th class="txt">Indicateur</th>
+    <th>NCPA</th><th title="${e.n}">${nomB}</th><th title="différence de scores z, en écarts-types du périmètre">Écart (σ)</th>
+    <th class="txt">Position dans « ${epLibPerim(perim)} » <span style="text-transform:none;letter-spacing:0;font-weight:400">— rouge : NCPA, bleu : ${quoi}</span></th></tr></thead>
+    <tbody>${lignes}</tbody></table></div>`;
 }
 
 function faceAgglo(){
@@ -95,7 +122,7 @@ function csvSituer(){
     membres.forEach(s=>{
       const rg = epRang(r.id, s, membres), e = EP.epci[s];
       rows.push([s, e.n, e.nat, e.dep, epLibPerim(perim), r.id, r.l, r.per, r.u, csvNum(rg?.v), csvNum(st.med),
-        rg?.rang ?? '', rg?.n ?? '', rg ? csvNum(rg.pct) : '', EP.source, EP.extraction]);
+        rg?.rang ?? '', rg?.n ?? '', rg ? csvNum(rg.pct) : '', epSource(r.id).fichier, epSource(r.id).extraction]);
     });
   });
   return rows;

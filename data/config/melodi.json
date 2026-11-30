@@ -1,0 +1,37 @@
+{
+  "_note": "Mesures récupérées sur l'API Melodi de l'INSEE au niveau EPCI. Chaque mesure = un jeu + des filtres de dimensions (une valeur par dimension, une observation par EPCI). zero_si_absent : pour les dénombrements d'équipements, un EPCI absent n'en a aucun.",
+  "periode_geo": "2026",
+  "mesures": [
+    {"id": "NAV_TOTAL", "ds": "DS_RP_NAVETTES_PRINC", "libelle": "Actifs occupés de 15 ans ou plus",
+     "filtres": {"TIME_PERIOD": "2023", "RP_MEASURE": "POP", "EMPSTA_ENQ": "1", "AGE": "Y_GE15", "WORK_AREA": "_T", "TRANS": "_T"}},
+    {"id": "NAV_COMMUNE", "ds": "DS_RP_NAVETTES_PRINC", "libelle": "Actifs occupés travaillant dans leur commune de résidence",
+     "filtres": {"TIME_PERIOD": "2023", "RP_MEASURE": "POP", "EMPSTA_ENQ": "1", "AGE": "Y_GE15", "WORK_AREA": "10", "TRANS": "_T"}},
+    {"id": "EMP_LT", "ds": "DS_RP_EMPLOI_LT_PRINC", "libelle": "Emplois au lieu de travail",
+     "filtres": {"TIME_PERIOD": "2023", "RP_MEASURE": "NBEMP", "EMPSTA_ENQ": "1", "SEX": "_T", "EMPFORM": "_T", "WKTIME": "_T", "AGE": "_T"}},
+    {"id": "ACT_1564", "ds": "DS_RP_EMPLOI_LR_PRINC", "libelle": "Actifs de 15 à 64 ans",
+     "filtres": {"TIME_PERIOD": "2023", "RP_MEASURE": "POP", "EMPSTA_ENQ": "1T2", "SEX": "_T", "EDUC": "_T", "AGE": "Y15T64"}},
+    {"id": "CHO_1564", "ds": "DS_RP_EMPLOI_LR_PRINC", "libelle": "Chômeurs de 15 à 64 ans",
+     "filtres": {"TIME_PERIOD": "2023", "RP_MEASURE": "POP", "EMPSTA_ENQ": "2", "SEX": "_T", "EDUC": "_T", "AGE": "Y15T64"}},
+    {"id": "POP_TOT", "ds": "DS_RP_POPULATION_PRINC", "libelle": "Population",
+     "filtres": {"TIME_PERIOD": "2023", "RP_MEASURE": "POP", "SEX": "_T", "AGE": "_T"}},
+    {"id": "POP_65P", "ds": "DS_RP_POPULATION_PRINC", "libelle": "Population de 65 ans ou plus",
+     "filtres": {"TIME_PERIOD": "2023", "RP_MEASURE": "POP", "SEX": "_T", "AGE": "Y_GE65"}},
+    {"id": "TOUR_HOTEL_CH", "ds": "DS_TOUR_CAP", "libelle": "Chambres d'hôtel",
+     "filtres": {"TOUR_MEASURE": "PLACE", "ACTIVITY": "I551", "UNIT_LOC_RANKING": "_T", "L_STAY": "_T"}, "zero_si_absent": true},
+    {"id": "TOUR_CAMP_EMPL", "ds": "DS_TOUR_CAP", "libelle": "Emplacements de camping",
+     "filtres": {"TOUR_MEASURE": "PLACE", "ACTIVITY": "I553", "UNIT_LOC_RANKING": "_T", "L_STAY": "_T"}, "zero_si_absent": true},
+    {"id": "TOUR_AHC_LITS", "ds": "DS_TOUR_CAP", "libelle": "Places-lits des autres hébergements collectifs",
+     "filtres": {"TOUR_MEASURE": "BEDPLACE", "ACTIVITY": "I552", "UNIT_LOC_RANKING": "_T", "L_STAY": "_T"}, "zero_si_absent": true}
+  ],
+  "bpe": {
+    "_note": "Dénombrements BPE par type d'équipement (une mesure BPE.<type>). La liste « structurants » est une sélection propre à l'observatoire, inspirée de la gamme supérieure de l'INSEE : services qu'on vient chercher depuis les communes voisines.",
+    "filtres": {"BPE_MEASURE": "FACILITIES"},
+    "types": {
+      "structurants": ["D101", "D106", "D107", "C301", "C302", "C303", "C401", "C501", "C502", "C503", "C504", "C505", "C509",
+                       "F303", "F305", "B104", "E107", "E108", "A131"],
+      "generalistes": ["D265"],
+      "specialistes": ["D251", "D252", "D253", "D254", "D255", "D256", "D257", "D258", "D259", "D260", "D261", "D262",
+                       "D266", "D267", "D268", "D269", "D270", "D271", "D272", "D273", "D274", "D275", "D276"]
+    }
+  }
+}
