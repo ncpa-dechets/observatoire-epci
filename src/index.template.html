@@ -196,6 +196,50 @@ table.jumeaux td{vertical-align:middle}
   @page{size:A4; margin:14mm}
 }
 
+/* ---------- carte des EPCI ---------- */
+.carte-cadre{display:grid; grid-template-columns:minmax(0,1fr) 340px; height:calc(100vh - var(--haut-entete,150px) - 44px);
+  min-height:560px; border:1px solid var(--trait); border-radius:10px; overflow:hidden; background:var(--craie); box-shadow:var(--ombre)}
+.carte-zone{position:relative; min-width:0}
+#emap{position:absolute; inset:0}
+.carte-aide{position:absolute; right:10px; top:10px; background:rgba(255,255,255,.9); border:1px solid var(--trait);
+  border-radius:6px; padding:4px 8px; font-size:11.5px; color:var(--ardoise); pointer-events:none}
+.encarts{position:absolute; left:10px; bottom:28px; display:flex; gap:6px; flex-wrap:wrap; max-width:calc(100% - 20px)}
+.encart{background:rgba(255,255,255,.94); border:1px solid var(--trait); border-radius:6px; padding:3px 4px 2px;
+  cursor:pointer; font:inherit; text-align:center}
+.encart:hover{border-color:var(--maree)}
+.encart svg{width:62px; height:46px; display:block}
+.encart span{display:block; font-size:10.5px; color:var(--ardoise); line-height:1.2}
+.carte-panneau{border-left:1px solid var(--trait); padding:16px 16px 18px; overflow-y:auto; display:flex; flex-direction:column; gap:14px}
+.carte-panneau select,.carte-panneau input[type=text]{width:100%; max-width:none}
+.cadres{display:flex; gap:5px; flex-wrap:wrap}
+.cadres .btn{padding:4px 9px; font-size:12.5px}
+.legende-v{font-size:12.5px}
+.legende-v .titre{font-size:12px; color:var(--ardoise); margin-bottom:6px}
+.legende-v button{display:flex; align-items:center; gap:8px; width:100%; font:inherit; font-size:12.5px; background:none;
+  border:1px solid transparent; border-radius:6px; padding:3px 6px; cursor:pointer; color:var(--encre); text-align:left}
+.legende-v button:hover{background:var(--sable)}
+.legende-v button.off{opacity:.35}
+.legende-v button i{flex:0 0 16px; height:12px; border-radius:3px}
+.legende-v button .n{margin-left:auto; color:var(--ardoise); font-size:11.5px}
+.legende-v .aide{font-size:11.5px; color:var(--ardoise); margin-top:4px}
+.fiche-epci{border-top:1px solid var(--trait); padding-top:12px; font-size:13px}
+.fiche-epci h3{font-size:15px; margin:0}
+.fiche-epci .meta{color:var(--ardoise); font-size:12px; margin:2px 0 10px}
+.fiche-epci .grand{font-size:26px; font-weight:600; line-height:1.1}
+.fiche-epci .grand small{font-size:12.5px; font-weight:400; color:var(--ardoise)}
+.fiche-epci table{font-size:12.5px; margin-top:10px}
+.fiche-epci td{padding:4px 6px}
+.fiche-epci .boutons{display:flex; gap:6px; margin-top:12px; flex-wrap:wrap}
+@media(max-width:900px){
+  .carte-cadre{grid-template-columns:1fr; height:auto}
+  .carte-zone{height:68vh; min-height:380px}
+  .carte-panneau{border-left:0; border-top:1px solid var(--trait)}
+  .carte-aide{display:none}
+  .encarts{bottom:56px; gap:4px; flex-wrap:nowrap}
+  .encart svg{width:40px; height:30px}
+  .encart span{font-size:9.5px}
+}
+
 /* ---------- divers ---------- */
 .legend{display:flex; gap:16px; flex-wrap:wrap; font-size:12.5px; color:var(--ardoise); margin-top:10px}
 .legend i{display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:5px; vertical-align:-1px}
@@ -475,15 +519,28 @@ svg{display:block; width:100%; height:auto; overflow:visible}
 
 <!-- ======================= CARTE DES EPCI ======================= -->
 <section class="page" id="p-tcarte">
-  <div class="page-head"><div class="eyebrow">Comparer</div><h2>Carte des EPCI</h2>
-  <p class="lede">Les 1 255 intercommunalités colorées selon un indicateur (cinq classes de même effectif sur la France entière) ou selon leur ressemblance avec NCPA. NCPA est cernée de rouge. Survolez un EPCI pour sa valeur et son rang ; cliquez pour ouvrir le duel.</p></div>
-  <div class="ctrls">
-    <div class="field"><label for="tc-ind">Colorer selon</label><select id="tc-ind"></select></div>
-    <div class="field"><label>Cadrer sur</label><div style="display:flex;gap:6px">
-      <button class="btn" data-cadre="france">France</button><button class="btn on" data-cadre="normandie">Normandie</button><button class="btn" data-cadre="manche">Façade Manche</button></div></div>
+  <div class="carte-cadre">
+    <div class="carte-zone">
+      <div id="emap"></div>
+      <div class="encarts" id="tc-encarts" aria-label="Outre-mer"></div>
+      <div class="carte-aide">Molette : zoom · Glisser : déplacer · Clic : choisir un EPCI</div>
+    </div>
+    <aside class="carte-panneau" aria-label="Réglages et fiche de la carte">
+      <div>
+        <div class="eyebrow">Comparer</div>
+        <h2 style="font-size:20px;margin-top:2px">Carte des EPCI</h2>
+      </div>
+      <div class="field"><label for="tc-ind">Colorer selon</label><select id="tc-ind"></select></div>
+      <div class="field"><label for="tc-cherche">Trouver un EPCI</label>
+        <input type="text" id="tc-cherche" list="td-liste" placeholder="Lisieux, Honfleur…"></div>
+      <div class="field"><label>Cadrer sur</label>
+        <div class="cadres" id="tc-cadres">
+          <button class="btn on" data-cadre="france">France</button><button class="btn" data-cadre="normandie">Normandie</button><button class="btn" data-cadre="manche">Manche</button><button class="btn" data-cadre="ncpa">NCPA</button>
+        </div></div>
+      <div id="emap-legende" class="legende-v"></div>
+      <div id="tc-fiche" class="fiche-epci"></div>
+    </aside>
   </div>
-  <div id="emap" style="height:620px;border-radius:8px;border:1px solid var(--trait)"></div>
-  <div id="emap-legende" class="legend"></div>
 </section>
 
 <!-- ======================= MÉTHODE DES COMPARAISONS ======================= -->

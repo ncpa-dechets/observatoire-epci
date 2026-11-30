@@ -369,3 +369,23 @@ test('barre de réglages : une année commune à l’atlas, au duel et à la car
   a.run("ouvre('synthese')");
   assert.equal(a.node('theme-cour').textContent,'');
 });
+
+test('carte des EPCI : fiche, emprise, encarts d’outre-mer et légende sans NaN',()=>{
+  const a=app();
+  a.run(`var GEO_EPCI=${fs.readFileSync(path.join(root,'data/processed/epci_contours.geojson'),'utf8')};`);
+  a.run("ouvre('tcarte')");
+  for(const id of ['emap-legende','tc-fiche','tc-encarts']){
+    const h=a.node(id).innerHTML; assert.ok(h.length>100,id); assert.ok(!/NaN|Infinity|undefined/.test(h),id);
+  }
+  assert.ok(a.node('tc-fiche').innerHTML.includes('CC Normandie-Cabourg-Pays d'));
+  assert.equal((a.node('tc-encarts').innerHTML.match(/data-dep=/g)||[]).length,5);
+  const e=a.run("emprise(EP_NCPA)");
+  assert.ok(e[0][0]<-0.1 && e[1][0]>-0.1 && e[0][1]<49.3 && e[1][1]>49.2);   // autour de Cabourg
+  a.run("choisirEPCI('200069532',false)");
+  assert.ok(a.node('tc-fiche').innerHTML.includes('CA Lisieux Normandie'));
+  assert.ok(a.node('tc-fiche').innerHTML.includes('Comparer à NCPA'));
+  a.run("ECLASSES_OFF.add(0); appliquerCouleurs()");
+  assert.ok(a.node('emap-legende').innerHTML.includes('class="off"'));
+  const c=a.run("classesCarte('__ressemblance')");
+  assert.equal(c.classe['200065563'],-1);
+});

@@ -46,11 +46,18 @@ function ouvre(p, depuisAdresse){
   document.querySelectorAll('#espaces button').forEach(b=>{
     b.classList.toggle('on', b.dataset.espace===esp); b.setAttribute('aria-selected', b.dataset.espace===esp) });
   barreContexte(esp, p);
+  hauteurEntete();
   compteurs(esp);
   if(!FAIT[p]){ RENDU[p] && RENDU[p](); FAIT[p]=1 }
   else if(REDESSINE.has(p)){ RENDU[p]() }
   if(!depuisAdresse) majAdresse();
   scrollTo({top:0, behavior:'instant'});
+}
+
+/* la carte des EPCI occupe la hauteur de fenêtre restant sous l'en-tête */
+function hauteurEntete(){
+  const ent = document.querySelector('.entete'), racine = document.documentElement;
+  if(ent && racine?.style && ent.offsetHeight) racine.style.setProperty('--haut-entete', ent.offsetHeight+'px');
 }
 
 /* --- barre de réglages commune -------------------------------------------- */
@@ -187,6 +194,7 @@ addEventListener('resize', ()=>{
   clearTimeout(tRedim);
   fermeMenu();
   tRedim = setTimeout(()=>{
+    hauteurEntete();
     RENDU[PAGE] && RENDU[PAGE]();
     if(LMAP) LMAP.resize();
     if(EMAP) EMAP.resize();
