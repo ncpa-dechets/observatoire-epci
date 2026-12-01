@@ -143,6 +143,29 @@ test('la carte efface les couleurs et infobulles lors du passage à une année v
   assert.match(a.node('map-legend').innerHTML,/Aucune donnée/);
 });
 
+test('la carte représente les effectifs par cercles proportionnels et les taux par aplats',()=>{
+  const a=app();
+  assert.equal(a.run("estStock('I001')"),true);
+  assert.equal(a.run("estStock('D_LITS')"),true);
+  assert.equal(a.run("estStock('D_TXRS')"),false);
+  assert.equal(a.run("estStock('I073')"),false);
+  a.run(`let vis=null;GEO={features:[{properties:{code_insee:'14117'}},{properties:{code_insee:'14009'}}]};CARTE_PRETE=true;
+    CENTRES={features:[{properties:{_code:'14117'}},{properties:{_code:'14009'}}]};
+    LMAP={getSource:()=>({setData:()=>{}}),setLayoutProperty:(l,p,v)=>{vis=v}};
+    document.getElementById('map-ind').value='I001';CTX.annee=2023;dessineCarte();`);
+  assert.equal(a.run('vis'),'visible');
+  assert.equal(a.run('GEO.features[0].properties._fill'),null);
+  const r=a.run('CENTRES.features.map(f=>f.properties._r)');
+  assert.ok(r.every(x=>x>0 && x<=30));
+  /* surface proportionnelle : rapport des rayons = racine du rapport des valeurs */
+  const v=a.run("[g('I001','14117',2023),g('I001','14009',2023)]");
+  close(r[0]/r[1], Math.sqrt(v[0]/v[1]));
+  assert.match(a.node('map-legend').innerHTML,/<circle/);
+  a.run(`document.getElementById('map-ind').value='D_TXRS';dessineCarte();`);
+  assert.equal(a.run('vis'),'none');
+  assert.ok(a.run('GEO.features[0].properties._fill'));
+});
+
 test('le CSV conserve année demandée, sources, millésimes réels et valeurs absentes',()=>{
   const a=app();
   const csv=a.run("csvAtlas(2025,['I054','D_AUT1K'])");

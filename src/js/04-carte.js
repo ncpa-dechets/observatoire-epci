@@ -4,7 +4,8 @@
    Hors connexion, le fond se replie sur un aplat neutre : les contours
    communaux, embarqués dans le fichier, restent affichés.
    ========================================================================== */
-let LMAP = null, GEO = null, CARTE_PRETE = false, SURVOL = null;
+let LMAP = null, GEO = null, CENTRES = null, CARTE_PRETE = false, SURVOL = null;
+const RAYON_MAX = 30;            /* px, rayon du plus grand cercle (taille fixe à l'écran) */
 const STYLE_POSITRON = 'https://tiles.openfreemap.org/styles/positron';
 const STYLE_VIDE = {version:8, sources:{}, layers:[
   {id:'aplat', type:'background', paint:{'background-color':'#F2F0EB'}}]};
@@ -18,7 +19,10 @@ function initCarte(){
   const sel = document.getElementById('map-ind');
   if(sel.options.length){ if(!GEO && typeof GEO_NCPA!=='undefined') fondEmbarque(); return }
   const liste = [...Object.keys(DERIVES), ...Object.keys(DATA.series)];
-  sel.innerHTML = liste.map(k=>`<option value="${k}">${libDe(k)}</option>`).join('');
+  const opt = k=>`<option value="${k}">${libDe(k)}</option>`;
+  sel.innerHTML =
+    `<optgroup label="Effectifs : cercles proportionnels">${liste.filter(estStock).map(opt).join('')}</optgroup>` +
+    `<optgroup label="Taux, ratios, moyennes : aplats de couleur">${liste.filter(k=>!estStock(k)).map(opt).join('')}</optgroup>`;
   sel.value = 'D_TXRS';
   const drop = document.getElementById('map-drop');
   ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault(); drop.classList.add('over')}));
@@ -38,9 +42,13 @@ function fondEmbarque(){ chargeGeo(GEO_NCPA) }
 
 function chargeGeo(j){
   GEO = JSON.parse(JSON.stringify(j));          /* copie : les propriétés de style sont réécrites */
+  CENTRES = {type:'FeatureCollection', features:GEO.features.map(f=>{
+    const c = cleGeo(f.properties||{}), pt = f.geometry && centreDe(f.geometry);
+    return pt && {type:'Feature', geometry:{type:'Point', coordinates:pt}, properties:{_code:c||''}};
+  }).filter(Boolean)};
   document.getElementById('map-drop').style.display = 'none';
   document.getElementById('map').style.display = 'block';
-  if(CARTE_PRETE){ LMAP.getSource('communes').setData(GEO); cadre(); dessineCarte() }
+  if(CARTE_PRETE){ LMAP.getSource('communes').setData(GEO); LMAP.getSource('centres').setData(CENTRES); cadre(); dessineCarte() }
   else montreCarte();
 }
 
@@ -56,6 +64,22 @@ function lireGeo(f){
     }
   };
   r.readAsText(f);
+}
+
+/* centre de gravité de l'anneau extérieur le plus étendu : place le cercle d'une commune
+   sur sa partie principale, même quand elle compte des îlots */
+function centreDe(geom){
+  const polys = geom.type==='Polygon' ? [geom.coordinates] : geom.type==='MultiPolygon' ? geom.coordinates : [];
+  let best=null, aire=0;
+  polys.forEach(p=>{
+    const r = p[0]; let a=0, cx=0, cy=0;
+    for(let i=0, j=r.length-1; i<r.length; j=i++){
+      const f = r[j][0]*r[i][1] - r[i][0]*r[j][1];
+      a += f; cx += (r[j][0]+r[i][0])*f; cy += (r[j][1]+r[i][1])*f;
+    }
+    if(Math.abs(a) > aire){ aire = Math.abs(a); best = [cx/(3*a), cy/(3*a)] }
+  });
+  return best;
 }
 
 function cleGeo(props){
@@ -104,9 +128,22 @@ function ajouteCouches(horsLigne){
     paint:{'line-color':'#FFFFFF','line-width':1.2}}, avant);
   LMAP.addLayer({id:'communes-survol', type:'line', source:'communes',
     filter:['==',['get','_code'],''], paint:{'line-color':C.rouge,'line-width':3}}, avant);
+  /* cercles proportionnels : au-dessus des libellés du fond pour rester lisibles ;
+     les plus petits sont dessinés en dernier pour ne pas être masqués */
+  LMAP.addSource('centres', {type:'geojson', data:CENTRES});
+  LMAP.addLayer({id:'cercles', type:'circle', source:'centres',
+    filter:['>',['coalesce',['get','_r'],0],0],
+    layout:{'circle-sort-key':['-',0,['coalesce',['get','_r'],0]], visibility:'none'},
+    paint:{'circle-radius':['get','_r'], 'circle-color':C.rouge, 'circle-opacity':0.72,
+           'circle-stroke-color':'#FFFFFF', 'circle-stroke-width':1.2}});
 
   LMAP.on('mousemove', 'communes-aplat', e=>{
-    const p = e.features[0].properties;
+    /* un cercle peut déborder sur la commune voisine : il a la priorité au survol */
+    const sousCercle = LMAP.getLayoutProperty('cercles','visibility')==='visible'
+      && LMAP.queryRenderedFeatures(e.point, {layers:['cercles']})[0];
+    const p = sousCercle
+      ? (GEO.features.find(f=>f.properties._code===sousCercle.properties._code)||e.features[0]).properties
+      : e.features[0].properties;
     LMAP.getCanvas().style.cursor = 'pointer';
     if(SURVOL !== p._code){ SURVOL = p._code; LMAP.setFilter('communes-survol', ['==',['get','_code'],p._code||'']) }
     tipOn(e.originalEvent, p._tip || '<b>Commune non rattachée</b>');
@@ -143,7 +180,11 @@ function dessineCarte(){
   if(!GEO || !CARTE_PRETE) return;
   tipOff();
   const k = document.getElementById('map-ind').value, an = CTX.annee;
+  const stock = estStock(k);
   const t = vals(k,an).map(o=>o.v).sort((a,b)=>a-b);
+  const vmax = t.length ? t[t.length-1] : 0;
+  /* rayon plancher de 2 px : une petite valeur reste visible sans fausser la lecture des grandes */
+  const rayon = v => v==null || v<=0 || !vmax ? 0 : Math.max(2, RAYON_MAX*Math.sqrt(v/vmax));
   const q = p => t[Math.min(t.length-1, Math.floor(p*(t.length-1)))];
   const seuils = [q(.2),q(.4),q(.6),q(.8)];
   const coul = v => v==null ? null : PALETTE_CARTE[seuils.filter(s=>v>s).length];
@@ -155,12 +196,19 @@ function dessineCarte(){
     const i = connue ? gInfo(k,c,an) : null;
     if(connue) trouve++;
     p._code = c || '';
-    p._fill = i?.v!=null ? coul(i.v) : null;
+    p._fill = !stock && i?.v!=null ? coul(i.v) : null;
+    p._v = i?.v ?? null;
     p._tip = connue
       ? `<b>${NOM(c)}</b><br>${libDe(k)}<br><span style="font-size:15px;font-weight:600">${i?fmtU(i.v,uniteDe(k)):'—'}</span><br>${metaTexte(i)}`
       : '<b>Commune non rattachée</b>';
   });
   LMAP.getSource('communes').setData(GEO);
+  if(CENTRES){
+    const parCode = Object.fromEntries(GEO.features.map(f=>[f.properties._code, f.properties._v]));
+    CENTRES.features.forEach(f=>{ f.properties._r = stock ? rayon(parCode[f.properties._code]) : 0 });
+    LMAP.getSource('centres').setData(CENTRES);
+    LMAP.setLayoutProperty('cercles', 'visibility', stock ? 'visible' : 'none');
+  }
 
   if(!t.length){
     document.getElementById('map-legend').innerHTML='<span>Aucune donnée pour cette année. Les communes sont affichées en couleur neutre.</span>';
@@ -168,9 +216,28 @@ function dessineCarte(){
     return;
   }
 
+  const rattache = `<span style="margin-left:auto;color:${trouve<38?C.rouge:C.ardoise}">${trouve} / 38 communes rattachées</span>`;
+  if(stock){ document.getElementById('map-legend').innerHTML = legendeCercles(vmax, uniteDe(k)) + rattache; return }
+
   document.getElementById('map-legend').innerHTML =
+    '<span><b>Valeur relative</b> · aplats par quintiles</span>' +
     PALETTE_CARTE.map((c,i)=>`<span><i style="background:${c}"></i>${
       i===0?'≤ '+fmt(seuils[0]) : (i===4?'> '+fmt(seuils[3]) : '> '+fmt(seuils[i-1])+' à '+fmt(seuils[i]))}</span>`).join('') +
-    '<span><i style="background:#F2F0EB"></i>Donnée absente</span>' +
-    `<span style="margin-left:auto;color:${trouve<38?C.rouge:C.ardoise}">${trouve} / 38 communes rattachées</span>`;
+    '<span><i style="background:#F2F0EB"></i>Donnée absente</span>' + rattache;
+}
+
+/* légende des cercles emboîtés : trois valeurs arrondies, surface proportionnelle à la valeur */
+function legendeCercles(vmax, u){
+  const arrondi = v => { const p = Math.pow(10, Math.floor(Math.log10(v))); return Math.max(p, Math.floor(v/p)*p) };
+  const v1 = arrondi(vmax), refs = [...new Set([v1, arrondi(v1/4), arrondi(v1/20)])].filter(v=>v>0);
+  const R = v => RAYON_MAX*Math.sqrt(v/vmax), H = 2*R(v1)+4, W = 2*R(v1)+110;
+  const cx = R(v1)+2, bas = H-2;
+  const cercles = refs.map(v=>{
+    const r = R(v), yh = bas-2*r;
+    return `<circle cx="${cx}" cy="${bas-r}" r="${r}" fill="none" stroke="${C.rouge}" stroke-width="1.2"/>`+
+      `<line x1="${cx}" x2="${2*cx+8}" y1="${yh}" y2="${yh}" stroke="${C.ardoise}" stroke-width=".6" stroke-dasharray="2 2"/>`+
+      `<text x="${2*cx+12}" y="${yh+4}" font-size="11.5" fill="${C.encre}">${fmtU(v,u)}</text>`;
+  }).join('');
+  return `<span style="align-self:center"><b>Effectif</b> · la surface du cercle est proportionnelle à la valeur${u?' ('+u+')':''}</span>`+
+    `<svg width="${W}" height="${H}" style="overflow:visible;flex:none">${cercles}</svg>`;
 }

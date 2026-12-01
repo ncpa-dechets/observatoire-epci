@@ -74,6 +74,12 @@ Object.assign(DERIVES, {
             f:(c,y)=>rap(DERIVES.D_LITS.f(c,y), SUP[c], 1)}
 });
 
+/* Effectif (stock additif entre communes) ou valeur relative (taux, ratio, moyenne, densité).
+   Règle cartographique : les effectifs se représentent par des symboles proportionnels,
+   les valeurs relatives par des aplats de couleur. */
+const STOCKS_DERIVES = new Set(['D_LITSM','D_LITSN','D_LITS','D_POINTE','D_SUP']);
+const estStock = key => key.startsWith('D_') ? STOCKS_DERIVES.has(key) : AGG[key.split('::')[0]]?.m==='somme';
+
 function rap(a,b,f){return (a==null||b==null||b===0)?null:a/b*f}
 function mult(a,b){return a==null||b==null?null:a*b}
 function diff(a,b){return a==null||b==null?null:a-b}
