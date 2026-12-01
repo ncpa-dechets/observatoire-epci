@@ -199,6 +199,8 @@ table.jumeaux td{vertical-align:middle}
 /* ---------- carte des EPCI ---------- */
 .carte-cadre{display:grid; grid-template-columns:minmax(0,1fr) 340px; height:calc(100vh - var(--haut-entete,150px) - 44px);
   min-height:560px; border:1px solid var(--trait); border-radius:10px; overflow:hidden; background:var(--craie); box-shadow:var(--ombre)}
+/* la carte occupe toute la largeur de l'écran, au-delà du plafond de 1560 px des autres pages */
+.main:has(#p-tcarte.on){max-width:none}
 .carte-zone{position:relative; min-width:0}
 #emap{position:absolute; inset:0}
 .carte-aide{position:absolute; right:10px; top:10px; background:rgba(255,255,255,.9); border:1px solid var(--trait);
