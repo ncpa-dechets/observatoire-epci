@@ -3,7 +3,12 @@
    ========================================================================== */
 const C = {rouge:'#B91E27', vert:'#B1B993', vertF:'#7C8560', maree:'#2A6F7F',
            mareeC:'#8FBAC4', encre:'#1B211F', ardoise:'#5F6B6D', trait:'#E2DED5',
-           sable:'#F6F4EF', or:'#C98A2B', prune:'#6E4B63'};
+           sable:'#F6F4EF', or:'#C98A2B', prune:'#6E4B63',
+           /* paire « Comparer 2 communes » : orange / bleu (Okabe-Ito), lisible par les daltoniens */
+           duelA:'#D55E00', duelB:'#0072B2'};
+/* pastille lettrée A / B (rond ou carré) : repère des duels qui ne dépend pas de la couleur seule */
+const pastilleDuel = (lettre,col,carre) =>
+  `<span class="duel-pastille" style="background:${col};border-radius:${carre?'2px':'50%'}">${lettre}</span>`;
 /* Réglages communs, portés par la barre sous les onglets : périmètre de comparaison pour
    l'espace « Parmi les territoires », année pour l'atlas, le duel et la carte des communes. */
 const CTX = {perim:'tour', annee:2023};
@@ -284,7 +289,8 @@ function legende(s, items, x0, w, y0){
   items.forEach((o,k)=>{
     const col = k % parLigne, lig = Math.floor(k/parLigne);
     const x = x0 + col*(w/parLigne), y = y0 + lig*14;
-    el(s,'rect',{x, y:y-9, width:11, height:11, rx:3, fill:o.c});
+    if(o.dash) el(s,'line',{x1:x-2, x2:x+13, y1:y-3.5, y2:y-3.5, stroke:o.c, 'stroke-width':2.4, 'stroke-dasharray':o.dash});
+    else el(s,'rect',{x, y:y-9, width:11, height:11, rx:3, fill:o.c});
     el(s,'text',{x:x+16, y:y+0.5, 'font-size':11.5, fill:C.ardoise}, o.n);
   });
   return Math.ceil(items.length/parLigne);
@@ -349,7 +355,7 @@ function lineChart(host, series, opts){
     });
   });
   if(opts.legend!==false)
-    legende(s, series.map((se,k)=>({n:se.n, c:se.c||PALETTE[k%PALETTE.length]})), m.l, w, 11);
+    legende(s, series.map((se,k)=>({n:se.n, c:se.c||PALETTE[k%PALETTE.length], dash:se.dash})), m.l, w, 11);
   if(opts.rule!=null){
     el(s,'line',{x1:m.l, x2:m.l+w, y1:A.Y(opts.rule), y2:A.Y(opts.rule),
                  stroke:C.rouge, 'stroke-width':1.4, 'stroke-dasharray':'5 4'});

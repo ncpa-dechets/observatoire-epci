@@ -37,8 +37,8 @@ function pageDuelEPCI(){
   if(PAGE==='tduel') majAdresse();
 
   const tuile = id => { const a = epV(EP_NCPA,id), b = epV(duelSiren,id), r = EP_RATIO(id);
-    return kpi(r.c, `<span style="color:var(--rouge)">${epFmt(id,a)}</span> <small>/</small> <span style="color:var(--maree)">${epFmt(id,b)}</span>`,
-      `NCPA / ${e.n} · ${r.per}`) };
+    return kpi(r.c, `<span style="color:${C.duelA}">${epFmt(id,a)}</span> <small>/</small> <span style="color:${C.duelB}">${epFmt(id,b)}</span>`,
+      `${pastilleDuel('A',C.duelA)} NCPA / ${pastilleDuel('B',C.duelB,true)} ${e.n} · ${r.per}`) };
   document.getElementById('td-kpi').innerHTML = ['POP','TX_RS','ICE','DRF_HAB'].filter(id=>id in EP_IDX).map(tuile).join('');
 
   const dist = epDistance(EP_NCPA, duelSiren, epParamsDe(perim), epPoids());

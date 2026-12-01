@@ -18,7 +18,9 @@ function bande(id, st, marques){
   if(st.med!=null) s += `<line x1="${x(st.med)}" x2="${x(st.med)}" y1="2" y2="${H-2}" stroke="${C.ardoise}" stroke-width="1.3" stroke-dasharray="3 2"/>`;
   marques.forEach(m=>{ if(m.v==null) return;
     s += `<line x1="${x(m.v)}" x2="${x(m.v)}" y1="3" y2="${H-3}" stroke="${m.c}" stroke-width="2.4"/>` +
-         `<circle cx="${x(m.v)}" cy="${H/2}" r="4.2" fill="${m.c}" stroke="#fff" stroke-width="1.5"/>` });
+         (m.carre   // forme carrée : distingue la 2e marque sans dépendre de la couleur
+           ? `<rect x="${x(m.v)-4.5}" y="${H/2-4.5}" width="9" height="9" rx="1" fill="${m.c}" stroke="#fff" stroke-width="1.5"/>`
+           : `<circle cx="${x(m.v)}" cy="${H/2}" r="4.8" fill="${m.c}" stroke="#fff" stroke-width="1.5"/>`) });
   return s+'</svg>';
 }
 function positionTexte(pct){
@@ -81,14 +83,14 @@ function tableauCompare(perim, sirenB, quoi){
     EP_RATIOS.filter(r=>r.t===t).map(r=>{
       const st = epStats(r.id, membres), a = epV(EP_NCPA,r.id), b = epV(sirenB,r.id), dz = epEcartZ(perim, sirenB, r.id);
       return `<tr><td class="txt">${r.c}<small class="data-meta">${r.u} · ${r.per}</small></td>
-        <td style="color:var(--rouge);font-weight:600">${epFmt(r.id,a)}</td>
-        <td style="color:var(--maree);font-weight:600">${epFmt(r.id,b)}</td>
+        <td style="color:${C.duelA};font-weight:600">${epFmt(r.id,a)}</td>
+        <td style="color:${C.duelB};font-weight:600">${epFmt(r.id,b)}</td>
         <td>${dz==null?'—':(dz>0?'+':'')+fmt(dz,1)}</td>
-        <td class="txt bande">${bande(r.id, st, [{v:b, c:C.maree},{v:a, c:C.rouge}])}</td></tr>`;
+        <td class="txt bande">${bande(r.id, st, [{v:b, c:C.duelB, carre:true},{v:a, c:C.duelA}])}</td></tr>`;
     }).join('')).join('');
   return `<div class="tbl-wrap" style="max-height:none"><table><thead><tr><th class="txt">Indicateur</th>
-    <th>NCPA</th><th title="${e.n}">${nomB}</th><th title="différence de scores z, en écarts-types du périmètre">Écart (σ)</th>
-    <th class="txt">Position dans « ${epLibPerim(perim)} » <span style="text-transform:none;letter-spacing:0;font-weight:400">— rouge : NCPA, bleu : ${quoi}</span></th></tr></thead>
+    <th>${pastilleDuel('A',C.duelA)} NCPA</th><th title="${e.n}">${pastilleDuel('B',C.duelB,true)} ${nomB}</th><th title="différence de scores z, en écarts-types du périmètre">Écart (σ)</th>
+    <th class="txt">Position dans « ${epLibPerim(perim)} » <span style="text-transform:none;letter-spacing:0;font-weight:400">— ${pastilleDuel('A',C.duelA)} rond orange : NCPA, ${pastilleDuel('B',C.duelB,true)} carré bleu : ${quoi}</span></th></tr></thead>
     <tbody>${lignes}</tbody></table></div>`;
 }
 

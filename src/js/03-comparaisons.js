@@ -93,16 +93,19 @@ function pageDuel(){
   const A=document.getElementById('duel-a').value, B=document.getElementById('duel-b').value;
   const an = CTX.annee;
 
+  /* A et B se distinguent par la couleur (orange / bleu), mais aussi par une lettre,
+     une forme (rond / carré) et un trait (plein / pointillé), sans dépendre de la couleur seule. */
+  const pastille = pastilleDuel;
   const kk = ['I001','D_TXRS','D_LITS','I096'];
   document.getElementById('duel-kpi').innerHTML = kk.map(k=>{
     const a=g(k,A,an), b=g(k,B,an);
     return `<div class="card" style="margin:0"><h3>${nomCourt(k)} <span class="sub">${uniteDe(k)}</span></h3>
       <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px">
-        <div><div style="font-size:11px;color:var(--ardoise);text-transform:uppercase;letter-spacing:.08em">${NOM(A)}</div>
-             <div style="font-size:25px;font-weight:600;color:${C.rouge}">${fmt(a)}</div><small class="data-meta">${metaTexte(gInfo(k,A,an))}</small></div>
+        <div><div style="font-size:11px;color:var(--ardoise);text-transform:uppercase;letter-spacing:.08em">${pastille('A',C.duelA)} ${NOM(A)}</div>
+             <div style="font-size:25px;font-weight:600;color:${C.duelA}">${fmt(a)}</div><small class="data-meta">${metaTexte(gInfo(k,A,an))}</small></div>
         <div style="font-size:12px;color:var(--ardoise);padding:0 8px 5px">Médiane des communes<br>${fmt(medianeCommunes(k,an))}</div>
-        <div style="text-align:right"><div style="font-size:11px;color:var(--ardoise);text-transform:uppercase;letter-spacing:.08em">${NOM(B)}</div>
-             <div style="font-size:25px;font-weight:600;color:${C.maree}">${fmt(b)}</div><small class="data-meta">${metaTexte(gInfo(k,B,an))}</small></div>
+        <div style="text-align:right"><div style="font-size:11px;color:var(--ardoise);text-transform:uppercase;letter-spacing:.08em">${NOM(B)} ${pastille('B',C.duelB,true)}</div>
+             <div style="font-size:25px;font-weight:600;color:${C.duelB}">${fmt(b)}</div><small class="data-meta">${metaTexte(gInfo(k,B,an))}</small></div>
       </div></div>`;
   }).join('');
 
@@ -110,7 +113,9 @@ function pageDuel(){
   const lst = SOCLE;
   const host=document.getElementById('c-duel-profil');
   const W=largeur(host), rowH=34, H=lst.length*rowH+18, m={l:Math.min(168,Math.round(W*0.3)), r:74};
-  const s=svg(W,H); host.innerHTML=''; host.appendChild(s);
+  const s=svg(W,H);
+  host.innerHTML = `<div class="duel-leg">${pastille('A',C.duelA)} ${NOM(A)}<span style="width:18px;display:inline-block"></span>${pastille('B',C.duelB,true)} ${NOM(B)}</div>`;
+  host.appendChild(s);
   lst.forEach((k,i)=>{
     const y=i*rowH+20, w=W-m.l-m.r;
     const t=vals(k,an); if(!t.length) return;
@@ -119,10 +124,12 @@ function pageDuel(){
     el(s,'line',{x1:m.l, x2:m.l+w, y1:y, y2:y, stroke:C.trait,'stroke-width':6,'stroke-linecap':'round'});
     const ep=medianeCommunes(k,an);
     if(ep!=null) el(s,'line',{x1:m.l+(ep-lo)/rg*w, x2:m.l+(ep-lo)/rg*w, y1:y-9, y2:y+9, stroke:C.ardoise,'stroke-width':1.4,'stroke-dasharray':'3 2'});
-    [[A,C.rouge],[B,C.maree]].forEach(([cc,col])=>{
+    [[A,C.duelA,false],[B,C.duelB,true]].forEach(([cc,col,carre])=>{
       const v=g(k,cc,an); if(v==null) return;
       const x=m.l+(v-lo)/rg*w;
-      const p=el(s,'circle',{cx:x, cy:y, r:6.5, fill:col, stroke:'#fff','stroke-width':2});
+      const p = carre
+        ? el(s,'rect',{x:x-6.5, y:y-6.5, width:13, height:13, rx:1.5, fill:col, stroke:'#fff','stroke-width':2})
+        : el(s,'circle',{cx:x, cy:y, r:7, fill:col, stroke:'#fff','stroke-width':2});
       p.style.cursor='crosshair';
       bindTip(p, `<b>${NOM(cc)}</b><br>${libDe(k)}<br>${fmtU(v,uniteDe(k))}<br>${metaTexte(gInfo(k,cc,an))}`);
     });
@@ -131,7 +138,7 @@ function pageDuel(){
 
   const ans=range(2010,2023);
   lineChart(document.getElementById('c-duel-pop'), [
-    {n:NOM(A), v:ans.map(a=>g('I001',A,a)), c:C.rouge},
-    {n:NOM(B), v:ans.map(a=>g('I001',B,a)), c:C.maree}
+    {n:'A · '+NOM(A), v:ans.map(a=>g('I001',A,a)), c:C.duelA},
+    {n:'B · '+NOM(B), v:ans.map(a=>g('I001',B,a)), c:C.duelB, dash:'7 4'}
   ], {x:ans, zero:false, u:'hab', d:0});
 }
