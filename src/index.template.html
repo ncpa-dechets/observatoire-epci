@@ -168,6 +168,11 @@ tbody tr.hi{background:var(--rouge-clair)}
 .bar-cell{position:relative}
 .bar-cell i{position:absolute; left:0; top:3px; bottom:3px; background:var(--maree-clair); border-radius:2px; z-index:0}
 .bar-cell span{position:relative; z-index:1}
+/* colonne figée à gauche (nom de la commune) au défilement horizontal */
+.col-fixe{position:sticky; left:0; z-index:3; background:var(--craie); box-shadow:inset -1px 0 0 var(--trait)}
+th.col-fixe{z-index:4}
+tbody tr:hover td.col-fixe{background:var(--sable)}
+tbody tr.hi td.col-fixe{background:var(--rouge-clair)}
 .muted{color:#A9B1B0}
 .data-meta{display:block;font-size:11px;font-weight:400;line-height:1.35;color:var(--ardoise);letter-spacing:normal;text-transform:none;white-space:normal;max-width:26ch;margin-top:3px}
 

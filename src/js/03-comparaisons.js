@@ -39,11 +39,11 @@ function pageAtlas(){
   const epci={}, references={}; cols.forEach(k=>{epci[k]=E(k,an);references[k]=medianeCommunes(k,an)});
 
   const th = document.querySelector('#atlas thead');
-  th.innerHTML = '<tr><th class="txt' + (atlasTri.k==='n'?' sorted'+(atlasTri.asc?' asc':''):'') +
+  th.innerHTML = '<tr><th class="txt col-fixe' + (atlasTri.k==='n'?' sorted'+(atlasTri.asc?' asc':''):'') +
     '" data-k="n">Commune</th>' + cols.map(k=>
     `<th data-k="${k}" class="${atlasTri.k===k?'sorted'+(atlasTri.asc?' asc':''):''}"
       title="${libDe(k)}${uniteDe(k)?' ('+uniteDe(k)+')':''}">${nomCourt(k)}</th>`).join('') +
-    '</tr><tr style="background:var(--sable)"><th class="txt" style="top:29px">Ensemble EPCI</th>' +
+    '</tr><tr style="background:var(--sable)"><th class="txt col-fixe" style="top:29px;background:var(--sable)">Ensemble EPCI</th>' +
     cols.map(k=>`<th style="top:29px;color:var(--rouge)">${epci[k]==null?'—':fmt(epci[k])}${epci[k]!=null&&estApprox(k,an)?' ≈':''}<small class="data-meta">${metaTexte(EInfo(k,an))}</small></th>`).join('') + '</tr>';
   th.querySelectorAll('th[data-k]').forEach(h=>h.onclick=()=>{
     const k=h.dataset.k;
@@ -52,7 +52,7 @@ function pageAtlas(){
   });
 
   document.querySelector('#atlas tbody').innerHTML = lignes.map(l=>
-    '<tr><td class="txt">'+l.n+'</td>' + cols.map(k=>{
+    '<tr><td class="txt col-fixe">'+l.n+'</td>' + cols.map(k=>{
       const v=l.v[k], mt=l.meta[k];
       if(v==null) return '<td class="muted">—</td>';
       const lg = Math.max(0, Math.min(1, v/maxi[k]))*100;
