@@ -1,4 +1,4 @@
-# Observatoire territorial — Normandie-Cabourg-Pays d'Auge
+# Observatoire EPCI — Normandie-Cabourg-Pays d'Auge
 
 Observatoire en deux espaces, choisis en haut de page ; chaque espace a sa ligne d'onglets et,
 dessous, une barre de réglages commune à ses pages (périmètre de comparaison d'un côté, année
