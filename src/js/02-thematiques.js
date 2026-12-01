@@ -109,35 +109,70 @@ function range(a,b){const r=[]; for(let i=a;i<=b;i++)r.push(i); return r}
 
 function concentration(host, y){
   const jeux = [
-    {n:'Population', k:'I001', c:C.rouge},
-    {n:'Résidences secondaires', k:'I041', c:C.vertF},
-    {n:"Capacité d'accueil", k:'D_LITS', c:C.maree},
-    {n:'Emplois locaux', k:'I095', c:C.or}
-  ];
-  const W=largeur(host), H=300, m={t:26,r:130,b:34,l:48}, w=W-m.l-m.r, h=H-m.t-m.b;
-  const s = svg(W,H); host.innerHTML=''; host.appendChild(s);
-  for(let p=0;p<=100;p+=25){
-    const yy = m.t+h-p/100*h;
-    el(s,'line',{x1:m.l,x2:m.l+w,y1:yy,y2:yy,stroke:C.trait});
-    el(s,'text',{x:m.l-8,y:yy+4,'text-anchor':'end','font-size':11,fill:C.ardoise}, p+' %');
-  }
-  [1,5,10,19,38].forEach(n=>{
-    const x = m.l+(n-1)/37*w;
-    el(s,'text',{x,y:m.t+h+17,'text-anchor':'middle','font-size':11,fill:C.ardoise}, n);
+    {n:'Population', k:'I001', c:C.rouge, u:'hab.'},
+    {n:'Résidences secondaires', k:'I041', c:C.vertF, u:'résidences secondaires'},
+    {n:"Capacité d'accueil", k:'D_LITS', c:C.maree, u:'lits touristiques'},
+    {n:'Emplois locaux', k:'I095', c:C.or, u:'emplois'}
+  ].map(j=>{
+    const v = vals(j.k,y).filter(o=>o.v>0).sort((a,b)=>b.v-a.v);
+    const tot = v.reduce((a,o)=>a+o.v,0);
+    return {...j, v, tot, p3: tot ? v.slice(0,3).reduce((a,o)=>a+o.v,0)/tot*100 : null};
+  }).filter(j=>j.tot);
+  if(!jeux.length){ host.innerHTML='<p class="note">Données indisponibles.</p>'; return; }
+
+  /* phrase de lecture : la ressource la plus et la moins concentrée */
+  const fort = [...jeux].sort((a,b)=>b.p3-a.p3)[0];
+  const tops = j => j.v.slice(0,3).map(o=>o.n).join(', ');
+  const phrase = `<p class="lead-poids">Les trois premières communes (${tops(jeux[0])}) `+
+    `regroupent <b style="color:${jeux[0].c}">${fmt(jeux[0].p3,0)} %</b> de la ${jeux[0].n.toLowerCase()}. `+
+    (fort!==jeux[0] ? `La ressource la plus concentrée est <b style="color:${fort.c}">${fort.n.toLowerCase()}</b> : `+
+    `${fmt(fort.p3,0)} % se trouvent dans trois communes seulement (${tops(fort)}).` : '')+`</p>`;
+
+  const W=largeur(host), rowH=62, barH=28, m={t:6,r:4,l:4};
+  const w=W-m.l-m.r, H=m.t+jeux.length*rowH+4;
+  host.innerHTML = phrase;
+  const s = svg(W,H); host.appendChild(s);
+  const segs = [];
+  let fixe = null;
+  const surligner = c => segs.forEach(o=>{
+    const on = c==null || o.c===c;
+    o.r.setAttribute('opacity', on ? o.op : 0.15);
+    o.r.setAttribute('stroke', c!=null && o.c===c ? C.encre : '#fff');
+    o.r.setAttribute('stroke-width', c!=null && o.c===c ? 2 : 0.8);
+    if(o.t) o.t.setAttribute('opacity', on ? 1 : 0.2);
   });
-  el(s,'text',{x:m.l+w/2,y:H-3,'text-anchor':'middle','font-size':11.5,fill:C.ardoise,'font-weight':600},
-     'nombre de communes, classées par ordre décroissant');
+
   jeux.forEach((j,k)=>{
-    const v = vals(j.k,y).map(o=>o.v).sort((a,b)=>b-a);
-    const tot = v.reduce((a,b)=>a+b,0); if(!tot) return;
-    let acc=0, d='';
-    v.forEach((x,i)=>{acc+=x; d += (i?'L':'M') + (m.l+i/37*w) + ',' + (m.t+h-acc/tot*h) + ' '});
-    el(s,'path',{d,fill:'none',stroke:j.c,'stroke-width':2.2,'stroke-linejoin':'round'});
-    const p3 = v.slice(0,3).reduce((a,b)=>a+b,0)/tot*100;
-    el(s,'text',{x:m.l+w+9, y:m.t+18+k*20,'font-size':11.5,fill:j.c,'font-weight':600},
-       `${j.n} · ${fmt(p3,0)} %`);
+    const y0 = m.t + k*rowH, yb = y0+20;
+    el(s,'text',{x:m.l, y:y0+12, 'font-size':12.5, 'font-weight':700, fill:j.c}, j.n);
+    el(s,'text',{x:m.l+w, y:y0+12, 'text-anchor':'end', 'font-size':11.5, fill:C.ardoise},
+       `3 premières communes : ${fmt(j.p3,0)} %`);
+    let x = m.l;
+    j.v.forEach((o,i)=>{
+      const ww = o.v/j.tot*w, part = o.v/j.tot*100;
+      const top = i<3, op = top ? [1,0.78,0.58][i] : 1;
+      const r = el(s,'rect',{x, y:yb, width:Math.max(ww,0.5), height:barH,
+        fill: top ? j.c : '#D9D5CB', opacity:op, stroke:'#fff', 'stroke-width':0.8});
+      r.style.cursor='pointer';
+      let t = null;
+      const lab = [`${o.n} ${fmt(part,0)} %`, `${fmt(part,0)} %`].find(l=>ww > l.length*6.4+10);
+      if(top && lab)
+        t = el(s,'text',{x:x+6, y:yb+barH/2+4, 'font-size':11.5, fill:'#fff', 'font-weight':600,
+                         'pointer-events':'none'}, lab);
+      segs.push({r, t, c:o.c, op});
+      const html = `<b>${o.n}</b><br>${j.n} : ${fmt(o.v,0)} ${j.u}<br>`+
+        `${fmt(part,1)} % du total EPCI · rang ${i+1} / ${j.v.length}`;
+      r.addEventListener('mousemove', e=>{ tipOn(e,html); if(fixe==null) surligner(o.c); });
+      r.addEventListener('mouseleave', ()=>{ tipOff(); if(fixe==null) surligner(null); });
+      r.addEventListener('click', ()=>{ fixe = fixe===o.c ? null : o.c; surligner(fixe ?? o.c); });
+      x += ww;
+    });
+    /* étiquette des autres communes, si la place le permet */
+    const reste = j.v.length-3, xr = m.l + j.p3/100*w, wr = w - j.p3/100*w;
+    const labR = `${reste} autres · ${fmt(100-j.p3,0)} %`;
+    if(reste>0 && wr > labR.length*6.2+10)
+      el(s,'text',{x:xr+6, y:yb+barH/2+4, 'font-size':11, fill:C.encre, 'pointer-events':'none'}, labR);
   });
-  el(s,'text',{x:m.l+w+9, y:m.t+18+jeux.length*20+6,'font-size':10.5,fill:C.ardoise}, 'part des 3 premières');
 }
 
 /* ==========================================================================
