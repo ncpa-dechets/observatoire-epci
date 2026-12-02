@@ -11,11 +11,20 @@ Source : Observatoire des finances et de la gestion publique locales, jeu
          ajoute à la population INSEE un habitant par résidence secondaire (et par place de
          caravane des aires d'accueil) : elle sert de second dénominateur pour les déchets.
 
+         Intégration intercommunale, trois jeux de plus :
+           « dotations-gfp » (critères DGF des groupements) : CIF, potentiel fiscal par habitant
+             DGF, montant et population DGF ;
+           « fpic-ensembles-intercommunaux » : effort fiscal agrégé (EPCI et communes) ;
+           « ofgl-base-ei » (comptes de l'ensemble intercommunal) : frais de personnel et dépenses
+             de fonctionnement, part de l'EPCI et part des communes membres.
+
 Sorties (data/processed/, format long, même schéma que epci_insee.csv)
   - epci_finances.csv : 1 ligne = 1 EPCI × 1 exercice × 1 agrégat, en euros par habitant
                         (population totale de l'OFGL)
   - epci_finances_meta.json : date d'extraction (mise à jour quand le contenu change de taille)
   - epci_population_dgf.csv : 1 ligne = 1 EPCI × 1 exercice, mesure DGF.POP (habitants)
+  - epci_integration.csv : 1 ligne = 1 EPCI × 1 exercice × 1 mesure OFGL.CIF, PF_HAB, DGF,
+                           POP_DGF, EFA, EI_PERS_GFP, EI_PERS_COM, EI_PERS_HAB, EI_DRF_GFP, EI_DRF_COM
 
 Usage : python scripts/fetch_ofgl.py
 """
@@ -31,6 +40,8 @@ import requests
 JEU = "ofgl-base-gfp-consolidee"
 EXPORT = f"https://data.ofgl.fr/api/explore/v2.1/catalog/datasets/{JEU}/exports/csv"
 EXPORT_DGF = "https://data.ofgl.fr/api/explore/v2.1/catalog/datasets/dotations-communes/exports/csv"
+EXPORT_JEU = "https://data.ofgl.fr/api/explore/v2.1/catalog/datasets/{}/exports/csv"
+ENTETES = {"User-Agent": "observatoire-ncpa (GitHub Actions)"}
 PREMIER_EXERCICE = 2021
 RACINE = Path(__file__).resolve().parent.parent
 OUT = RACINE / "data" / "processed"
@@ -110,6 +121,65 @@ def population_dgf() -> int:
         return 1
     out.to_csv(OUT / "epci_population_dgf.csv", index=False, lineterminator="\n")
     print(f"  epci_population_dgf.csv  {len(out)} lignes, exercices {out.periode.min()}–{out.periode.max()}")
+    return integration()
+
+
+# variable OFGL exacte -> code court, par jeu de critères (une valeur par EPCI et exercice)
+CRITERES = {
+    "dotations-gfp": {"CIF": "CIF", "Potentiel fiscal/habitant": "PF_HAB",
+                      "Montant DGF": "DGF", "Population DGF": "POP_DGF"},
+    "fpic-ensembles-intercommunaux": {"Effort fiscal agrégé": "EFA"},
+}
+# agrégat des comptes de l'ensemble intercommunal -> code court ; colonne OFGL -> suffixe
+AGREGATS_EI = {"Frais de personnel": "PERS", "Dépenses de fonctionnement": "DRF"}
+COLONNES_EI = {"montant_gfp": "GFP", "montant_communes": "COM", "euros_par_habitant": "HAB"}
+
+
+def exporter(jeu: str, params: dict) -> pd.DataFrame:
+    r = requests.get(EXPORT_JEU.format(jeu), params={**params, "delimiter": ";"}, timeout=300, headers=ENTETES)
+    r.raise_for_status()
+    return pd.read_csv(io.StringIO(r.content.decode("utf-8-sig")), sep=";", dtype=str)
+
+
+def liste_odsql(valeurs) -> str:
+    return ",".join('"' + v.replace('"', '\\"') + '"' for v in valeurs)
+
+
+def integration() -> int:
+    """Critères de dotation et comptes de l'ensemble intercommunal : mesures d'intégration."""
+    parts = []
+    for jeu, variables in CRITERES.items():
+        d = exporter(jeu, {"select": "exercice,siren,variable,valeur",
+                           "where": f"year(exercice)>={PREMIER_EXERCICE} and variable in ({liste_odsql(variables)})"})
+        if d.empty or not {"exercice", "siren", "variable", "valeur"} <= set(d.columns):
+            print(f"ERREUR : export {jeu} inattendu, colonnes {list(d.columns)}")
+            return 1
+        parts.append(pd.DataFrame({"code_geo": d.siren, "id_mesure": "OFGL." + d.variable.map(variables),
+                                   "periode": d.exercice.str[:4], "valeur": pd.to_numeric(d.valeur, errors="coerce")}))
+    d = exporter("ofgl-base-ei", {"select": "exer,siren,agregat," + ",".join(COLONNES_EI),
+                                  "where": f"year(exer)>={PREMIER_EXERCICE} and agregat in ({liste_odsql(AGREGATS_EI)})"})
+    if d.empty or not {"exer", "siren", "agregat", *COLONNES_EI} <= set(d.columns):
+        print(f"ERREUR : export ofgl-base-ei inattendu, colonnes {list(d.columns)}")
+        return 1
+    for col, suffixe in COLONNES_EI.items():
+        parts.append(pd.DataFrame({"code_geo": d.siren, "periode": d.exer.str[:4],
+                                   "id_mesure": "OFGL.EI_" + d.agregat.map(AGREGATS_EI) + "_" + suffixe,
+                                   "valeur": pd.to_numeric(d[col], errors="coerce")}))
+    out = pd.concat(parts, ignore_index=True)
+    out = out[out.code_geo.str.fullmatch(r"\d{9}", na=False) & out.valeur.notna()]
+    out = (out.assign(niveau_geo="EPCI", statut_obs="", statut_conf="")
+              [["code_geo", "niveau_geo", "id_mesure", "periode", "valeur", "statut_obs", "statut_conf"]]
+              .sort_values(["id_mesure", "periode", "code_geo"]))
+    attendues = ({"OFGL." + c for v in CRITERES.values() for c in v.values()}
+                 | {f"OFGL.EI_{a}_{s}" for a in AGREGATS_EI.values() for s in COLONNES_EI.values()})
+    ncpa = set(out.loc[out.code_geo == SIREN_NCPA, "id_mesure"])
+    if out.duplicated(["code_geo", "id_mesure", "periode"]).any() or attendues - ncpa:
+        print(f"ERREUR : mesures d'intégration en double ou absentes pour NCPA {sorted(attendues - ncpa)}")
+        return 1
+    out.to_csv(OUT / "epci_integration.csv", index=False, lineterminator="\n")
+    couverture = out.groupby("id_mesure")["periode"].max()
+    print(f"  epci_integration.csv  {len(out)} lignes ; dernier exercice : "
+          + ", ".join(f"{m[5:]} {p}" for m, p in couverture.items()))
     return 0
 
 

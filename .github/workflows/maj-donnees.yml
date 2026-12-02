@@ -41,7 +41,7 @@ jobs:
       - name: Mesures complémentaires (INSEE Melodi)
         run: python scripts/fetch_melodi.py
 
-      - name: Finances et population DGF des EPCI (OFGL)
+      - name: Finances, intégration et population DGF des EPCI (OFGL)
         run: python scripts/fetch_ofgl.py
 
       - name: Déchets ménagers des EPCI (ADEME SINOE)

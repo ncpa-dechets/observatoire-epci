@@ -8,9 +8,12 @@ const EP_IDX = Object.fromEntries(EP_RATIOS.map((r,i)=>[r.id,i]));
 const EP_NCPA = EP ? EP.ncpa : '200065563';
 const EP_THEMES = [...new Set(EP_RATIOS.map(r=>r.t))];
 const EP_RATIO = id => EP_RATIOS[EP_IDX[id]];
-/* La ressemblance porte sur le territoire : les finances et les déchets, qui traduisent des choix
-   de gestion et des compétences différentes, sont exclus par défaut de la distance des jumeaux. */
-const EP_THEMES_GESTION = new Set(['Finances','Déchets','Service déchets']);
+/* La ressemblance porte sur le territoire : les finances, l'intégration et les déchets, qui traduisent
+   des choix de gestion et des compétences différentes, sont exclus par défaut de la distance des jumeaux. */
+const EP_THEMES_GESTION = new Set(['Finances','Intégration','Déchets','Service déchets']);
+/* Indicateurs d'intégration montrés à part dans les encadrés « agglomération » : ils décrivent
+   l'institution, pas le territoire, et n'entrent pas dans le décompte CA / CC. */
+const EP_AGGLO_INTEGRATION = ['CIF','PART_DRF_EPCI','PART_PERS_EPCI'];
 const EP_THEMES_DECHETS = new Set(['Déchets','Service déchets']);
 const EP_POIDS_DEFAUT = Object.fromEntries([...EP_THEMES_GESTION].map(t=>[t,0]));
 const epGestion = r => EP_THEMES_GESTION.has(r.t);
@@ -18,7 +21,8 @@ const epPoidsDefaut = t => EP_POIDS_DEFAUT[t] ?? 1;
 const epSource = id => EP?.sources?.[EP_RATIO(id)?.src] || {fichier:EP?.source, extraction:EP?.extraction};
 const FINANCES_NOTE = 'Comptes consolidés (budget principal et budgets annexes). Les compétences exercées diffèrent d\'un EPCI à l\'autre : à comparer de préférence entre EPCI de même nature et de même régime fiscal.';
 const DECHETS_NOTE = 'ADEME, enquête Collecte 2023 (coûts : matrices 2022). Seuls les EPCI qui exercent eux-mêmes la collecte sont décrits ; le total des déchets ménagers et assimilés (DMA) demande aussi la collecte séparée et les déchèteries. Par habitant : ratios publiés par l\'ADEME. Par habitant DGF : population DGF, qui compte en plus un habitant par résidence secondaire.';
-const themeNote = t => t==='Finances' ? FINANCES_NOTE : t==='Déchets' ? DECHETS_NOTE : '';
+const INTEGRATION_NOTE = "OFGL : CIF des critères DGF de l'exercice ; parts de l'EPCI calculées sur les comptes de l'ensemble intercommunal (EPCI et communes membres, budgets consolidés), avant neutralisation des flux entre eux. Le CIF des EPCI à fiscalité additionnelle (FA) ne se compare pas directement à celui des EPCI à fiscalité professionnelle unique (FPU).";
+const themeNote = t => t==='Finances' ? FINANCES_NOTE : t==='Déchets' ? DECHETS_NOTE : t==='Intégration' ? INTEGRATION_NOTE : '';
 
 /* --- service déchets : organisation et raison d'une valeur absente ----------- */
 const epDechets = s => EP?.epci[s]?.ds || null;
@@ -143,15 +147,18 @@ function epJumeaux(perim, poidsTheme, n){
 }
 
 /* --- encadré « NCPA face aux agglomérations » --------------------------------- */
+/* NCPA face aux médianes des CA et des CC de même taille, pour un indicateur */
+function epLigneAgglo(id, ca = epGroupe('ca'), cc = epGroupe('cc')){
+  const v = epV(EP_NCPA,id), mca = mediane(ca.map(s=>epV(s,id))), mcc = mediane(cc.map(s=>epV(s,id)));
+  const proche = (v==null||mca==null||mcc==null) ? null
+    : Math.abs(v-mca)<Math.abs(v-mcc) ? 'ca' : Math.abs(v-mca)>Math.abs(v-mcc) ? 'cc' : 'egal';
+  return {id, v, mca, mcc, proche};
+}
 function epFaceAgglo(){
   const ca = epGroupe('ca'), cc = epGroupe('cc');
-  const lignes = EP_RATIOS.filter(r=>!epGestion(r)).map(r=>{
-    const v = epV(EP_NCPA,r.id), mca = mediane(ca.map(s=>epV(s,r.id))), mcc = mediane(cc.map(s=>epV(s,r.id)));
-    const proche = (v==null||mca==null||mcc==null) ? null
-      : Math.abs(v-mca)<Math.abs(v-mcc) ? 'ca' : Math.abs(v-mca)>Math.abs(v-mcc) ? 'cc' : 'egal';
-    return {id:r.id, v, mca, mcc, proche};
-  });
-  return {lignes, nca:ca.length, ncc:cc.length, cotesCA:lignes.filter(l=>l.proche==='ca').length,
+  const lignes = EP_RATIOS.filter(r=>!epGestion(r)).map(r=>epLigneAgglo(r.id, ca, cc));
+  const integration = EP_AGGLO_INTEGRATION.filter(id=>id in EP_IDX).map(id=>epLigneAgglo(id, ca, cc));
+  return {lignes, integration, nca:ca.length, ncc:cc.length, cotesCA:lignes.filter(l=>l.proche==='ca').length,
           compares:lignes.filter(l=>l.proche).length};
 }
 

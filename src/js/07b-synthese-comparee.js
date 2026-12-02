@@ -56,6 +56,13 @@ function profilSynthese(msgs){
   return s + '</svg>';
 }
 
+/* ligne du tableau « agglomération » de la synthèse */
+function ligneAgglo(l){
+  const r = EP_RATIO(l.id);
+  return `<tr><td class="txt">${r.c}</td><td style="color:var(--rouge);font-weight:600">${epFmt(l.id,l.v)}</td>
+    <td>${epFmt(l.id,l.mca)}</td><td>${epFmt(l.id,l.mcc)}</td><td class="txt">${l.proche==='ca'?'CA':l.proche==='cc'?'CC':'—'}</td></tr>`;
+}
+
 function kpiRang(id, perim, etiquette){
   const membres = epMembres(perim), rg = epRang(id, EP_NCPA, membres), r = EP_RATIO(id);
   return kpi(etiquette || r.c, epFmt(id, rg?.v),
@@ -94,10 +101,10 @@ function pageSyntheseComparee(){
     `<p style="margin:2px 0 10px;font-size:14.5px">Sur ${f.compares} indicateurs, NCPA est plus proche de la médiane des CA pour
       <b style="color:var(--maree)">${f.cotesCA}</b> et de celle des CC pour <b>${f.compares-f.cotesCA}</b>.</p>
     <table style="font-size:13px"><thead><tr><th class="txt">Indice d'agglomération</th><th>NCPA</th><th>CA</th><th>CC</th><th class="txt">Plus proche</th></tr></thead><tbody>` +
-    cles.map(id=>{ const l = f.lignes.find(x=>x.id===id), r = EP_RATIO(id);
-      return `<tr><td class="txt">${r.c}</td><td style="color:var(--rouge);font-weight:600">${epFmt(id,l.v)}</td>
-        <td>${epFmt(id,l.mca)}</td><td>${epFmt(id,l.mcc)}</td><td class="txt">${l.proche==='ca'?'CA':l.proche==='cc'?'CC':'—'}</td></tr>` }).join('') +
-    `</tbody></table><p class="note">Médianes des ${G.ca} (${f.nca}) et des ${G.cc} (${f.ncc}). Une concentration d'emploi inférieure à 100 signale un territoire plus résidentiel que pôle d'emploi.</p>`;
+    cles.map(id=>ligneAgglo(f.lignes.find(x=>x.id===id))).join('') +
+    (f.integration.length ? `<tr class="theme-row"><td class="txt" colspan="5">Intégration de l'EPCI <span style="text-transform:none;letter-spacing:0;font-weight:400">— hors décompte</span></td></tr>` +
+      f.integration.map(ligneAgglo).join('') : '') +
+    `</tbody></table><p class="note">Médianes des ${G.ca} (${f.nca}) et des ${G.cc} (${f.ncc}). Une concentration d'emploi inférieure à 100 signale un territoire plus résidentiel que pôle d'emploi. L'intégration décrit l'institution, pas le territoire : elle est montrée à part.</p>`;
 
   document.getElementById('ts-sources').innerHTML = 'Sources : ' +
     Object.values(EP.sources||{}).map(s=>`<a href="${s.url}" target="_blank" rel="noopener">${s.l}</a> (extraction du ${s.extraction||'—'})`).join(' · ') +

@@ -96,14 +96,17 @@ function tableauCompare(perim, sirenB, quoi){
 
 function faceAgglo(){
   const f = epFaceAgglo(), G = EP.groupes;
-  const lignes = f.lignes.map(l=>{
+  const ligne = l=>{
     const r = EP_RATIO(l.id);
     const tag = l.proche==='ca' ? '<span class="chip on" style="cursor:default">CA</span>'
       : l.proche==='cc' ? '<span class="chip" style="cursor:default">CC</span>' : '—';
     return `<tr><td class="txt">${r.c}<small class="data-meta">${r.u} · ${r.per}</small></td>
       <td style="color:var(--rouge);font-weight:600">${epFmt(l.id,l.v)}</td>
       <td>${epFmt(l.id,l.mca)}</td><td>${epFmt(l.id,l.mcc)}</td><td class="txt">${tag}</td></tr>`;
-  }).join('');
+  };
+  const lignes = f.lignes.map(ligne).join('') + (f.integration.length
+    ? `<tr class="theme-row"><td class="txt" colspan="5">Intégration de l'EPCI — hors décompte, elle décrit l'institution et non le territoire</td></tr>`
+      + f.integration.map(ligne).join('') : '');
   document.getElementById('situer-agglo').innerHTML = `
     <p class="kicker" style="font-size:15px;margin:4px 0 12px">Sur <b>${f.compares}</b> indicateurs, NCPA est plus proche de la médiane des
     <b>${G.ca}</b> (${f.nca} EPCI) pour <b style="color:var(--rouge)">${f.cotesCA}</b> d'entre eux, et de celle des

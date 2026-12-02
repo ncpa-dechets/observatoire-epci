@@ -62,6 +62,10 @@ Plutôt que d'agréger des fichiers communaux, l'API Melodi de l'INSEE fournit d
 - [x] Concentration d'emploi, part des actifs travaillant dans leur commune
 - [x] Finances consolidées OFGL : fonctionnement, personnel, impôts, investissement, épargne, dette
 - [x] Page « Synthèse comparative » imprimable pour la DGS
+- [x] Intégration intercommunale (OFGL) : CIF, part de l'EPCI dans les dépenses de fonctionnement et les frais
+      de personnel de l'ensemble intercommunal, frais de personnel EPCI + communes par habitant ; en finances,
+      potentiel fiscal et DGF par habitant DGF, effort fiscal agrégé. Les effectifs par EPCI n'existent pas en
+      données ouvertes (la DGAFP ne publie que des totaux nationaux)
 - [ ] Population présente estimée (pas de source ouverte au niveau EPCI ; proxys internes hors dépôt)
 - [ ] Navettes entre EPCI (emplois occupés par des non-résidents) : fichier détaillé MOBPRO, lourd
 - [x] Déchets : tonnages collectés par habitant (ADEME, SINOE), par collectivité de collecte — `fetch_sinoe.py`,

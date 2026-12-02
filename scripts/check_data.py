@@ -84,10 +84,10 @@ def controle_comparaison(t):
     # Finances : quelques EPCI n'ont pas de comptes publiés ou une épargne négative.
     # Déchets : seuls les EPCI qui exercent eux-mêmes la collecte sont décrits (environ deux sur trois),
     # et le total DMA seulement pour ceux qui exercent aussi collecte séparée et déchèteries (un sur deux).
-    SEUILS = {"Finances": 0.90, "Déchets": 0.45, "Service déchets": 0.45}
+    SEUILS = {"Finances": 0.90, "Intégration": 0.90, "Déchets": 0.45, "Service déchets": 0.45}
     seuil = {r.id: SEUILS.get(r.theme, 0.95) for r in ratios.itertuples()}
     faibles = {k: int(n) for k, n in couverture.items() if n < seuil.get(k, 0.95) * n_epci}
-    (erreur if faibles else ok)(f"couverture des ratios >= 95 % des EPCI (90 % en finances, 45 % en déchets "
+    (erreur if faibles else ok)(f"couverture des ratios >= 95 % des EPCI (90 % en finances et intégration, 45 % en déchets "
                                 f"et service déchets) {faibles or ''}".strip())
 
     pct = set(ratios.loc[ratios.get("part", "non") == "oui", "id"])
@@ -127,7 +127,8 @@ def controle_comparaison(t):
                 f"{ind} {an} NCPA : Melodi {a:.0f} / classeur {b:.0f} (tolérance 2 %)")
 
     # Concordance des identifiants : chaque source doit retrouver le référentiel Etalab
-    for f in ("epci_insee.csv", "epci_melodi.csv", "epci_finances.csv", "epci_population_dgf.csv"):
+    for f in ("epci_insee.csv", "epci_melodi.csv", "epci_finances.csv", "epci_population_dgf.csv",
+              "epci_integration.csv"):
         if (P / f).exists():
             codes = set(pd.read_csv(P / f, dtype={"code_geo": str}, usecols=["code_geo"])["code_geo"])
             part = len(codes & set(attr["siren"])) / n_epci

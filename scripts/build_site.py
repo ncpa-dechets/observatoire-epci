@@ -106,7 +106,7 @@ def comparaison_epci() -> dict:
         "melodi": {"l": "INSEE, Melodi (recensement, BPE, hébergement touristique)",
                    "url": "https://api.insee.fr/melodi", "fichier": "https://api.insee.fr/melodi/data",
                    "extraction": extraction("epci_melodi_meta.json")},
-        "ofgl": {"l": "OFGL, comptes consolidés des groupements à fiscalité propre", "url": ofgl,
+        "ofgl": {"l": "OFGL, comptes consolidés, comptes des ensembles intercommunaux et critères des dotations", "url": ofgl,
                  "fichier": ofgl, "extraction": extraction("epci_finances_meta.json")},
         "sinoe": {"l": "ADEME, SINOE® Déchets (enquête Collecte, matrices des coûts)",
                   "url": "https://data.ademe.fr/datasets?q=sinoe",

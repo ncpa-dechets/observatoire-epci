@@ -31,6 +31,13 @@ IMPOTS_HAB,"Impôts et taxes par habitant, TEOM et TVA transférée comprises (c
 EQUIP_HAB,"Dépenses d'équipement par habitant, moyenne des trois derniers exercices",Investissement,Finances,€/hab,0,lin,moyenne,OFGL.EQUIP,,,,last3,,non
 TX_EPARGNE,Taux d'épargne brute : épargne brute rapportée aux recettes de fonctionnement,Taux d'épargne,Finances,%,1,lin,ratio,OFGL.EPARGNE,,OFGL.RRF,100,last,,non
 DESENDET,Capacité de désendettement : encours de dette rapporté à l'épargne brute,Désendettement,Finances,années,1,lin,ratio,OFGL.DETTE,,OFGL.EPARGNE,1,last,,non
+PF_HAB,Potentiel fiscal par habitant DGF (critère de la dotation d'intercommunalité),Potentiel fiscal,Finances,€/hab DGF,0,lin,valeur,OFGL.PF_HAB,,,,last,,non
+DGF_HAB,Dotation globale de fonctionnement de l'EPCI par habitant DGF,DGF / hab. DGF,Finances,€/hab DGF,0,lin,ratio,OFGL.DGF,,OFGL.POP_DGF,1,last,,non
+EFA,Effort fiscal agrégé de l'ensemble intercommunal (EPCI et communes) : impôts levés rapportés au potentiel fiscal,Effort fiscal,Finances,indice,2,lin,valeur,OFGL.EFA,,,,last,,non
+CIF,"Coefficient d'intégration fiscale : part de la fiscalité du territoire levée par l'EPCI, nette des reversements aux communes",CIF,Intégration,%,1,lin,valeur,100*OFGL.CIF,,,,last,,non
+PART_DRF_EPCI,Part de l'EPCI dans les dépenses de fonctionnement de l'ensemble intercommunal (EPCI et communes),Part EPCI fonctionnement,Intégration,%,1,lin,ratio,OFGL.EI_DRF_GFP,,OFGL.EI_DRF_GFP|OFGL.EI_DRF_COM,100,last,,oui
+PART_PERS_EPCI,Part de l'EPCI dans les frais de personnel de l'ensemble intercommunal (EPCI et communes),Part EPCI personnel,Intégration,%,1,lin,ratio,OFGL.EI_PERS_GFP,,OFGL.EI_PERS_GFP|OFGL.EI_PERS_COM,100,last,,oui
+PERS_EI_HAB,Frais de personnel de l'ensemble intercommunal (EPCI et communes) par habitant,Personnel EPCI + communes,Intégration,€/hab,0,lin,valeur,OFGL.EI_PERS_HAB,,,,last,,non
 DMA_HAB,"Déchets ménagers et assimilés collectés, hors gravats, par habitant (ratio publié par l'ADEME)",DMA / hab.,Déchets,kg/hab.,0,lin,valeur,SINOE.PERF_DMA_HG,,,,2023,,non
 DMA_DGF,"Déchets ménagers et assimilés collectés, hors gravats, par habitant DGF (EPCI collectant tout leur territoire)",DMA / hab. DGF,Déchets,kg/hab. DGF,0,lin,ratio,SINOE.T_DMA_HG,,DGF.POP,1000,2023,,non
 OMR_HAB,Ordures ménagères résiduelles par habitant,OMR / hab.,Déchets,kg/hab.,0,lin,valeur,SINOE.PERF_OMR,,,,2023,,non

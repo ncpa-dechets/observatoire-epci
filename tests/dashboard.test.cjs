@@ -252,9 +252,9 @@ test('jumeaux : distance nulle à soi-même, NCPA exclue, classement sensible au
   assert.equal(a.run(`epJumeaux('france',${seul('aucun')},10).length`),0);
 });
 
-test('jumeaux : les finances et les déchets sont exclus par défaut de la ressemblance',()=>{
+test('jumeaux : les finances, l’intégration et les déchets sont exclus par défaut de la ressemblance',()=>{
   const a=app();
-  const gestion=['Finances','Déchets','Service déchets'];
+  const gestion=['Finances','Intégration','Déchets','Service déchets'];
   const defaut=a.run("epJumeaux('france',null,10)").map(j=>j.siren);
   const explicite=a.run(`epJumeaux('france',Object.fromEntries(EP_THEMES.map(t=>[t,${JSON.stringify(gestion)}.includes(t)?0:1])),10)`).map(j=>j.siren);
   assert.deepEqual(defaut,explicite);
@@ -271,6 +271,28 @@ test('les valeurs Melodi et OFGL de NCPA sont celles des sources',()=>{
   close(a.run("epV(EP_NCPA,'DRF_HAB')"), Math.round(+ofgl[4]*1e4)/1e4);
   const v=m=>+lire('epci_melodi.csv',m)[0].split(',')[4];
   close(a.run("epV(EP_NCPA,'ICE')"), Math.round(v('MELODI.EMP_LT')/v('MELODI.NAV_TOTAL')*100*1e4)/1e4);
+});
+
+test('intégration : CIF et parts de l’EPCI de NCPA conformes à l’OFGL, montrés à part face aux agglomérations',()=>{
+  const lignes=fs.readFileSync(path.join(root,'data/processed/epci_integration.csv'),'utf8').split('\n')
+    .filter(l=>l.startsWith('200065563,EPCI,')).map(l=>l.split(','));
+  const dernier=m=>lignes.filter(l=>l[2]===m).sort((x,y)=>x[3]-y[3]).pop();
+  const a=app();
+  const cif=dernier('OFGL.CIF');
+  close(a.run("epV(EP_NCPA,'CIF')"), Math.round(+cif[4]*100*1e4)/1e4);
+  assert.equal(a.run("EP_RATIO('CIF').per"), cif[3]);
+  const g=dernier('OFGL.EI_PERS_GFP'), c=dernier('OFGL.EI_PERS_COM');
+  assert.equal(g[3],c[3]);
+  close(a.run("epV(EP_NCPA,'PART_PERS_EPCI')"), Math.round(+g[4]/(+g[4]+ +c[4])*100*1e4)/1e4);
+  assert.equal(a.run("EP_RATIO('CIF').t"),'Intégration');
+  assert.ok(a.run("themeNote('Intégration').length>50"));
+  const f=a.run('epFaceAgglo()');
+  assert.deepEqual([...f.integration.map(l=>l.id)],['CIF','PART_DRF_EPCI','PART_PERS_EPCI']);
+  assert.ok(f.lignes.every(l=>a.run(`EP_RATIO('${l.id}').t`)!=='Intégration'));
+  f.integration.forEach(l=>assert.ok(l.v!=null && l.mca!=null && l.mcc!=null, l.id));
+  a.run("ouvre('tsynthese')");
+  assert.match(a.node('ts-agglo').innerHTML,/Intégration de l'EPCI[\s\S]*CIF/);
+  assert.ok(!/NaN|undefined/.test(a.node('ts-agglo').innerHTML));
 });
 
 test('les exports inter-EPCI sont en format long et complets',()=>{
