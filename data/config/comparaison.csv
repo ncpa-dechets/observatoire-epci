@@ -31,3 +31,16 @@ IMPOTS_HAB,"Impôts et taxes par habitant, TEOM et TVA transférée comprises (c
 EQUIP_HAB,"Dépenses d'équipement par habitant, moyenne des trois derniers exercices",Investissement,Finances,€/hab,0,lin,moyenne,OFGL.EQUIP,,,,last3,,non
 TX_EPARGNE,Taux d'épargne brute : épargne brute rapportée aux recettes de fonctionnement,Taux d'épargne,Finances,%,1,lin,ratio,OFGL.EPARGNE,,OFGL.RRF,100,last,,non
 DESENDET,Capacité de désendettement : encours de dette rapporté à l'épargne brute,Désendettement,Finances,années,1,lin,ratio,OFGL.DETTE,,OFGL.EPARGNE,1,last,,non
+DMA_HAB,"Déchets ménagers et assimilés collectés, hors gravats, par habitant (ratio publié par l'ADEME)",DMA / hab.,Déchets,kg/hab.,0,lin,valeur,SINOE.PERF_DMA_HG,,,,2023,,non
+DMA_DGF,"Déchets ménagers et assimilés collectés, hors gravats, par habitant DGF (EPCI collectant tout leur territoire)",DMA / hab. DGF,Déchets,kg/hab. DGF,0,lin,ratio,SINOE.T_DMA_HG,,DGF.POP,1000,2023,,non
+OMR_HAB,Ordures ménagères résiduelles par habitant,OMR / hab.,Déchets,kg/hab.,0,lin,valeur,SINOE.PERF_OMR,,,,2023,,non
+OMR_DGF,Ordures ménagères résiduelles par habitant DGF (EPCI collectant tout leur territoire),OMR / hab. DGF,Déchets,kg/hab. DGF,0,lin,ratio,SINOE.T_OMR,,DGF.POP,1000,2023,,non
+CS_HAB,"Collectes séparées des ménages (emballages, papiers, verre, biodéchets…) par habitant",Collectes séparées,Déchets,kg/hab.,0,lin,valeur,SINOE.PERF_CS_MEN,,,,2023,,non
+VERRE_HAB,Verre collecté par habitant,Verre,Déchets,kg/hab.,1,lin,valeur,SINOE.PERF_VERRE,,,,2023,,non
+EMBPAP_HAB,Emballages et papiers (hors verre) collectés par habitant,Emballages et papiers,Déchets,kg/hab.,1,lin,valeur,SINOE.PERF_EMBPAP,,,,2023,,non
+DECH_HAB,"Déchets apportés en déchèterie, hors gravats, par habitant",Déchèteries,Déchets,kg/hab.,0,lin,valeur,SINOE.PERF_DECH_HG,,,,2023,,non
+PART_OMR,Part des ordures ménagères résiduelles dans les déchets ménagers et assimilés (EPCI collectant tout leur territoire),Part des OMR,Déchets,%,1,lin,ratio,SINOE.T_OMR,,SINOE.T_DMA_HG,100,2023,,oui
+HAB_DECH,Habitants par déchèterie,Hab. / déchèterie,Service déchets,hab.,0,log,ratio,SINOE.POP_COLL,,SINOE.NB_DECH,1,2023,,non
+COUT_HAB,"Coût aidé HT du service par habitant (matrice des coûts, tous flux)",Coût aidé / hab.,Service déchets,€/hab,0,lin,ratio,SINOE.COUT_AIDE_HT,,SINOE.POP_COUT,1,2022,,non
+COUT_DGF,Coût aidé HT du service par habitant DGF,Coût aidé / hab. DGF,Service déchets,€/hab DGF,0,lin,ratio,SINOE.COUT_AIDE_HT,,DGF.POP,1,2022,,non
+COUT_TONNE,Coût aidé HT du service par tonne collectée,Coût aidé / tonne,Service déchets,€/t,0,lin,ratio,SINOE.COUT_AIDE_HT,,SINOE.T_COUT,1,2022,,non

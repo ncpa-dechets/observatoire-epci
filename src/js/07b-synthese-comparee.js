@@ -44,13 +44,13 @@ function pageSyntheseComparee(){
   corps.innerHTML = messagesSynthese(perim).map(m=>`<div class="message"><div class="theme">${m.theme}</div>
     <div class="corps"><b>${epFmt(m.r.id, m.rg.v)}</b> — ${m.r.l.charAt(0).toLowerCase()+m.r.l.slice(1)} :
       ${rangTexte(m.rg)} (médiane ${epFmt(m.r.id, m.st.med)}).
-      <small>${m.r.per} · ${positionTexte(m.rg.pct)} dans le périmètre${m.theme==='Finances'?' · '+FINANCES_NOTE:''}</small></div></div>`).join('');
+      <small>${m.r.per} · ${positionTexte(m.rg.pct)} dans le périmètre${themeNote(m.theme)?' · '+themeNote(m.theme):''}</small></div></div>`).join('');
 
   const jum = epJumeaux('france', null, 5);
   document.getElementById('ts-jumeaux').innerHTML = jum.map((j,i)=>{ const e = EP.epci[j.siren];
     return `<div class="jum-mini" data-siren="${j.siren}"><span>${i+1}. <b>${e.n}</b> <span class="muted">(${e.dep})</span></span>
       <span class="muted">écart ${fmt(j.d,2)}</span></div>` }).join('') +
-    `<p class="note">Rapprochés sur ${EP_RATIOS.filter(r=>r.t!=='Finances').length} indicateurs de territoire. Le détail et les réglages sont dans « EPCI jumeaux ».</p>`;
+    `<p class="note">Rapprochés sur ${EP_RATIOS.filter(r=>!epGestion(r)).length} indicateurs de territoire. Le détail et les réglages sont dans « EPCI jumeaux ».</p>`;
   document.querySelectorAll('#ts-jumeaux .jum-mini').forEach(d=>d.onclick=()=>{ duelVers(d.dataset.siren) });
 
   const f = epFaceAgglo(), G = EP.groupes;

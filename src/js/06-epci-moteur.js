@@ -8,12 +8,57 @@ const EP_IDX = Object.fromEntries(EP_RATIOS.map((r,i)=>[r.id,i]));
 const EP_NCPA = EP ? EP.ncpa : '200065563';
 const EP_THEMES = [...new Set(EP_RATIOS.map(r=>r.t))];
 const EP_RATIO = id => EP_RATIOS[EP_IDX[id]];
-/* La ressemblance porte sur le territoire : les finances, qui traduisent des choix de gestion
-   et des compétences différentes, sont exclues par défaut de la distance des jumeaux. */
-const EP_POIDS_DEFAUT = {Finances:0};
+/* La ressemblance porte sur le territoire : les finances et les déchets, qui traduisent des choix
+   de gestion et des compétences différentes, sont exclus par défaut de la distance des jumeaux. */
+const EP_THEMES_GESTION = new Set(['Finances','Déchets','Service déchets']);
+const EP_THEMES_DECHETS = new Set(['Déchets','Service déchets']);
+const EP_POIDS_DEFAUT = Object.fromEntries([...EP_THEMES_GESTION].map(t=>[t,0]));
+const epGestion = r => EP_THEMES_GESTION.has(r.t);
 const epPoidsDefaut = t => EP_POIDS_DEFAUT[t] ?? 1;
 const epSource = id => EP?.sources?.[EP_RATIO(id)?.src] || {fichier:EP?.source, extraction:EP?.extraction};
 const FINANCES_NOTE = 'Comptes consolidés (budget principal et budgets annexes). Les compétences exercées diffèrent d\'un EPCI à l\'autre : à comparer de préférence entre EPCI de même nature et de même régime fiscal.';
+const DECHETS_NOTE = 'ADEME, enquête Collecte 2023 (coûts : matrices 2022). Seuls les EPCI qui exercent eux-mêmes la collecte sont décrits ; le total des déchets ménagers et assimilés (DMA) demande aussi la collecte séparée et les déchèteries. Par habitant : ratios publiés par l\'ADEME. Par habitant DGF : population DGF, qui compte en plus un habitant par résidence secondaire.';
+const themeNote = t => t==='Finances' ? FINANCES_NOTE : t==='Déchets' ? DECHETS_NOTE : '';
+
+/* --- service déchets : organisation et raison d'une valeur absente ----------- */
+const epDechets = s => EP?.epci[s]?.ds || null;
+const DS_LIB = {exercee:'exercée par l\'EPCI', syndicat:'confiée à un autre acteur', inconnue:'non renseignée', 'non exercee':'non exercée'};
+/* Pourquoi un ratio déchets manque pour un EPCI : texte court, '' s'il ne manque pas. */
+function epAbsentMention(siren, id){
+  const r = EP_RATIO(id); if(!r || !EP_THEMES_DECHETS.has(r.t) || epV(siren,id)!=null) return '';
+  const d = epDechets(siren); if(!d) return 'pas de donnée ADEME';
+  if(d.c==='syndicat') return d.cp ? `collecte : ${d.cp}` : 'collecte confiée à un syndicat';
+  if(d.x) return d.x;
+  const cs = d.cs==='exercee', dech = d.dech==='exercee';
+  if(/^(DMA|PART_OMR)/.test(id) && !(cs && dech)) return 'collecte séparée ou déchèteries non exercées';
+  if(/^(CS|VERRE|EMBPAP)/.test(id) && !cs) return 'collecte séparée non exercée';
+  if(/^(DECH|HAB_DECH)/.test(id) && !dech) return 'déchèteries non exercées';
+  if(/DGF|PART_OMR/.test(id)) return 'tonnages ne couvrant pas tout le territoire';
+  if(/^COUT/.test(id)) return 'matrice des coûts 2022 non publiée';
+  return 'non publié par l\'ADEME';
+}
+/* organisation du service en une ligne : « collecte exercée · traitement : SYVEDAC · … » */
+const typoAdeme = ty => ty ? ty.charAt(0)+ty.slice(1).toLowerCase() : '';
+function epLigneService(siren){
+  const d = epDechets(siren); if(!d) return 'organisation du service déchets non renseignée';
+  const morceaux = [d.c==='syndicat' ? `collecte : ${d.cp||'autre acteur'}` : `collecte ${DS_LIB[d.c]||'non renseignée'}`];
+  if(d.c==='exercee'){
+    if(d.cs && d.cs!=='exercee') morceaux.push('collecte séparée non exercée');
+    if(d.dech && d.dech!=='exercee') morceaux.push('déchèteries non exercées');
+  }
+  morceaux.push(d.t==='syndicat' ? `traitement : ${d.tp||'syndicat'}` : `traitement ${DS_LIB[d.t]||'non renseigné'}`);
+  if(d.ty) morceaux.push(`typologie ADEME : ${typoAdeme(d.ty)}`);
+  if(d.pl) morceaux.push(`PLPDMA : ${d.pl.toLowerCase()}`);
+  if(d.f) morceaux.push(`financement : ${d.f}`);
+  return morceaux.join(' · ');
+}
+/* valeur formatée, ou la raison de son absence pour les ratios déchets */
+function epFmtOuMention(siren, id){
+  const v = epV(siren,id); if(v!=null) return epFmt(id,v);
+  const m = epAbsentMention(siren,id); if(!m) return '—';
+  const court = m.startsWith('collecte : ') ? 'collecte par un syndicat' : m;   // nom complet en infobulle
+  return `<small class="muted mention-absent" title="${m.replace(/"/g,'&quot;')}">${court}</small>`;
+}
 
 const epNom = s => EP?.epci[s]?.n || s;
 function epV(siren, id){
@@ -100,7 +145,7 @@ function epJumeaux(perim, poidsTheme, n){
 /* --- encadré « NCPA face aux agglomérations » --------------------------------- */
 function epFaceAgglo(){
   const ca = epGroupe('ca'), cc = epGroupe('cc');
-  const lignes = EP_RATIOS.filter(r=>r.t!=='Finances').map(r=>{
+  const lignes = EP_RATIOS.filter(r=>!epGestion(r)).map(r=>{
     const v = epV(EP_NCPA,r.id), mca = mediane(ca.map(s=>epV(s,r.id))), mcc = mediane(cc.map(s=>epV(s,r.id)));
     const proche = (v==null||mca==null||mcc==null) ? null
       : Math.abs(v-mca)<Math.abs(v-mcc) ? 'ca' : Math.abs(v-mca)>Math.abs(v-mcc) ? 'cc' : 'egal';

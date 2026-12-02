@@ -64,7 +64,12 @@ Plutôt que d'agréger des fichiers communaux, l'API Melodi de l'INSEE fournit d
 - [x] Page « Synthèse comparative » imprimable pour la DGS
 - [ ] Population présente estimée (pas de source ouverte au niveau EPCI ; proxys internes hors dépôt)
 - [ ] Navettes entre EPCI (emplois occupés par des non-résidents) : fichier détaillé MOBPRO, lourd
-- [ ] Déchets : tonnages collectés par habitant (ADEME, SINOE), par collectivité de collecte
+- [x] Déchets : tonnages collectés par habitant (ADEME, SINOE), par collectivité de collecte — `fetch_sinoe.py`,
+      thèmes « Déchets » et « Service déchets », page *Déchets*, double dénominateur INSEE / DGF.
+      Seuls les EPCI qui exercent la collecte sont décrits (≈ 800 sur 1 255) ; les autres affichent leur syndicat
+- [ ] Déchets, suite : mode de financement (TEOM / REOM) pour tous les EPCI à partir de la REI (OFGL), NCPA
+      n'ayant pas répondu à cette question de l'enquête ; alerte sur le biais TEOM / REOM du ratio « Impôts et
+      taxes » ; évolution 2019–2023 ; passer au millésime de collecte 2025 et aux coûts 2023 quand ils seront publiés
 - [ ] Monter `fetch_epci.py` et `fetch_contours_epci.py` au millésime 2026 en janvier
 
 ## Phase 3 — Sortir progressivement du classeur manuel · au fil de l'eau
@@ -115,3 +120,5 @@ en sort une partie.
 | Base du comparateur de territoires | annuel | septembre |
 | Filosofi | annuel | variable |
 | Sitadel | mensuel | fin de mois |
+| Enquête Collecte ADEME (SINOE) | biennal, années impaires | publiée en continu, complète environ 18 mois après l'année |
+| Population DGF (DGCL) | annuel | printemps |

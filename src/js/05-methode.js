@@ -68,21 +68,24 @@ function methodeEPCI(){
   if(!EP){ host.innerHTML='<p class="note">Base de comparaison absente de cette construction.</p>'; return }
   host.innerHTML =
     `<p style="font-size:13.5px;margin:4px 0 10px">Les ${fmt(Object.keys(EP.epci).length,0)} EPCI sont décrits par les mêmes ${EP_RATIOS.length} ratios,
-    calculés par <code>scripts/build_epci.py</code> à partir de trois sources :
+    calculés par <code>scripts/build_epci.py</code> à partir de quatre sources :
     ${Object.values(EP.sources||{}).map(s=>`<a href="${s.url}" target="_blank" rel="noopener">${s.l}</a> (extraction du ${s.extraction||'—'})`).join(' ; ')}. Les définitions sont versionnées dans <code>data/config/comparaison.csv</code>, les périmètres dans <code>data/config/perimetres.json</code>.
     Aucune valeur n'est imputée : un ratio dont une composante manque reste absent.</p>` +
     '<table style="font-size:13px"><thead><tr><th class="txt">Thème</th><th class="txt">Ratio</th><th class="txt">Unité</th><th class="txt">Période</th><th class="txt">Source</th><th>EPCI renseignés</th></tr></thead><tbody>' +
-    EP_RATIOS.map((r,i)=>`<tr><td class="txt">${r.t}</td><td class="txt" style="white-space:normal">${r.l}</td><td class="txt">${r.u}</td><td class="txt">${r.per}</td><td class="txt">${({insee:'INSEE comparateur',melodi:'INSEE Melodi',ofgl:'OFGL'})[r.src]||''}</td>
+    EP_RATIOS.map((r,i)=>`<tr><td class="txt">${r.t}</td><td class="txt" style="white-space:normal">${r.l}</td><td class="txt">${r.u}</td><td class="txt">${r.per}</td><td class="txt">${({insee:'INSEE comparateur',melodi:'INSEE Melodi',ofgl:'OFGL',sinoe:'ADEME SINOE'})[r.src]||''}</td>
       <td>${fmt(Object.values(EP.epci).filter(e=>e.v[i]!=null).length,0)}</td></tr>`).join('') + '</tbody></table>' +
     `<ul style="font-size:13.5px;padding-left:18px;margin:12px 0 0">
       ${EP.perimetres.map(p=>`<li><b>${p.l}</b> — ${p.desc}.</li>`).join('')}
       <li><b>Loi Littoral</b> — liste de l'<a href="https://www.observatoire-des-territoires.gouv.fr/loi-littoral-classement-des-communes" target="_blank" rel="noopener">Observatoire des territoires</a> (ANCT, d'après DGALN – SIDAUH), en géographie communale 2026. Elle inclut les communes riveraines des grands lacs et des estuaires.</li>
       <li><b>Rang et percentile</b> — rang 1 = valeur la plus élevée ; percentile = part des EPCI du périmètre ayant une valeur inférieure (0 la plus basse, 100 la plus haute).</li>
       <li><b>Jumeaux</b> — score z sur le périmètre (population et densité en logarithme), écrêté à ±3 ; distance euclidienne pondérée, chaque thème pesant autant ; un EPCI n'est classé que si 70 % du poids au moins est comparable.</li>
-      <li><b>Jumeaux</b> — les finances ont un poids nul par défaut : la ressemblance porte sur le territoire.</li>
+      <li><b>Jumeaux</b> — les finances et les déchets ont un poids nul par défaut : la ressemblance porte sur le territoire.</li>
       <li><b>Équipements structurants</b> — sélection propre à l'observatoire, inspirée de la gamme supérieure de l'INSEE (hôpital de court séjour, urgences, maternité, lycées, enseignement supérieur, cinéma, conservatoire, hypermarché, gares d'intérêt national ou régional, tribunal judiciaire), listée dans <code>data/config/melodi.json</code>.</li>
       <li><b>Tourisme</b> — lits marchands : 2 par chambre d'hôtel, 3 par emplacement de camping, places-lits des autres hébergements ; taux de fonction touristique : on y ajoute 5 lits par résidence secondaire. Mêmes conventions que l'espace communes. C'est une capacité, pas une fréquentation.</li>
       <li><b>Finances</b> — ${FINANCES_NOTE} Montants par habitant, population totale de l'OFGL ; dernier exercice publié, l'investissement en moyenne sur trois exercices.</li>
+      <li><b>Déchets — champ</b> — enquête Collecte 2023 de l'ADEME (SINOE®, données publiques). Un EPCI n'est décrit que s'il exerce lui-même la collecte des ordures ménagères et que la population couverte par l'enquête correspond à la sienne (de 90 à 115 % de sa population municipale). Le total des déchets ménagers et assimilés (DMA) et les apports en déchèterie demandent en plus les compétences correspondantes. Pour les autres EPCI, l'acteur qui assure la collecte pour la majorité de leur population est indiqué (syndicat le plus souvent) ; aucune valeur n'est imputée.</li>
+      <li><b>Déchets — dénominateurs</b> — par habitant : ratios publiés par l'ADEME (sinoe.org), chaque flux rapporté à la population qu'il dessert. Par habitant DGF : tonnage ÷ population DGF de l'exercice (DGCL, via l'OFGL), qui ajoute un habitant par résidence secondaire ; calculé seulement si les tonnages de l'EPCI couvrent tout son territoire (tonnage ÷ population de l'enquête à 5 % du ratio publié). Hors gravats. Les biodéchets ne sont pas comparés : leur classement (déchets verts en collecte séparée ou en déchèterie) varie d'une collectivité et d'une année à l'autre.</li>
+      <li><b>Déchets — coûts</b> — coût aidé HT tous flux de la matrice des coûts 2022, dernière publiée pour NCPA : charges moins recettes industrielles, soutiens des éco-organismes et aides. Matrices validées seulement.</li>
       <li><b>Limites</b> — les CA et CC de même taille servent de repère, pas de preuve d'un fonctionnement d'agglomération. La concentration d'emploi et les équipements en sont de meilleurs indices.</li>
     </ul>`;
 }

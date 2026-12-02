@@ -48,7 +48,7 @@ function pageSituer(){
 
   let lignes = '';
   EP_THEMES.forEach(t=>{
-    lignes += `<tr class="theme-row"><td class="txt" colspan="6">${t}${t==='Finances'?`<small class="data-meta" style="max-width:none">${FINANCES_NOTE}</small>`:''}</td></tr>`;
+    lignes += `<tr class="theme-row"><td class="txt" colspan="6">${t}${themeNote(t)?`<small class="data-meta" style="max-width:none">${themeNote(t)}</small>`:''}</td></tr>`;
     EP_RATIOS.filter(r=>r.t===t).forEach(r=>{
       const st = epStats(r.id, membres), rg = epRang(r.id, EP_NCPA, membres);
       lignes += `<tr><td class="txt" title="${r.l} (${r.per})">${r.c}<small class="data-meta">${r.u} · ${r.per}</small></td>
@@ -79,12 +79,12 @@ function epEcartZ(perim, sirenB, id){
 function tableauCompare(perim, sirenB, quoi){
   const membres = epMembres(perim), e = EP.epci[sirenB];
   const nomB = e.n.length>28 ? e.n.slice(0,27)+'…' : e.n;
-  const lignes = EP_THEMES.map(t=>`<tr class="theme-row"><td class="txt" colspan="5">${t}${t==='Finances'?`<small class="data-meta" style="max-width:none">${FINANCES_NOTE}</small>`:''}</td></tr>` +
+  const lignes = EP_THEMES.map(t=>`<tr class="theme-row"><td class="txt" colspan="5">${t}${themeNote(t)?`<small class="data-meta" style="max-width:none">${themeNote(t)}</small>`:''}</td></tr>` +
     EP_RATIOS.filter(r=>r.t===t).map(r=>{
       const st = epStats(r.id, membres), a = epV(EP_NCPA,r.id), b = epV(sirenB,r.id), dz = epEcartZ(perim, sirenB, r.id);
       return `<tr><td class="txt">${r.c}<small class="data-meta">${r.u} · ${r.per}</small></td>
-        <td style="color:${C.duelA};font-weight:600">${epFmt(r.id,a)}</td>
-        <td style="color:${C.duelB};font-weight:600">${epFmt(r.id,b)}</td>
+        <td style="color:${C.duelA};font-weight:600">${epFmtOuMention(EP_NCPA,r.id)}</td>
+        <td style="color:${C.duelB};font-weight:600">${epFmtOuMention(sirenB,r.id)}</td>
         <td>${dz==null?'—':(dz>0?'+':'')+fmt(dz,1)}</td>
         <td class="txt bande">${bande(r.id, st, [{v:b, c:C.duelB, carre:true},{v:a, c:C.duelA}])}</td></tr>`;
     }).join('')).join('');

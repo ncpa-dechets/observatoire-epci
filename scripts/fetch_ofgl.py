@@ -6,10 +6,16 @@ Source : Observatoire des finances et de la gestion publique locales, jeu
          Les comptes consolidés sont retenus parce que les EPCI ne logent pas les mêmes services
          au même endroit (déchets, eau, assainissement en budget annexe ou non).
 
+         La population DGF vient du jeu « dotations-communes » (critères de répartition des
+         dotations, DGCL) : somme des populations DGF des communes, par EPCI de l'exercice. Elle
+         ajoute à la population INSEE un habitant par résidence secondaire (et par place de
+         caravane des aires d'accueil) : elle sert de second dénominateur pour les déchets.
+
 Sorties (data/processed/, format long, même schéma que epci_insee.csv)
   - epci_finances.csv : 1 ligne = 1 EPCI × 1 exercice × 1 agrégat, en euros par habitant
                         (population totale de l'OFGL)
   - epci_finances_meta.json : date d'extraction (mise à jour quand le contenu change de taille)
+  - epci_population_dgf.csv : 1 ligne = 1 EPCI × 1 exercice, mesure DGF.POP (habitants)
 
 Usage : python scripts/fetch_ofgl.py
 """
@@ -24,6 +30,7 @@ import requests
 
 JEU = "ofgl-base-gfp-consolidee"
 EXPORT = f"https://data.ofgl.fr/api/explore/v2.1/catalog/datasets/{JEU}/exports/csv"
+EXPORT_DGF = "https://data.ofgl.fr/api/explore/v2.1/catalog/datasets/dotations-communes/exports/csv"
 PREMIER_EXERCICE = 2021
 RACINE = Path(__file__).resolve().parent.parent
 OUT = RACINE / "data" / "processed"
@@ -78,6 +85,31 @@ def main() -> int:
     couverture = out.groupby("periode")["code_geo"].nunique()
     print("  EPCI par exercice : " + ", ".join(f"{p} {n}" for p, n in couverture.items()))
     print(f"  epci_finances.csv  {len(out)} lignes, {out['id_mesure'].nunique()} agrégats")
+    return population_dgf()
+
+
+def population_dgf() -> int:
+    """Population DGF des EPCI : somme des populations DGF de leurs communes, par exercice."""
+    params = {"select": "exercice,siren_epci,sum(valeur) as valeur",
+              "where": f'variable="Population DGF" and year(exercice)>={PREMIER_EXERCICE}',
+              "group_by": "exercice,siren_epci", "delimiter": ";"}
+    r = requests.get(EXPORT_DGF, params=params, timeout=300,
+                     headers={"User-Agent": "observatoire-ncpa (GitHub Actions)"})
+    r.raise_for_status()
+    d = pd.read_csv(io.StringIO(r.content.decode("utf-8-sig")), sep=";", dtype={"siren_epci": str, "exercice": str})
+    if d.empty or not {"exercice", "siren_epci", "valeur"} <= set(d.columns):
+        print(f"ERREUR : export de population DGF inattendu, colonnes {list(d.columns)}")
+        return 1
+    d = d[d.siren_epci.str.fullmatch(r"\d{9}", na=False) & (d.valeur > 0)]
+    out = (d.assign(code_geo=d.siren_epci, niveau_geo="EPCI", id_mesure="DGF.POP", periode=d.exercice.str[:4],
+                    statut_obs="", statut_conf="")
+             [["code_geo", "niveau_geo", "id_mesure", "periode", "valeur", "statut_obs", "statut_conf"]]
+             .sort_values(["periode", "code_geo"]))
+    if out.duplicated(["code_geo", "periode"]).any() or SIREN_NCPA not in set(out.code_geo):
+        print("ERREUR : population DGF en double ou NCPA absente")
+        return 1
+    out.to_csv(OUT / "epci_population_dgf.csv", index=False, lineterminator="\n")
+    print(f"  epci_population_dgf.csv  {len(out)} lignes, exercices {out.periode.min()}–{out.periode.max()}")
     return 0
 
 

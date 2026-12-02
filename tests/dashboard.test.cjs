@@ -252,12 +252,14 @@ test('jumeaux : distance nulle à soi-même, NCPA exclue, classement sensible au
   assert.equal(a.run(`epJumeaux('france',${seul('aucun')},10).length`),0);
 });
 
-test('jumeaux : les finances sont exclues par défaut de la ressemblance',()=>{
+test('jumeaux : les finances et les déchets sont exclus par défaut de la ressemblance',()=>{
   const a=app();
+  const gestion=['Finances','Déchets','Service déchets'];
   const defaut=a.run("epJumeaux('france',null,10)").map(j=>j.siren);
-  const explicite=a.run("epJumeaux('france',Object.fromEntries(EP_THEMES.map(t=>[t,t==='Finances'?0:1])),10)").map(j=>j.siren);
+  const explicite=a.run(`epJumeaux('france',Object.fromEntries(EP_THEMES.map(t=>[t,${JSON.stringify(gestion)}.includes(t)?0:1])),10)`).map(j=>j.siren);
   assert.deepEqual(defaut,explicite);
-  assert.ok(a.run("epJumeaux('france',null,1)[0].detail.every(x=>EP_RATIO(x.id).t!=='Finances')"));
+  assert.ok(a.run(`epJumeaux('france',null,1)[0].detail.every(x=>!${JSON.stringify(gestion)}.includes(EP_RATIO(x.id).t))`));
+  assert.ok(a.run("EP_THEMES.includes('Déchets') && EP_THEMES.includes('Service déchets')"));
   assert.ok(a.run("EP_THEMES.includes('Finances') && EP_THEMES.includes('Rayonnement') && EP_THEMES.includes('Tourisme')"));
 });
 
@@ -325,7 +327,7 @@ test('synthèse comparative : un message par thème, rangs cohérents, sans NaN'
     assert.deepEqual([x.rg.rang,x.rg.bas,x.rg.n],[rg.rang,rg.bas,rg.n]);
     assert.ok(!a.run(`EP_SANS_MESSAGE.has('${x.r.id}')`));
   });
-  assert.ok(a.run("epFaceAgglo().lignes.every(l=>EP_RATIO(l.id).t!=='Finances')"));
+  assert.ok(a.run("epFaceAgglo().lignes.every(l=>!EP_THEMES_GESTION.has(EP_RATIO(l.id).t))"));
 });
 
 test('duel : n’importe quel EPCI s’affiche sans NaN, recherche par nom',()=>{
@@ -411,4 +413,61 @@ test('carte des EPCI : fiche, emprise, encarts d’outre-mer et légende sans Na
   assert.ok(a.node('emap-legende').innerHTML.includes('class="off"'));
   const c=a.run("classesCarte('__ressemblance')");
   assert.equal(c.classe['200065563'],-1);
+});
+
+/* --- déchets (ADEME SINOE) ------------------------------------------------- */
+test('déchets : ratios de NCPA conformes aux tonnages SINOE et à la population DGF',()=>{
+  const lire=(f,m)=>{ const l=fs.readFileSync(path.join(root,'data/processed',f),'utf8').split(/\r?\n/)
+    .find(x=>x.startsWith('200065563,EPCI,'+m+',2023,')); return +l.split(',')[4] };
+  const a=app();
+  close(a.run("epV(EP_NCPA,'DMA_HAB')"), Math.round(lire('epci_sinoe.csv','SINOE.PERF_DMA_HG')*1e4)/1e4);
+  const dgf=lire('epci_sinoe.csv','SINOE.T_DMA_HG')/lire('epci_population_dgf.csv','DGF.POP')*1000;
+  close(a.run("epV(EP_NCPA,'DMA_DGF')"), Math.round(dgf*1e4)/1e4);
+  // le facteur k de la page Déchets redonne le ratio DGF calculé sur les tonnages
+  const k=a.run('epDechets(EP_NCPA).k'), t=lire('epci_sinoe.csv','SINOE.T_DMA_HG'), p=lire('epci_sinoe.csv','SINOE.POP_COLL');
+  assert.ok(Math.abs(t/p*1000*k - dgf) < 0.05);
+  assert.equal(a.run("epDechets(EP_NCPA).c"),'exercee');
+  assert.ok(/SYVEDAC/.test(a.run("epDechets(EP_NCPA).tp")));
+});
+
+test('déchets : un EPCI sans compétence n’a pas de valeur mais une mention',()=>{
+  const a=app();
+  const s=a.run("Object.keys(EP.epci).find(s=>epDechets(s)?.c==='syndicat' && epDechets(s)?.cp)");
+  assert.ok(s);
+  assert.equal(a.run(`epV('${s}','DMA_HAB')`),null);
+  assert.match(a.run(`epAbsentMention('${s}','DMA_HAB')`),/^collecte : /);
+  assert.equal(a.run(`epAbsentMention(EP_NCPA,'DMA_HAB')`),'');
+  assert.equal(a.run(`epAbsentMention('${s}','POP')`),'');
+  assert.ok(a.run(`epFmtOuMention('${s}','OMR_HAB')`).includes('collecte : '));
+  // couverture : environ deux EPCI sur trois ont des OMR, aucun sans organisation renseignée côté NCPA
+  const n=a.run("Object.keys(EP.epci).filter(s=>epV(s,'OMR_HAB')!=null).length");
+  assert.ok(n>700 && n<900, n);
+});
+
+test('déchets : la page se rend sans NaN, médianes cohérentes, export long',()=>{
+  const a=app();
+  a.run("initDechets(); CTX.perim='tour'; pageDechets()");
+  for(const id of ['dech-kpi','dech-fiche','dech-orga','dech-flux']){
+    const h=a.node(id).innerHTML;
+    assert.ok(h.length>100,id);
+    assert.ok(!/NaN|Infinity|undefined/.test(h),id);
+  }
+  assert.ok(a.node('dech-fiche').innerHTML.includes('SYVEDAC'));
+  const T=a.run("dechTableau('tour','hab')");
+  const fr=a.run("epStats('DMA_HAB',Object.keys(EP.epci).filter(s=>s!==EP_NCPA))");
+  close(T[0].meds.find(m=>m.g.id==='france').med, fr.med);
+  a.run("dechDen='dgf'; pageDechets()");
+  assert.ok(!/NaN|Infinity|undefined/.test(a.node('dech-flux').innerHTML));
+  const rows=a.run('csvDechets()');
+  assert.equal(rows.length-1, 2*T.length*T[0].meds.length);
+  assert.equal(a.run("pageDeAdresse('#territoires/tdechets?perim=ca')"),'tdechets');
+});
+
+test('duel : la ligne service déchets est présente pour les deux EPCI',()=>{
+  const a=app();
+  a.run("initDuelEPCI(); duelSiren='241400415'; pageDuelEPCI()");
+  const h=a.node('td-tableau').innerHTML;
+  assert.ok(h.includes('Service déchets'));
+  assert.ok(h.includes('SYVEDAC'));
+  assert.ok(!/NaN|undefined/.test(h));
 });

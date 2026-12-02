@@ -108,14 +108,19 @@ def comparaison_epci() -> dict:
                    "extraction": extraction("epci_melodi_meta.json")},
         "ofgl": {"l": "OFGL, comptes consolidés des groupements à fiscalité propre", "url": ofgl,
                  "fichier": ofgl, "extraction": extraction("epci_finances_meta.json")},
+        "sinoe": {"l": "ADEME, SINOE® Déchets (enquête Collecte, matrices des coûts)",
+                  "url": "https://data.ademe.fr/datasets?q=sinoe",
+                  "fichier": "https://data.ademe.fr/data-fair/api/v1/datasets",
+                  "extraction": extraction("epci_sinoe_meta.json")},
     }
 
     def source_de(num):
         prefixe = num.split(".")[0]
-        return "ofgl" if prefixe == "OFGL" else "melodi" if prefixe in ("MELODI", "BPE") else "insee"
+        return ({"OFGL": "ofgl", "SINOE": "sinoe", "MELODI": "melodi", "BPE": "melodi"}).get(prefixe, "insee")
     ids = list(ratios["id"])
     periodes = comp.groupby("id_ratio")["periode"].first().to_dict()
     valeurs = comp.pivot(index="siren", columns="id_ratio", values="valeur")
+    service = organisation_dechets()
     epci = {}
     for a in attr.itertuples():
         ligne = valeurs.loc[a.siren] if a.siren in valeurs.index else None
@@ -126,6 +131,8 @@ def comparaison_epci() -> dict:
                          "dep": a.departement, "lit": int(a.nb_communes_littoral),
                          "p": [x for x in a.perimetres.split("|") if x],
                          "g": [x for x in a.groupes_agglo.split("|") if x], "v": v}
+        if a.siren in service:
+            epci[a.siren]["ds"] = service[a.siren]
     return {
         "ncpa": "200065563",
         "source": meta["source"], "extraction": meta["date_extraction"], "sources": sources,
@@ -138,6 +145,29 @@ def comparaison_epci() -> dict:
         "groupes": {k: g["libelle"] for k, g in perim["groupes_agglo"].items() if not k.startswith("_")},
         "epci": epci,
     }
+
+
+def organisation_dechets() -> dict:
+    """Organisation du service déchets de chaque EPCI (fetch_sinoe.py), en clés courtes.
+    k = population de l'enquête ÷ population DGF : passe un ratio par habitant au ratio par habitant DGF."""
+    f = P / "epci_dechets_service.csv"
+    if not f.exists():
+        return {}
+    s = pd.read_csv(f, dtype=str, keep_default_na=False)
+    mesures = pd.concat([pd.read_csv(P / n, dtype={"code_geo": str, "periode": str})
+                         for n in ("epci_sinoe.csv", "epci_population_dgf.csv") if (P / n).exists()])
+    annee = s.annee.iloc[0] if len(s) else ""
+    pop = mesures[mesures.periode == annee].pivot_table(index="code_geo", columns="id_mesure", values="valeur")
+    k = (pop["SINOE.POP_COLL"] / pop["DGF.POP"]).dropna() if {"SINOE.POP_COLL", "DGF.POP"} <= set(pop.columns) else {}
+    out = {}
+    for r in s.itertuples():
+        d = {"c": r.collecte, "cp": r.collecte_par, "cs": r.collecte_separee, "dech": r.decheterie, "t": r.traitement, "tp": r.traitement_par,
+             "ty": r.typologie_ademe, "pl": r.plpdma, "f": r.financement, "x": r.motif_exclusion}
+        d = {c: v for c, v in d.items() if v}
+        if r.siren in k:
+            d["k"] = round(float(k[r.siren]), 5)
+        out[r.siren] = d
+    return out
 
 
 def contours_epci() -> str:

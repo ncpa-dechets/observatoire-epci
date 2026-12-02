@@ -310,6 +310,7 @@ svg{display:block; width:100%; height:auto; overflow:visible}
       <button data-p="situer" role="tab">Se situer</button>
       <button data-p="jumeaux" role="tab">EPCI jumeaux</button>
       <button data-p="tduel" role="tab">Duel</button>
+      <button data-p="tdechets" role="tab">Déchets</button>
       <button data-p="tcarte" role="tab">Carte</button>
       <button data-p="tmethode" role="tab" class="droite">Méthode</button>
     </div>
@@ -529,6 +530,23 @@ svg{display:block; width:100%; height:auto; overflow:visible}
   <div class="card" id="td-tableau"></div>
 </section>
 
+<!-- ======================= DÉCHETS ======================= -->
+<section class="page" id="p-tdechets">
+  <div class="page-head"><div class="eyebrow">Comparer</div><h2>Déchets : organisation du service et production</h2>
+  <p class="lede">Données de l'enquête Collecte de l'ADEME (SINOE®). Tous les EPCI n'exercent pas les mêmes compétences : seuls ceux qui collectent eux-mêmes sont comparés, les autres sont comptés à part. Deux dénominateurs : la population INSEE, celle des ratios publiés par l'ADEME, et la population DGF, qui compte en plus un habitant par résidence secondaire et rend mieux compte d'un territoire touristique.</p></div>
+  <div class="ctrls">
+    <div class="field"><label>Rapporter à</label><div class="cadres" id="dech-den">
+      <button class="btn on" data-den="hab">Population INSEE</button><button class="btn" data-den="dgf">Population DGF</button></div></div>
+    <div class="field"><label>&nbsp;</label><button class="btn" id="dech-csv">Exporter en CSV</button></div>
+  </div>
+  <div class="grid g4" id="dech-kpi" style="margin-bottom:16px"></div>
+  <div class="grid g2">
+    <div class="card"><h3>Organisation du service à NCPA <span class="sub">compétences déclarées à l'ADEME, enquête 2023</span></h3><div id="dech-fiche"></div></div>
+    <div class="card"><h3>Organisation dans le périmètre <span class="sub">qui exerce la collecte</span></h3><div id="dech-orga"></div></div>
+  </div>
+  <div class="card"><h3>Production par flux <span class="sub">NCPA face aux médianes des EPCI comparables</span></h3><div id="dech-flux"></div></div>
+</section>
+
 <!-- ======================= CARTE DES EPCI ======================= -->
 <section class="page" id="p-tcarte">
   <div class="carte-cadre">
@@ -565,7 +583,7 @@ svg{display:block; width:100%; height:auto; overflow:visible}
 <!-- ======================= SE SITUER ======================= -->
 <section class="page" id="p-situer">
   <div class="page-head"><div class="eyebrow">Comparer</div><h2>Situer NCPA parmi les EPCI</h2>
-  <p class="lede">Une trentaine d'indicateurs (INSEE et OFGL), calculés de la même façon pour tous les EPCI de France. Choisissez le périmètre de comparaison : NCPA y est toujours placée pour pouvoir la situer. Le rang 1 correspond à la valeur la plus élevée.</p></div>
+  <p class="lede">Une quarantaine d'indicateurs (INSEE, OFGL et ADEME), calculés de la même façon pour tous les EPCI de France. Choisissez le périmètre de comparaison : NCPA y est toujours placée pour pouvoir la situer. Le rang 1 correspond à la valeur la plus élevée.</p></div>
   <div class="ctrls">
     <div class="field"><label>&nbsp;</label><button class="btn" id="situer-csv">Exporter en CSV</button></div>
   </div>
@@ -577,7 +595,7 @@ svg{display:block; width:100%; height:auto; overflow:visible}
 <!-- ======================= JUMEAUX ======================= -->
 <section class="page" id="p-jumeaux">
   <div class="page-head"><div class="eyebrow">Comparer</div><h2>Les EPCI qui ressemblent le plus à NCPA</h2>
-  <p class="lede">Chaque indicateur est ramené à un score z sur le périmètre choisi (les tailles en logarithme), puis l'écart à NCPA est mesuré par une distance pondérée : chaque thème pèse autant, quel que soit son nombre d'indicateurs. Les finances sont exclues par défaut (poids 0) : la ressemblance porte sur le territoire, et les finances servent ensuite à se comparer entre jumeaux. Faites varier les poids pour voir ce qui change. Cliquez une ligne pour le détail.</p></div>
+  <p class="lede">Chaque indicateur est ramené à un score z sur le périmètre choisi (les tailles en logarithme), puis l'écart à NCPA est mesuré par une distance pondérée : chaque thème pèse autant, quel que soit son nombre d'indicateurs. Les finances et les déchets sont exclus par défaut (poids 0) : la ressemblance porte sur le territoire, et ces thèmes de gestion servent ensuite à se comparer entre jumeaux. Faites varier les poids pour voir ce qui change. Cliquez une ligne pour le détail.</p></div>
   <div class="ctrls">
     <div id="jum-poids" style="display:flex;gap:14px;flex-wrap:wrap"></div>
     <div class="field"><label>&nbsp;</label><div style="display:flex;gap:6px"><button class="btn" id="jum-reset">Poids par défaut</button><button class="btn" id="jum-csv">Exporter en CSV</button></div></div>

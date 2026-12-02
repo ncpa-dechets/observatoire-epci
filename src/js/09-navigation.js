@@ -8,18 +8,18 @@ const RENDU = {synthese:pageSynthese, demo:pageDemo, logement:pageLogement,
   revenus:pageRevenus, communes:pageAtlas, duel:pageDuel, donnees:pageDonnees,
   carte:()=>{initCarte(); if(GEO) montreCarte()},
   tsynthese:pageSyntheseComparee, situer:pageSituer, jumeaux:pageJumeaux,
-  tduel:pageDuelEPCI, tcarte:pageCarteEPCI, tmethode:methodeEPCI};
+  tduel:pageDuelEPCI, tdechets:pageDechets, tcarte:pageCarteEPCI, tmethode:methodeEPCI};
 const FAIT = {};
 
 /* L'adresse #espace/page[/SIREN][?perim=…&annee=…] permet d'envoyer un lien direct. */
 const ESPACES = {
-  territoires:['tsynthese','situer','jumeaux','tduel','tcarte','tmethode'],
+  territoires:['tsynthese','situer','jumeaux','tduel','tdechets','tcarte','tmethode'],
   communes:['synthese','demo','logement','construction','emploi','tourisme','revenus',
             'communes','duel','carte','donnees']
 };
 const THEMATIQUES = {demo:'Démographie', logement:'Logement', construction:'Construction',
   emploi:'Emploi', tourisme:"Capacité d'accueil", revenus:'Revenus'};
-const AVEC_PERIMETRE = new Set(['tsynthese','situer','jumeaux','tduel']);
+const AVEC_PERIMETRE = new Set(['tsynthese','situer','jumeaux','tduel','tdechets']);
 const AVEC_ANNEE = new Set(['communes','duel','carte']);
 const PERIM_DEFAUT = 'tour';
 const espaceDe = p => Object.keys(ESPACES).find(e=>ESPACES[e].includes(p));
@@ -64,12 +64,12 @@ function hauteurEntete(){
 function barreContexte(esp, p){
   const host = document.getElementById('contexte');
   if(esp==='territoires'){
-    const src = EP ? 'Données INSEE et OFGL · extraction '+(EP.sources?.melodi?.extraction||EP.extraction) : '';
+    const src = EP ? 'Données INSEE, OFGL et ADEME · extraction '+(EP.sources?.melodi?.extraction||EP.extraction) : '';
     if(AVEC_PERIMETRE.has(p) && EP){
       const n = epMembres(CTX.perim).length, def = EP.perimetres.find(x=>x.id===CTX.perim)||{};
       host.innerHTML = `<label for="ctx-perim">${p==='tduel'?'Répartition de référence':'Comparer avec'}
           <select id="ctx-perim">${EP.perimetres.map(x=>`<option value="${x.id}"${x.id===CTX.perim?' selected':''}>${x.l}</option>`).join('')}</select></label>
-        <span class="info" title="${def.desc||''}. Ce réglage s'applique à toutes les pages de l'espace.">${fmt(n,0)} EPCI comparés · réglage commun à la synthèse, Se situer, Jumeaux et Duel</span>
+        <span class="info" title="${def.desc||''}. Ce réglage s'applique à toutes les pages de l'espace.">${fmt(n,0)} EPCI comparés · réglage commun à la synthèse, Se situer, Jumeaux, Duel et Déchets</span>
         <span class="src">${src}</span>`;
       document.getElementById('ctx-perim').onchange = e=>changePerimetre(e.target.value);
     } else {
@@ -218,6 +218,7 @@ function initSliders(){
   initJumeaux();
   initSyntheseComparee();
   initDuelEPCI();
+  initDechets();
   initCarteEPCI();
 }
 initSliders();

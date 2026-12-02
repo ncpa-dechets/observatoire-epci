@@ -81,10 +81,14 @@ def controle_comparaison(t):
     if absents:
         erreur(f"ratios de comparaison sans aucune valeur : {absents}")
     couverture = comp.groupby("id_ratio")["siren"].nunique()
-    # Finances : quelques EPCI n'ont pas de comptes publiés ou une épargne négative
-    seuil = {r.id: (0.90 if r.theme == "Finances" else 0.95) for r in ratios.itertuples()}
+    # Finances : quelques EPCI n'ont pas de comptes publiés ou une épargne négative.
+    # Déchets : seuls les EPCI qui exercent eux-mêmes la collecte sont décrits (environ deux sur trois),
+    # et le total DMA seulement pour ceux qui exercent aussi collecte séparée et déchèteries (un sur deux).
+    SEUILS = {"Finances": 0.90, "Déchets": 0.45, "Service déchets": 0.45}
+    seuil = {r.id: SEUILS.get(r.theme, 0.95) for r in ratios.itertuples()}
     faibles = {k: int(n) for k, n in couverture.items() if n < seuil.get(k, 0.95) * n_epci}
-    (erreur if faibles else ok)(f"couverture des ratios >= 95 % des EPCI (90 % en finances) {faibles or ''}".strip())
+    (erreur if faibles else ok)(f"couverture des ratios >= 95 % des EPCI (90 % en finances, 45 % en déchets "
+                                f"et service déchets) {faibles or ''}".strip())
 
     pct = set(ratios.loc[ratios.get("part", "non") == "oui", "id"])
     hors = comp[comp.id_ratio.isin(pct) & ((comp.valeur < 0) | (comp.valeur > 100))]
@@ -123,7 +127,7 @@ def controle_comparaison(t):
                 f"{ind} {an} NCPA : Melodi {a:.0f} / classeur {b:.0f} (tolérance 2 %)")
 
     # Concordance des identifiants : chaque source doit retrouver le référentiel Etalab
-    for f in ("epci_insee.csv", "epci_melodi.csv", "epci_finances.csv"):
+    for f in ("epci_insee.csv", "epci_melodi.csv", "epci_finances.csv", "epci_population_dgf.csv"):
         if (P / f).exists():
             codes = set(pd.read_csv(P / f, dtype={"code_geo": str}, usecols=["code_geo"])["code_geo"])
             part = len(codes & set(attr["siren"])) / n_epci
@@ -135,6 +139,51 @@ def controle_comparaison(t):
     for k in (k for k in perim["groupes_agglo"] if not k.startswith("_")):
         n = attr["groupes_agglo"].str.split("|").map(lambda x: k in x).sum()
         (ok if n >= 20 else erreur)(f"groupe agglo « {k} » : {n} EPCI (minimum 20)")
+
+
+def controle_dechets():
+    fs, fd = P / "epci_sinoe.csv", P / "epci_dechets_service.csv"
+    if not (fs.exists() and fd.exists()):
+        avert("données déchets absentes : lancer fetch_sinoe.py")
+        return
+    s = pd.read_csv(fs, dtype={"code_geo": str, "periode": str})
+    serv = pd.read_csv(fd, dtype=str, keep_default_na=False)
+    ref = pd.read_csv(P / "epci_ref.csv", dtype={"siren": str})
+    w = s.pivot_table(index=["code_geo", "periode"], columns="id_mesure", values="valeur").reset_index()
+    w = w[w.periode == serv.annee.iloc[0]]
+    publie = w.dropna(subset=["SINOE.PERF_DMA_HG"])
+    w = w.dropna(subset=["SINOE.T_DMA_HG"])   # tonnages retenus : EPCI collectant tout leur territoire
+
+    # Identité : DMA hors gravats = OMR + collectes séparées + déchèterie hors gravats. Quelques
+    # réponses à l'enquête comptent dans les DMA des flux non ventilés : signalé, non bloquant,
+    # sauf si l'écart devient fréquent (changement de définition des colonnes ADEME).
+    somme = w["SINOE.T_OMR"] + w["SINOE.T_CS"] + w["SINOE.T_DECH_HG"]
+    ko = w[(somme - w["SINOE.T_DMA_HG"]).abs() > 0.01 * w["SINOE.T_DMA_HG"].clip(lower=1)]
+    (erreur if len(ko) > 0.10 * len(w) else avert if len(ko) else ok)(
+        f"DMA = OMR + collectes séparées + déchèterie, à 1 % près ({len(ko)} écarts sur {len(w)} EPCI, "
+        f"bloquant au-delà de 10 %)")
+
+    # Tonnages retenus : tonnage ÷ population de l'enquête redonne le ratio publié (règle de fetch_sinoe.py)
+    kg = w["SINOE.T_DMA_HG"] / w["SINOE.POP_COLL"] * 1000
+    ecart = (kg - w["SINOE.PERF_DMA_HG"]).abs() > 0.05 * w["SINOE.PERF_DMA_HG"]
+    (erreur if ecart.sum() else ok)(f"tonnages retenus cohérents avec le ratio publié par l'ADEME, à 5 % près "
+                                    f"({int(ecart.sum())} écarts sur {len(w)} EPCI)")
+    hors = publie[(publie["SINOE.PERF_DMA_HG"] < 100) | (publie["SINOE.PERF_DMA_HG"] > 3000)]
+    (avert if len(hors) else ok)(f"DMA publiés entre 100 et 3 000 kg/hab ({len(hors)} hors bornes sur {len(publie)})")
+
+    ncpa = w[w.code_geo == "200065563"]
+    if ncpa.empty:
+        erreur("NCPA absente des données déchets")
+    else:
+        n = ncpa.iloc[0]
+        dma, omr = n["SINOE.PERF_DMA_HG"], n["SINOE.PERF_OMR"]
+        (ok if abs(dma - 973) < 5 and abs(omr - 330) < 5 else avert)(
+            f"NCPA {serv.annee.iloc[0]} : DMA {dma:.0f} kg/hab (sinoe.org : 973), OMR {omr:.0f} kg/hab (330)")
+
+    inconnus = set(serv.siren) - set(ref.siren)
+    (erreur if inconnus else ok)(f"organisation du service : {len(serv)} EPCI, tous dans le référentiel")
+    part = (serv.motif_exclusion == "").mean()
+    (ok if part >= 0.55 else avert)(f"EPCI décrits par leurs propres données de collecte : {part:.0%}")
 
 
 def main() -> int:
@@ -212,6 +261,9 @@ def main() -> int:
 
     # 9. Base de comparaison inter-EPCI (build_epci.py)
     controle_comparaison(t)
+
+    # 10. Déchets (fetch_sinoe.py)
+    controle_dechets()
 
     print(f"\n{len(erreurs)} erreur(s), {len(avertissements)} avertissement(s)")
     return 1 if erreurs else 0

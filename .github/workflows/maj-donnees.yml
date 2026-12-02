@@ -16,7 +16,7 @@ concurrency:
 jobs:
   maj:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -41,8 +41,11 @@ jobs:
       - name: Mesures complémentaires (INSEE Melodi)
         run: python scripts/fetch_melodi.py
 
-      - name: Finances des EPCI (OFGL)
+      - name: Finances et population DGF des EPCI (OFGL)
         run: python scripts/fetch_ofgl.py
+
+      - name: Déchets ménagers des EPCI (ADEME SINOE)
+        run: python scripts/fetch_sinoe.py
 
       - name: Base de comparaison inter-EPCI
         run: python scripts/build_epci.py

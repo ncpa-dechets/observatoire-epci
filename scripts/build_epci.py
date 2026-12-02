@@ -4,7 +4,8 @@ Base de comparaison inter-EPCI : ratios calculés pour chaque EPCI à partir du 
 Entrées : data/config/comparaison.csv   ratios (numérateur, dénominateur, période)
           data/config/perimetres.json   périmètres de comparaison
           data/processed/epci_insee.csv (comparateur), epci_melodi.csv (Melodi),
-          epci_finances.csv (OFGL), epci_ref.csv, epci_membres.csv, communes_littoral.csv
+          epci_finances.csv et epci_population_dgf.csv (OFGL), epci_sinoe.csv (ADEME),
+          epci_ref.csv, epci_membres.csv, communes_littoral.csv
 Sorties (data/processed/, format long)
   - epci_comparaison.csv : 1 ligne = 1 EPCI × 1 ratio × 1 valeur (période en clair)
   - epci_attributs.csv   : 1 ligne par EPCI (nature, population, département, littoral, périmètres)
@@ -39,7 +40,7 @@ CONF = RACINE / "data" / "config"
 SIREN_NCPA = "200065563"
 
 
-SOURCES = ["epci_insee.csv", "epci_melodi.csv", "epci_finances.csv"]
+SOURCES = ["epci_insee.csv", "epci_melodi.csv", "epci_finances.csv", "epci_sinoe.csv", "epci_population_dgf.csv"]
 
 
 def charger_mesures() -> dict:

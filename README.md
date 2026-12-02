@@ -5,9 +5,10 @@ dessous, une barre de réglages commune à ses pages (périmètre de comparaison
 de l'autre) :
 
 - **Parmi les territoires** (ouverture du site) : NCPA comparée aux 1 255 EPCI de France sur
-  32 indicateurs et 7 thèmes (démographie, logement, économie, rayonnement, tourisme, revenus,
-  finances) — synthèse comparative imprimable, *Se situer*, *EPCI jumeaux*, *Duel avec un EPCI*,
-  *Carte des EPCI*, méthode.
+  45 indicateurs et 9 thèmes (démographie, logement, économie, rayonnement, tourisme, revenus,
+  finances, déchets, service déchets) — synthèse comparative imprimable, *Se situer*, *EPCI jumeaux*,
+  *Duel avec un EPCI*, *Déchets* (organisation du service et production par flux), *Carte des EPCI*,
+  méthode.
 - **De l'intérieur** : les 38 communes — démographie, logement, construction, emploi, capacité
   d'accueil touristique, revenus, atlas, carte.
 
@@ -43,6 +44,9 @@ data/
     epci_insee.csv, epci_mesures.csv  base comparateur INSEE
     epci_melodi.csv             navettes, emploi, âges, chômage, BPE, hébergement (INSEE Melodi)
     epci_finances.csv           comptes consolidés des EPCI, €/hab (OFGL)
+    epci_population_dgf.csv     population DGF des EPCI (OFGL, critères des dotations)
+    epci_sinoe.csv              déchets : tonnages, kg/hab publiés, déchèteries, coût aidé (ADEME SINOE)
+    epci_dechets_service.csv    organisation du service déchets de chaque EPCI (compétences, syndicats)
     epci_contours.geojson       contours simplifiés des EPCI (Etalab, 1 000 m), embarqués
     communes_littoral.csv       communes soumises à la loi Littoral (ANCT)
     epci_comparaison.csv        EPCI × ratio × valeur, pour Se situer et Jumeaux
@@ -54,7 +58,8 @@ scripts/
   fetch_insee.py        base du comparateur de territoires INSEE
   fetch_littoral.py     communes de la loi Littoral (Observatoire des territoires)
   fetch_melodi.py       mesures complémentaires INSEE Melodi (API, ~2 min, 30 requêtes/min)
-  fetch_ofgl.py         finances consolidées des EPCI (OFGL)
+  fetch_ofgl.py         finances consolidées et population DGF des EPCI (OFGL)
+  fetch_sinoe.py        déchets ménagers et organisation du service (ADEME SINOE, API data-fair)
   fetch_contours_epci.py  contours des EPCI pour la carte
   build_epci.py         base EPCI + configuration → ratios comparables de tous les EPCI
   check_data.py         contrôles de cohérence, bloquants en cas d'erreur
