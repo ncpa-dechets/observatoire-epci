@@ -221,6 +221,14 @@ table.jumeaux td{vertical-align:middle}
 .message .corps{font-size:15px}
 .message .corps b{color:var(--encre)}
 .message .corps small{display:block; color:var(--ardoise); font-size:12.5px; margin-top:2px}
+#ts-profil{padding:4px 0 12px; margin-bottom:4px; border-bottom:1px solid var(--trait)}
+#ts-profil .note{margin:6px 0 0}
+svg.profil{display:block; height:auto}
+svg.profil text{font-family:inherit}
+svg.profil .profil-theme{font-size:11px; letter-spacing:.12em; text-transform:uppercase; fill:var(--maree); font-weight:700}
+svg.profil .profil-val{font-size:14px; fill:var(--encre)}
+svg.profil .profil-ind{font-size:12.5px; fill:var(--ardoise)}
+svg.profil .profil-zone,svg.profil .profil-axe{font-size:11.5px; fill:var(--ardoise)}
 .jum-mini{display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--trait); cursor:pointer}
 .jum-mini:hover{color:var(--maree)}
 .jum-mini:last-child{border-bottom:0}
@@ -536,7 +544,7 @@ svg{display:block; width:100%; height:auto; overflow:visible}
   <div class="page-head"><div class="eyebrow">Lecture d'ensemble</div><h2>NCPA parmi les intercommunalités</h2>
   <p class="lede">Ce qui distingue Normandie-Cabourg-Pays d'Auge des autres EPCI, en quelques chiffres tirés des mêmes sources pour toute la France. Les messages sont rédigés automatiquement à partir des données : ils changent avec le périmètre choisi et à chaque mise à jour.</p></div>
     <div class="grid g4" id="ts-kpi" style="margin-bottom:16px"></div>
-  <div class="card"><h3>Ce qu'il faut retenir <span class="sub" id="ts-sous-titre"></span></h3><div id="ts-messages"></div></div>
+  <div class="card"><h3>Ce qu'il faut retenir <span class="sub" id="ts-sous-titre"></span></h3><div id="ts-profil"></div><div id="ts-messages"></div></div>
   <div class="grid g2">
     <div class="card"><h3>Ses plus proches jumeaux <span class="sub">profil du territoire, finances exclues, France entière</span></h3><div id="ts-jumeaux"></div></div>
     <div class="card"><h3>Fonctionne-t-elle comme une agglomération ? <span class="sub">CA et CC de 25 000 à 80 000 habitants</span></h3><div id="ts-agglo"></div></div>

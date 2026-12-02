@@ -330,6 +330,24 @@ test('synthèse comparative : un message par thème, rangs cohérents, sans NaN'
   assert.ok(a.run("epFaceAgglo().lignes.every(l=>!EP_THEMES_GESTION.has(EP_RATIO(l.id).t))"));
 });
 
+test('profil de synthèse : une ligne par message, point placé au percentile',()=>{
+  const a=app();
+  for(const perim of ['france','tour']){
+    a.run("ouvre('tsynthese')"); a.run(`changePerimetre('${perim}')`);
+    const h=a.node('ts-profil').innerHTML;
+    assert.ok(h.includes('<svg'),perim); assert.ok(!/NaN|Infinity|undefined/.test(h),perim);
+    const m=a.run(`messagesSynthese('${perim}')`);
+    const cx=[...h.matchAll(/class="profil-pt" cx="([^"]+)"/g)].map(x=>+x[1]);
+    assert.equal(cx.length,m.length,perim);
+    const [x0,x1]=a.run('[PROFIL.x0,PROFIL.x1]');
+    m.forEach((x,i)=>assert.ok(Math.abs(cx[i]-(x0+x.rg.pct/100*(x1-x0)))<0.1,`${perim} ${x.theme}`));
+  }
+  // un percentile extrême reste dans la piste
+  const h=a.run("profilSynthese([{theme:'Test',r:EP_RATIO('TX_RS'),rg:{v:1,pct:0,rang:9,bas:1,n:9},st:{med:1}},{theme:'Test2',r:EP_RATIO('TX_RS'),rg:{v:1,pct:100,rang:1,bas:9,n:9},st:{med:1}}])");
+  const cx=[...h.matchAll(/class="profil-pt" cx="([^"]+)"/g)].map(x=>+x[1]);
+  assert.deepEqual(cx,[...a.run('[PROFIL.x0,PROFIL.x1]')]);
+});
+
 test('duel : n’importe quel EPCI s’affiche sans NaN, recherche par nom',()=>{
   const a=app();
   const sirens=Object.keys(epci.epci).filter(s=>s!=='200065563');
