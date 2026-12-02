@@ -4,6 +4,10 @@
    exercent eux-mêmes la collecte ont des valeurs ; les autres sont comptés à part.
    ========================================================================== */
 let dechDen = 'hab';   // dénominateur affiché : 'hab' (population de l'enquête) ou 'dgf'
+const DECH_DEN = [
+  {id:'hab', l:'Population INSEE', t:'Ratios publiés par l\'ADEME : population INSEE desservie par chaque flux'},
+  {id:'dgf', l:'Population DGF', t:'Population INSEE plus un habitant par résidence secondaire : tient compte d\'une partie de la population touristique'},
+];
 
 const DECH_FLUX = [
   {id:'DMA_HAB', dgf:'DMA_DGF', l:'Déchets ménagers et assimilés', c:'DMA (hors gravats)'},
@@ -95,7 +99,6 @@ function pageDechets(){
   const host = document.getElementById('dech-flux');
   if(!EP || !DECH_FLUX.length){ host.innerHTML = '<p class="flag"><b>Données déchets indisponibles.</b> Lancer fetch_sinoe.py puis build_epci.py.</p>'; return }
   const perim = CTX.perim, membres = epMembres(perim);
-  document.querySelectorAll('#dech-den .btn').forEach(b=>b.classList.toggle('on', b.dataset.den===dechDen));
 
   const autresMembres = membres.filter(s=>s!==EP_NCPA);
   const tuile = (id, lab) => { if(!(id in EP_IDX)) return '';
@@ -117,7 +120,10 @@ function pageDechets(){
   const grille = [-M, -M/2, M/2, M].map(v=>`<i class="dv-grille" style="left:${50+pos(v)}%"></i>`).join('');
   const graduations = [-M, -M/2, 0, M/2, M].map(v=>`<span style="left:${50+pos(v)}%">${v>0?'+':''}${fmt(v,0)} %</span>`).join('');
   host.innerHTML =
-    `<div class="dv-ctrl"><span class="dv-lab">Comparer NCPA à la médiane :</span><div class="cadres" id="dech-ref">${G.map(x=>
+    `<div class="dv-ctrl"><span class="dv-lab">Rapporter à :</span><div class="cadres" id="dech-den">${DECH_DEN.map(d=>
+      `<button class="btn${d.id===dechDen?' on':''}" data-den="${d.id}" title="${d.t}">${d.l}</button>`).join('')}</div>
+      <span class="dv-sep" aria-hidden="true"></span>
+      <span class="dv-lab">Comparer NCPA à la médiane :</span><div class="cadres" id="dech-ref">${G.map(x=>
       `<button class="btn${x.id===dechRef?' on':''}" data-ref="${x.id}" title="${x.l}">${x.c}</button>`).join('')}</div></div>` +
     `<p class="dv-phrase">${dechPhrase(lignes, g)}</p>` +
     `<div class="dv" role="img" aria-label="Écart de NCPA à la médiane ${g.l}, par flux">
@@ -144,6 +150,9 @@ function pageDechets(){
   const choixRef = document.getElementById('dech-ref');
   if(choixRef) choixRef.onclick = ev=>{
     const b = ev.target.closest('.btn'); if(b){ dechRef = b.dataset.ref; pageDechets() } };
+  const choixDen = document.getElementById('dech-den');
+  if(choixDen) choixDen.onclick = ev=>{
+    const b = ev.target.closest('.btn'); if(b){ dechDen = b.dataset.den; pageDechets() } };
   host.querySelectorAll('.dv-ligne[data-i]').forEach(el=>{ const l = lignes[+el.dataset.i];
     if(typeof bindTip==='function') bindTip(el, `<b>${l.f.l}</b> · ${EP_RATIO(l.f.id).per}<br>NCPA : <b>${fmt(l.ncpa,0)}</b> ${dechUnite()}<br>
       Médiane ${g.l} : ${fmt(l.med,0)} ${dechUnite()} (${l.n} EPCI)<br>${l.ecart==null?'écart non calculable':`Écart : <b>${fmtEcart(l.ecart)}</b>`}`) });
@@ -174,8 +183,6 @@ function csvDechets(){
 
 function initDechets(){
   if(!EP) return;
-  const d = document.getElementById('dech-den');
-  if(d) d.onclick = ev=>{ const b = ev.target.closest('.btn'); if(!b) return; dechDen = b.dataset.den; pageDechets() };
   const c = document.getElementById('dech-csv');
   if(c) c.onclick = ()=>telecharger(`observatoire_NCPA_dechets_${CTX.perim}.csv`, csvDechets());
 }

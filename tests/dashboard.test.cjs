@@ -486,3 +486,16 @@ test('déchets : écarts à la médiane, échelle et phrase de lecture',()=>{
     assert.ok(/NCPA produit/.test(h) && /dv-barre/.test(h));
   }
 });
+
+test('déchets : la bascule INSEE / DGF est dans le bloc des flux et change les valeurs',()=>{
+  const a=app();
+  a.run("initDechets(); CTX.perim='tour'; dechRef='france'; dechDen='hab'; pageDechets()");
+  const h1=a.node('dech-flux').innerHTML;
+  assert.ok(/data-den="hab"/.test(h1) && /data-den="dgf"/.test(h1) && /data-ref="france"/.test(h1));
+  assert.ok(/<b>973<\/b>/.test(h1) && /Par habitant,/.test(h1));
+  a.run("dechDen='dgf'; pageDechets()");
+  const h2=a.node('dech-flux').innerHTML;
+  assert.ok(/<b>618<\/b>/.test(h2) && /Par habitant DGF,/.test(h2));
+  assert.ok(/data-ref="france"/.test(h2) && /class="btn on" data-ref="france"/.test(h2));   // le choix de médiane est conservé
+  assert.ok(/class="btn on" data-den="dgf"/.test(h2));
+});

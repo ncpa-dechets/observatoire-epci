@@ -171,6 +171,7 @@ tbody tr.hi{background:var(--rouge-clair)}
 /* écart à la médiane (page Déchets) : barres divergentes autour de 0, ocre = plus, bleu = moins */
 .dv-ctrl{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:2px 0 10px}
 .dv-lab{font-size:13px; color:var(--ardoise)}
+.dv-sep{width:1px; height:22px; background:var(--trait); margin:0 6px}
 .dv-phrase{font-size:15px; margin:0 0 14px; max-width:860px}
 .dv{--dv-plus:#B8741A; --dv-moins:#1E78B4; font-size:13.5px}
 .dv-ligne{display:grid; grid-template-columns:minmax(130px,190px) 96px minmax(240px,1fr) 120px; gap:0 14px;
@@ -561,9 +562,7 @@ svg{display:block; width:100%; height:auto; overflow:visible}
   <div class="page-head"><div class="eyebrow">Comparer</div><h2>Déchets : organisation du service et production</h2>
   <p class="lede">Données de l'enquête Collecte de l'ADEME (SINOE®). Tous les EPCI n'exercent pas les mêmes compétences : seuls ceux qui collectent eux-mêmes sont comparés, les autres sont comptés à part. Deux dénominateurs : la population INSEE, celle des ratios publiés par l'ADEME, et la population DGF, qui compte en plus un habitant par résidence secondaire et rend mieux compte d'un territoire touristique.</p></div>
   <div class="ctrls">
-    <div class="field"><label>Rapporter à</label><div class="cadres" id="dech-den">
-      <button class="btn on" data-den="hab">Population INSEE</button><button class="btn" data-den="dgf">Population DGF</button></div></div>
-    <div class="field"><label>&nbsp;</label><button class="btn" id="dech-csv">Exporter en CSV</button></div>
+    <div class="field"><button class="btn" id="dech-csv">Exporter en CSV</button></div>
   </div>
   <div class="grid g4" id="dech-kpi" style="margin-bottom:16px"></div>
   <div class="grid g2">
