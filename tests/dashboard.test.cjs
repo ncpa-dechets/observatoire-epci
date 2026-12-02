@@ -471,3 +471,18 @@ test('duel : la ligne service déchets est présente pour les deux EPCI',()=>{
   assert.ok(h.includes('SYVEDAC'));
   assert.ok(!/NaN|undefined/.test(h));
 });
+
+test('déchets : écarts à la médiane, échelle et phrase de lecture',()=>{
+  const a=app();
+  a.run("initDechets(); CTX.perim='tour'");
+  for(const ref of ['perim','typo','dep','france']) for(const den of ['hab','dgf']){
+    const L=a.run(`dechEcarts(dechTableau('tour','${den}'),'${ref}')`);
+    L.forEach(l=>{ if(l.ecart!=null) close(l.ecart,(l.ncpa/l.med-1)*100) });
+    const M=a.run(`dechEchelle(dechEcarts(dechTableau('tour','${den}'),'${ref}'))`);
+    assert.ok(L.every(l=>l.ecart==null || Math.abs(l.ecart)<M), `${ref} ${den}`);
+    a.run(`dechRef='${ref}'; dechDen='${den}'; pageDechets()`);
+    const h=a.node('dech-flux').innerHTML;
+    assert.ok(!/NaN|Infinity|undefined|la la /.test(h), `${ref} ${den}`);
+    assert.ok(/NCPA produit/.test(h) && /dv-barre/.test(h));
+  }
+});
