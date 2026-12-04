@@ -216,11 +216,27 @@ function ficheEPCI(s){
 
 function initCarteEPCI(){
   if(!EP) return;
-  const s = document.getElementById('tc-ind');
-  s.innerHTML = '<option value="__ressemblance">Ressemblance avec NCPA</option>' +
-    EP_THEMES.map(t=>`<optgroup label="${t}">${EP_RATIOS.filter(r=>r.t===t).map(r=>`<option value="${r.id}">${r.c} (${r.u})</option>`).join('')}</optgroup>`).join('');
-  s.value = 'TX_RS';
-  s.onchange = colorerCarteEPCI;
+  // Deux listes : la thématique, puis l'indicateur de cette thématique (le dernier choisi y est retenu).
+  const th = document.getElementById('tc-theme'), s = document.getElementById('tc-ind');
+  const champ = document.getElementById('tc-ind-champ'), dernier = {};
+  th.innerHTML = '<option value="__ressemblance">Ressemblance avec NCPA</option>' +
+    EP_THEMES.map(t=>`<option value="${t}">${t}</option>`).join('');
+  const remplir = t => {
+    const ratios = EP_RATIOS.filter(r=>r.t===t);
+    s.innerHTML = ratios.map(r=>`<option value="${r.id}">${r.c} (${r.u})</option>`).join('');
+    s.value = dernier[t] || ratios[0]?.id || '';
+  };
+  const choisirTheme = ()=>{
+    const ress = th.value==='__ressemblance';
+    champ.style.display = ress ? 'none' : '';
+    if(ress){ s.innerHTML = '<option value="__ressemblance"></option>'; s.value = '__ressemblance' }
+    else remplir(th.value);
+    colorerCarteEPCI();
+  };
+  th.value = EP_RATIOS.find(r=>r.id==='TX_RS')?.t || EP_THEMES[0];
+  remplir(th.value); s.value = 'TX_RS';
+  th.onchange = choisirTheme;
+  s.onchange = ()=>{ dernier[th.value] = s.value; colorerCarteEPCI() };
   const c = document.getElementById('tc-cherche');
   c.onchange = ()=>{ const t = sirenDeChoix(c.value) || (/ncpa|normandie-cabourg/i.test(c.value) ? EP_NCPA : null);
     if(t){ choisirEPCI(t, true); c.value = '' } };
