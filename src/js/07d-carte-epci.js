@@ -82,6 +82,13 @@ function couchesEPCI(){
            'fill-opacity':['case',['boolean',['feature-state','off'],false],0.12,0.85]}}, avant);
   EMAP.addLayer({id:'epci-trait', type:'line', source:'epci',
     paint:{'line-color':'#FFFFFF','line-width':['interpolate',['linear'],['zoom'],4,0.3,8,1,11,1.6]}}, avant);
+  // Limites régionales : trait fin et translucide, simple repère sous les tracés de survol et de sélection
+  if(typeof GEO_REGIONS!=='undefined' && GEO_REGIONS){
+    EMAP.addSource('regions', {type:'geojson', data:GEO_REGIONS});
+    EMAP.addLayer({id:'regions-trait', type:'line', source:'regions', layout:{'line-join':'round'},
+      paint:{'line-color':C.encre,'line-opacity':0.45,
+             'line-width':['interpolate',['linear'],['zoom'],4,0.6,8,1.1,11,1.5]}}, avant);
+  }
   EMAP.addLayer({id:'epci-survol', type:'line', source:'epci', filter:['==',['get','s'],''],
     paint:{'line-color':C.encre,'line-width':1.6}}, avant);
   EMAP.addLayer({id:'epci-sel', type:'line', source:'epci', filter:['==',['get','s'],''],

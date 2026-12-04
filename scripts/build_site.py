@@ -170,9 +170,9 @@ def organisation_dechets() -> dict:
     return out
 
 
-def contours_epci() -> str:
-    """Contours simplifiés des EPCI (fetch_contours_epci.py), embarqués tels quels ; null si absents."""
-    f = P / "epci_contours.geojson"
+def contours(nom: str) -> str:
+    """Contours simplifiés (fetch_contours_epci.py), embarqués tels quels ; null si absents."""
+    f = P / nom
     return f.read_text(encoding="utf-8").replace("</", "<\\/") if f.exists() else "null"
 
 
@@ -215,7 +215,8 @@ def main() -> int:
         f"const GEO_NCPA = {js(geo)};\n"
         f"const SUPERFICIES = {js(superficies)};\n"
         f"const EPCI = {js(comparaison_epci())};\n"
-        f"const GEO_EPCI = {contours_epci()};\n"
+        f"const GEO_EPCI = {contours('epci_contours.geojson')};\n"
+        f"const GEO_REGIONS = {contours('regions_contours.geojson')};\n"
         f"const BUILD = {js(build)};\n"
         "</script>\n"
         f"<script>\n{app}\n"
