@@ -210,9 +210,11 @@ function pageDemo(){
    à l'EPCI ; contour de référence : la France pour l'EPCI, l'EPCI pour une commune. */
 const TRANCHES = range(0,20).map(k=>k<20 ? `${k*5}-${k*5+4} ans` : '100 ans ou plus');
 let PYR_CHOIX = null;
+/* PYRAMIDE est injectée par build_site.py ; son absence (livrable ancien, tests) ne doit rien casser */
+const PYR = typeof PYRAMIDE !== 'undefined' && PYRAMIDE ? PYRAMIDE : {};
 
 function profilAges(code){
-  const t = PYRAMIDE.t && PYRAMIDE.t[code]; if(!t) return null;
+  const t = PYR.t && PYR.t[code]; if(!t) return null;
   const tot = t.F.reduce((a,b)=>a+b,0) + t.M.reduce((a,b)=>a+b,0);
   const pc = a => a.map(v=>v/tot*100);
   const somme = (k0,k1) => range(k0,k1).reduce((a,k)=>a+t.F[k]+t.M[k],0);
@@ -224,24 +226,25 @@ function profilAges(code){
 function blocPyramide(){
   const host = document.getElementById('c-demo-pyramide');
   const choix = document.getElementById('pyr-choix');
-  if(!PYRAMIDE.t || !PYRAMIDE.t[PYRAMIDE.ncpa]){
+  if(!PYR.t || !PYR.t[PYR.ncpa]){
     host.innerHTML = '<p class="note">Données de pyramide des âges non disponibles dans cette version.</p>';
-    choix.closest('.ctrls').style.display = 'none';
+    document.getElementById('pyr-ctrls').style.display = 'none';
+    ['pyr-kpi','pyr-note','pyr-sous-titre'].forEach(id=>document.getElementById(id).innerHTML='');
     return;
   }
   if(!choix.options.length){
-    choix.innerHTML = `<option value="${PYRAMIDE.ncpa}">Ensemble de l'EPCI</option>` +
-      COM.filter(c=>PYRAMIDE.t[c]).map(c=>`<option value="${c}">${NOM(c)}</option>`).join('');
+    choix.innerHTML = `<option value="${PYR.ncpa}">Ensemble de l'EPCI</option>` +
+      COM.filter(c=>PYR.t[c]).map(c=>`<option value="${c}">${NOM(c)}</option>`).join('');
     choix.addEventListener('change', ()=>{PYR_CHOIX = choix.value; blocPyramide()});
   }
-  const code = PYR_CHOIX || PYRAMIDE.ncpa; choix.value = code;
-  const estEpci = code===PYRAMIDE.ncpa;
-  const refCode = estEpci ? 'FRANCE' : PYRAMIDE.ncpa, refNom = estEpci ? 'France' : 'EPCI';
+  const code = PYR_CHOIX || PYR.ncpa; choix.value = code;
+  const estEpci = code===PYR.ncpa;
+  const refCode = estEpci ? 'FRANCE' : PYR.ncpa, refNom = estEpci ? 'France' : 'EPCI';
   const nom = estEpci ? "l'EPCI" : NOM(code);
   const p = profilAges(code), r = profilAges(refCode);
 
   document.getElementById('pyr-sous-titre').textContent =
-    `${estEpci ? 'EPCI' : NOM(code)}, ${fmt(p.tot,0)} habitants · recensement ${PYRAMIDE.periode}, en % de la population`;
+    `${estEpci ? 'EPCI' : NOM(code)}, ${fmt(p.tot,0)} habitants · recensement ${PYR.periode}, en % de la population`;
   const ecart = (a,b,d,u) => b==null ? '' : `${refNom} : ${fmt(b,d)}${u||''}`;
   document.getElementById('pyr-kpi').innerHTML =
     kpi('Âge médian', fmt(p.md,1), ecart(p.md,r&&r.md,1,' ans'), {unit:'ans', accent:1}) +
@@ -255,7 +258,7 @@ function blocPyramide(){
   document.getElementById('pyr-note').innerHTML =
     (p.tot < 500 ? `<b>${NOM(code)} compte moins de 500 habitants :</b> chaque tranche ne regroupe que quelques personnes, `
       + `et un écart au contour ${refNom} peut tenir à une seule famille. ` : '') +
-    `Effectifs estimés par l'INSEE à partir du recensement ${PYRAMIDE.periode} (tableau POP1), arrondis à l'unité. `+
+    `Effectifs estimés par l'INSEE à partir du recensement ${PYR.periode} (tableau POP1), arrondis à l'unité. `+
     `Le contour noir donne la répartition ${estEpci ? 'de la France entière' : "de l'ensemble de l'EPCI"}, ramenée à la même population. `+
     `L'âge médian partage la population en deux moitiés égales. Survolez une tranche pour lire ses effectifs.`;
 }
