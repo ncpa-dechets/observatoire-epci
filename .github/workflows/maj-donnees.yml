@@ -41,6 +41,9 @@ jobs:
       - name: Mesures complémentaires (INSEE Melodi)
         run: python scripts/fetch_melodi.py
 
+      - name: Pyramide des âges de NCPA et de ses communes (INSEE Melodi)
+        run: python scripts/fetch_pyramide.py
+
       - name: Finances, intégration et population DGF des EPCI (OFGL)
         run: python scripts/fetch_ofgl.py
 

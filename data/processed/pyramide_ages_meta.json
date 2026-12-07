@@ -1,0 +1,8 @@
+{
+  "source": "https://api.insee.fr/melodi/data/DS_RP_TD_POPULATION_AGESEX_PRINC",
+  "periode": "2023",
+  "sha256": "352746322fd8c212926883a8f3141594c352beb6848f411d0dbd8257e7fab8fe",
+  "date_extraction": "2026-12-07",
+  "nb_territoires": 40,
+  "nb_lignes": 8080
+}

@@ -202,6 +202,128 @@ function pageDemo(){
   barRank(document.getElementById('c-demo-gain'), gains, {u:'hab', d:0, rowH:16});
 
   smallMultiples(document.getElementById('c-demo-small'), ans);
+  blocPyramide();
+}
+
+/* --- pyramide des âges (fetch_pyramide.py) : 21 tranches de 5 ans, 0-4 … 95-99, 100+ ----
+   Barres en % de la population du territoire, pour comparer une commune de 90 habitants
+   à l'EPCI ; contour de référence : la France pour l'EPCI, l'EPCI pour une commune. */
+const TRANCHES = range(0,20).map(k=>k<20 ? `${k*5}-${k*5+4} ans` : '100 ans ou plus');
+let PYR_CHOIX = null;
+
+function profilAges(code){
+  const t = PYRAMIDE.t && PYRAMIDE.t[code]; if(!t) return null;
+  const tot = t.F.reduce((a,b)=>a+b,0) + t.M.reduce((a,b)=>a+b,0);
+  const pc = a => a.map(v=>v/tot*100);
+  const somme = (k0,k1) => range(k0,k1).reduce((a,k)=>a+t.F[k]+t.M[k],0);
+  const jeunes = somme(0,3), vieux = somme(13,20);
+  return {t, tot, F:pc(t.F), M:pc(t.M), md:t.md,
+          jeunes:jeunes/tot*100, vieux:vieux/tot*100, iv: jeunes ? vieux/jeunes*100 : null};
+}
+
+function blocPyramide(){
+  const host = document.getElementById('c-demo-pyramide');
+  const choix = document.getElementById('pyr-choix');
+  if(!PYRAMIDE.t || !PYRAMIDE.t[PYRAMIDE.ncpa]){
+    host.innerHTML = '<p class="note">Données de pyramide des âges non disponibles dans cette version.</p>';
+    choix.closest('.ctrls').style.display = 'none';
+    return;
+  }
+  if(!choix.options.length){
+    choix.innerHTML = `<option value="${PYRAMIDE.ncpa}">Ensemble de l'EPCI</option>` +
+      COM.filter(c=>PYRAMIDE.t[c]).map(c=>`<option value="${c}">${NOM(c)}</option>`).join('');
+    choix.addEventListener('change', ()=>{PYR_CHOIX = choix.value; blocPyramide()});
+  }
+  const code = PYR_CHOIX || PYRAMIDE.ncpa; choix.value = code;
+  const estEpci = code===PYRAMIDE.ncpa;
+  const refCode = estEpci ? 'FRANCE' : PYRAMIDE.ncpa, refNom = estEpci ? 'France' : 'EPCI';
+  const nom = estEpci ? "l'EPCI" : NOM(code);
+  const p = profilAges(code), r = profilAges(refCode);
+
+  document.getElementById('pyr-sous-titre').textContent =
+    `${estEpci ? 'EPCI' : NOM(code)}, ${fmt(p.tot,0)} habitants · recensement ${PYRAMIDE.periode}, en % de la population`;
+  const ecart = (a,b,d,u) => b==null ? '' : `${refNom} : ${fmt(b,d)}${u||''}`;
+  document.getElementById('pyr-kpi').innerHTML =
+    kpi('Âge médian', fmt(p.md,1), ecart(p.md,r&&r.md,1,' ans'), {unit:'ans', accent:1}) +
+    kpi('Moins de 20 ans', fmt(p.jeunes,1), ecart(p.jeunes,r&&r.jeunes,1,' %'), {unit:'%'}) +
+    kpi('65 ans ou plus', fmt(p.vieux,1), ecart(p.vieux,r&&r.vieux,1,' %'), {unit:'%'}) +
+    kpi('Indice de vieillissement', fmt(p.iv,0), '65 ans ou plus pour 100 moins de 20 ans' +
+        (r&&r.iv!=null ? ` · ${refNom} : ${fmt(r.iv,0)}` : ''));
+
+  pyramide(host, p, r, refNom);
+
+  document.getElementById('pyr-note').innerHTML =
+    (p.tot < 500 ? `<b>${NOM(code)} compte moins de 500 habitants :</b> chaque tranche ne regroupe que quelques personnes, `
+      + `et un écart au contour ${refNom} peut tenir à une seule famille. ` : '') +
+    `Effectifs estimés par l'INSEE à partir du recensement ${PYRAMIDE.periode} (tableau POP1), arrondis à l'unité. `+
+    `Le contour noir donne la répartition ${estEpci ? 'de la France entière' : "de l'ensemble de l'EPCI"}, ramenée à la même population. `+
+    `L'âge médian partage la population en deux moitiés égales. Survolez une tranche pour lire ses effectifs.`;
+}
+
+function pyramide(host, p, r, refNom){
+  const W = largeur(host), rowH = 17, n = 21, etroit = W < 560;
+  const m = {t:etroit?58:40, r:14, b:30, l:14}, mil = etroit?52:74;   // mil : colonne centrale des âges
+  const H = m.t + n*rowH + m.b;
+  const demi = (W - m.l - m.r - mil)/2;
+  const xC = m.l + demi, xD = xC + mil;                   // bord gauche des femmes
+  const s = svg(W,H); host.innerHTML=''; host.appendChild(s);
+  let hi = 0;
+  [p, r].forEach(o=>{ if(o) [...o.F, ...o.M].forEach(v=>hi=Math.max(hi,v)) });
+  const nk = nice(hi), sc = v => v/nk.hi*demi;
+  const Y = k => m.t + (n-1-k)*rowH;                      // 100 ans ou plus en haut
+
+  // graduations symétriques
+  for(let v=0, i=0; v<=nk.hi+1e-9; v+=nk.step, i++){
+    [xC - sc(v), xD + sc(v)].forEach(x=>{
+      el(s,'line',{x1:x, x2:x, y1:m.t-4, y2:m.t+n*rowH, stroke:C.trait, 'stroke-width':1});
+      if(!etroit || i%2===0)
+        el(s,'text',{x, y:m.t+n*rowH+16, 'text-anchor':'middle', 'font-size':11, fill:C.ardoise}, fmt(v, Number.isInteger(v)?0:1)+' %');
+    });
+  }
+  el(s,'text',{x:xC-4, y:m.t-12, 'text-anchor':'end', 'font-size':12.5, 'font-weight':700, fill:C.maree}, 'Hommes');
+  el(s,'text',{x:xD+4, y:m.t-12, 'font-size':12.5, 'font-weight':700, fill:C.or}, 'Femmes');
+  if(r){   // sur écran étroit, la légende passe sur sa propre ligne au-dessus de « Hommes / Femmes »
+    const yL = etroit ? m.t-34 : m.t-12, lib = `contour : ${refNom}`;
+    el(s,'line',{x1:W-m.r-lib.length*6.2-22, x2:W-m.r-lib.length*6.2-6, y1:yL-4, y2:yL-4, stroke:C.encre, 'stroke-width':1.6});
+    el(s,'text',{x:W-m.r, y:yL, 'text-anchor':'end', 'font-size':11.5, fill:C.ardoise}, lib);
+  }
+
+  const surlignes = [];
+  for(let k=0; k<n; k++){
+    const y = Y(k);
+    const fond = el(s,'rect',{x:m.l, y, width:W-m.l-m.r, height:rowH, fill:C.sable, opacity:0});
+    surlignes.push(fond);
+    el(s,'rect',{x:xC - sc(p.M[k]), y:y+1.5, width:sc(p.M[k]), height:rowH-3, rx:2, fill:C.maree});
+    el(s,'rect',{x:xD, y:y+1.5, width:sc(p.F[k]), height:rowH-3, rx:2, fill:C.or});
+    if(k%2===0 || k===n-1)
+      el(s,'text',{x:(xC+xD)/2, y:y+rowH/2+4, 'text-anchor':'middle', 'font-size':11, fill:C.ardoise},
+         k<20 ? `${k*5}-${k*5+4}` : '100+');
+  }
+  // contour de référence en escalier, de 100 ans ou plus à 0-4 ans
+  if(r){
+    const marche = (cote) => {
+      let d = '';
+      for(let k=n-1; k>=0; k--){
+        const x = cote<0 ? xC - sc(r.M[k]) : xD + sc(r.F[k]);
+        d += (d ? 'L' : 'M') + x + ',' + Y(k) + ' L' + x + ',' + (Y(k)+rowH) + ' ';
+      }
+      el(s,'path',{d, fill:'none', stroke:C.encre, 'stroke-width':1.6, 'stroke-linejoin':'round'});
+    };
+    marche(-1); marche(1);
+  }
+  // zones de survol, au-dessus de tout
+  for(let k=0; k<n; k++){
+    const z = el(s,'rect',{x:m.l, y:Y(k), width:W-m.l-m.r, height:rowH, fill:'transparent'});
+    z.style.cursor = 'crosshair';
+    z.addEventListener('mousemove', e=>{
+      surlignes.forEach((f,i)=>f.setAttribute('opacity', i===k?1:0));
+      const ligne = (lab, eff, part, ref) =>
+        `${lab} : ${fmt(Math.round(eff),0)} · ${fmt(part,1)} %` + (ref!=null ? ` <span style="opacity:.7">(${refNom} ${fmt(ref,1)} %)</span>` : '');
+      tipOn(e, `<b>${TRANCHES[k]}</b><br>` + ligne('Hommes', p.t.M[k], p.M[k], r&&r.M[k]) + '<br>' +
+                ligne('Femmes', p.t.F[k], p.F[k], r&&r.F[k]));
+    });
+    z.addEventListener('mouseleave', ()=>{ surlignes.forEach(f=>f.setAttribute('opacity',0)); tipOff(); });
+  }
 }
 
 function smallMultiples(host, ans){
