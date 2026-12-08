@@ -60,7 +60,10 @@ function pageDonnees(){
       const n=Object.keys(DATA.series).filter(k=>(DATA.indicateurs[k.split('::')[0]]||{}).src===c).length;
       return `<tr><td class="txt">${c}</td><td class="txt"><a href="${o.url}" target="_blank" rel="noopener">${o.s}</a></td><td class="txt">${o.p}</td><td>${n} séries</td></tr>`;
     }).join('')+'</tbody></table>'+
-    '<p class="note">Revenus EPCI : <a href="https://www.insee.fr/fr/statistiques/2521169" target="_blank" rel="noopener">comparateur de territoires INSEE</a>. Les valeurs publiées et leur provenance sont conservées dans les exports.</p>';
+    '<p class="note">Revenus EPCI : <a href="https://www.insee.fr/fr/statistiques/2521169" target="_blank" rel="noopener">comparateur de territoires INSEE</a>. Les valeurs publiées et leur provenance sont conservées dans les exports.</p>'+
+    (PYR.t ? `<p class="note">Pyramide des âges : <a href="https://api.insee.fr/melodi" target="_blank" rel="noopener">INSEE Melodi</a>, `+
+      `jeu <code>DS_RP_TD_POPULATION_AGESEX_PRINC</code> (tableau POP1, recensement ${PYR.periode}), âge révolu par sexe pour l'EPCI, `+
+      `ses communes et la France, regroupé en tranches de 5 ans ; extraction du ${PYR.extraction}.</p>` : '');
 }
 
 function methodeEPCI(){

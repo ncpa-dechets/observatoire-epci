@@ -9,6 +9,7 @@ const html = fs.readFileSync(path.join(root, 'dist/index.html'), 'utf8').replace
 const data = JSON.parse(html.match(/const DATA = (.*);\r?\n/)[1]);
 const surfaces = JSON.parse(html.match(/const SUPERFICIES = (.*);\r?\n/)[1]);
 const epci = JSON.parse(html.match(/const EPCI = (.*);\r?\n/)[1]);
+const pyramide = JSON.parse(html.match(/const PYRAMIDE = (.*);\r?\n/)[1]);
 const modules = fs.readdirSync(path.join(root,'src/js')).filter(f=>f.endsWith('.js')).sort()
   .map(f=>fs.readFileSync(path.join(root,'src/js',f),'utf8').replace(/\r\n/g,'\n'));
 
@@ -26,7 +27,8 @@ class Element {
   addEventListener(){}
   querySelectorAll(){return []}
 }
-function app(mutator=()=>{}){
+// opts.pyramide : remplace la pyramide du livrable ; null = constante PYRAMIDE absente
+function app(mutator=()=>{}, opts={}){
   const fixture=structuredClone(data);mutator(fixture);
   const nodes=new Map();
   const node=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id)};
@@ -34,6 +36,8 @@ function app(mutator=()=>{}){
     querySelectorAll:()=>[],createElement:()=>new Element(),createElementNS:()=>new Element()},
     addEventListener(){},scrollTo(){},setTimeout,clearTimeout,Blob,URL});
   vm.runInContext(`const DATA=${JSON.stringify(fixture)}; const SUPERFICIES=${JSON.stringify(surfaces)}; const EPCI=${JSON.stringify(epci)};`,context);
+  const pyr='pyramide' in opts ? opts.pyramide : pyramide;
+  if(pyr) vm.runInContext(`const PYRAMIDE=${JSON.stringify(pyr)};`,context);
   vm.runInContext(modules.join('\n'),context);
   return {run:code=>vm.runInContext(code,context),node};
 }
@@ -203,6 +207,37 @@ test('toutes les restitutions hors carte s’exécutent et aucun SVG ne contient
   a.run("atlasVue='tout';pageAtlas()");
   const inspect=e=>{for(const v of Object.values(e.attrs))assert.ok(!/NaN|Infinity/.test(v),v);e.children.forEach(inspect)};
   for(const id of ['c-pop','c-constr','c-cst-surf','c-duel-profil','c-heat'])inspect(a.node(id));
+});
+
+test('pyramide des âges : 21 tranches, totaux de l’EPCI égaux aux communes, rendu sans NaN',()=>{
+  const t=pyramide.t, somme=o=>o.F.concat(o.M).reduce((a,b)=>a+b,0);
+  assert.ok(t[pyramide.ncpa] && t.FRANCE);
+  for(const o of Object.values(t)){assert.equal(o.F.length,21);assert.equal(o.M.length,21)}
+  const communes=Object.keys(data.communes).filter(c=>t[c]);
+  assert.equal(communes.length,Object.keys(data.communes).length);
+  // tranches arrondies au dixième : tolérance de 0,1 %, comme dans fetch_pyramide.py
+  const epciTot=somme(t[pyramide.ncpa]), comTot=communes.reduce((a,c)=>a+somme(t[c]),0);
+  assert.ok(Math.abs(epciTot/comTot-1)<0.001,`${epciTot} != ${comTot}`);
+  const a=app();
+  const inspect=e=>{for(const v of Object.values(e.attrs))assert.ok(!/NaN|Infinity/.test(v),v);e.children.forEach(inspect)};
+  a.run('pageDemo()');
+  assert.match(a.node('pyr-kpi').innerHTML,/France : /);
+  inspect(a.node('c-demo-pyramide'));
+  const petite=communes.sort((x,y)=>somme(t[x])-somme(t[y]))[0];
+  a.run(`PYR_CHOIX='${petite}'; blocPyramide()`);
+  assert.match(a.node('pyr-kpi').innerHTML,/EPCI : /);
+  assert.match(a.node('pyr-note').innerHTML,/moins de 500 habitants/);
+  inspect(a.node('c-demo-pyramide'));
+  const p=a.run(`profilAges('${pyramide.ncpa}')`);
+  close(p.F.concat(p.M).reduce((x,y)=>x+y,0),100);
+});
+
+test('pyramide des âges : sans données, la page Démographie se rend et l’annonce',()=>{
+  const a=app(()=>{},{pyramide:null});
+  a.run('pageDemo()');
+  assert.match(a.node('c-demo-pyramide').innerHTML,/non disponibles/);
+  assert.equal(a.node('pyr-ctrls').style.display,'none');
+  assert.equal(a.node('pyr-kpi').innerHTML,'');
 });
 
 /* --- comparaison inter-EPCI ------------------------------------------------ */

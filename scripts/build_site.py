@@ -5,7 +5,7 @@ Ce même fichier est publié sur GitHub Pages et peut être téléchargé pour u
 hors connexion (seuls les fonds de carte demandent internet).
 
 Entrées : src/index.template.html, src/js/*.js (ordre alphabétique),
-          vendor/ (MapLibre), data/processed/*.csv et *.geojson,
+          vendor/ (MapLibre), data/processed/*.csv et *.geojson (dont pyramide_ages.csv),
           data/config/ (ratios et périmètres de la comparaison inter-EPCI)
 Sortie  : dist/index.html
 
@@ -170,6 +170,32 @@ def organisation_dechets() -> dict:
     return out
 
 
+def pyramide_ages() -> dict:
+    """Pyramide des âges (fetch_pyramide.py) en tranches de 5 ans : 0-4 … 95-99, puis 100 ans ou plus.
+    Âge par âge, une petite commune donne une pyramide en dents de scie illisible.
+    md = âge médian calculé sur les âges révolus (interpolé dans l'année d'âge)."""
+    f = P / "pyramide_ages.csv"
+    if not f.exists():
+        return {}
+    d = pd.read_csv(f, dtype={"code_geo": str})
+    meta = json.loads((P / "pyramide_ages_meta.json").read_text(encoding="utf-8"))
+    d["tranche"] = (d["age"] // 5).clip(upper=20)
+    territoires = {}
+    for code, g in d.groupby("code_geo"):
+        t = g.pivot_table(index="tranche", columns="sexe", values="valeur", aggfunc="sum").reindex(range(21), fill_value=0)
+        par_age = g.groupby("age")["valeur"].sum().sort_index()
+        cumul, moitie, md = 0.0, par_age.sum() / 2, None
+        for age, v in par_age.items():
+            if cumul + v >= moitie:
+                md = round(age + (moitie - cumul) / v, 1) if v else float(age)
+                break
+            cumul += v
+        territoires[code] = {"F": [round(float(x), 1) for x in t["F"]],
+                             "M": [round(float(x), 1) for x in t["M"]], "md": md}
+    return {"periode": meta["periode"], "source": meta["source"], "extraction": meta["date_extraction"],
+            "ncpa": "200065563", "t": territoires}
+
+
 def contours(nom: str) -> str:
     """Contours simplifiés (fetch_contours_epci.py), embarqués tels quels ; null si absents."""
     f = P / nom
@@ -215,6 +241,7 @@ def main() -> int:
         f"const GEO_NCPA = {js(geo)};\n"
         f"const SUPERFICIES = {js(superficies)};\n"
         f"const EPCI = {js(comparaison_epci())};\n"
+        f"const PYRAMIDE = {js(pyramide_ages())};\n"
         f"const GEO_EPCI = {contours('epci_contours.geojson')};\n"
         f"const GEO_REGIONS = {contours('regions_contours.geojson')};\n"
         f"const BUILD = {js(build)};\n"

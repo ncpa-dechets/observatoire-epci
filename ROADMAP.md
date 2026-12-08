@@ -58,6 +58,8 @@ Plutôt que d'agréger des fichiers communaux, l'API Melodi de l'INSEE fournit d
 
 - [x] Capacité d'accueil touristique : lits marchands, taux de fonction touristique, part de l'hôtellerie
 - [x] Part des 65 ans et plus, taux de chômage
+- [x] Pyramide des âges de NCPA et de chacune des 38 communes, contour France ou EPCI (Melodi, tableau POP1,
+      âge révolu × sexe, regroupé en tranches de 5 ans) — `fetch_pyramide.py`, page *Démographie*
 - [x] Équipements structurants (sélection versionnée dans `melodi.json`), généralistes, spécialistes
 - [x] Concentration d'emploi, part des actifs travaillant dans leur commune
 - [x] Finances consolidées OFGL : fonctionnement, personnel, impôts, investissement, épargne, dette
