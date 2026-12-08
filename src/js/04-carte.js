@@ -15,15 +15,43 @@ const TUILES_IGN = 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERS
 const CLE_INSEE = ['code_insee','INSEE_COM','insee_com','codgeo','CODGEO','code','insee','id','com','COM'];
 const PALETTE_CARTE = ['#EDF2F0','#C9DBD8','#8FBAC4','#4E8E9C','#2A6F7F'];
 
-function initCarte(){
+/* Les indicateurs calculés sont rangés dans la thématique du classeur dont ils relèvent */
+const THEME_DERIVES = {
+  D_TVAM:'1. Population & démographie', D_DENSP:'1. Population & démographie',
+  D_TXRS:'2. Logement & habitat', D_TXVAC:'2. Logement & habitat', D_DENSL:'2. Logement & habitat',
+  D_DENSL2:'2. Logement & habitat', D_REAL:'2. Logement & habitat', D_AUT1K:'2. Logement & habitat',
+  D_LITSM:'8. Tourisme & attractivité', D_LITSN:'8. Tourisme & attractivité', D_LITS:'8. Tourisme & attractivité',
+  D_PRESS:'8. Tourisme & attractivité', D_POINTE:'8. Tourisme & attractivité', D_DENSLIT:'8. Tourisme & attractivité',
+  D_SUP:'11. Foncier, urbanisme & artificialisation'
+};
+const themeCarte = k => k.startsWith('D_') ? (THEME_DERIVES[k] || 'Indicateurs calculés') : themeDe(k) || 'Autres';
+const libTheme = t => t.replace(/^\d+\.\s*/, '');
+const rangTheme = t => { const n = parseInt(t, 10); return isNaN(n) ? 999 : n };
+const INDIC_CARTE = () => [...Object.keys(DERIVES), ...Object.keys(DATA.series)];
+
+/* Remplit la liste des indicateurs d'une thématique, en deux groupes selon le mode de représentation.
+   Garde l'indicateur demandé s'il appartient à la thématique, sinon prend le premier. */
+function remplitIndicateurs(theme, garde){
   const sel = document.getElementById('map-ind');
-  if(sel.options.length){ if(!GEO && typeof GEO_NCPA!=='undefined') fondEmbarque(); return }
-  const liste = [...Object.keys(DERIVES), ...Object.keys(DATA.series)];
+  const ks = INDIC_CARTE().filter(k=>themeCarte(k)===theme);
   const opt = k=>`<option value="${k}">${libDe(k)}</option>`;
+  const stocks = ks.filter(estStock), taux = ks.filter(k=>!estStock(k));
   sel.innerHTML =
-    `<optgroup label="Effectifs : cercles proportionnels">${liste.filter(estStock).map(opt).join('')}</optgroup>` +
-    `<optgroup label="Taux, ratios, moyennes : aplats de couleur">${liste.filter(k=>!estStock(k)).map(opt).join('')}</optgroup>`;
-  sel.value = 'D_TXRS';
+    (stocks.length ? `<optgroup label="Effectifs : cercles proportionnels">${stocks.map(opt).join('')}</optgroup>` : '') +
+    (taux.length ? `<optgroup label="Taux, ratios, moyennes : aplats de couleur">${taux.map(opt).join('')}</optgroup>` : '');
+  const ordre = [...stocks, ...taux];
+  sel.value = ordre.includes(garde) ? garde : ordre[0];
+}
+
+function initCarte(){
+  const sel = document.getElementById('map-ind'), selT = document.getElementById('map-theme');
+  if(sel.options.length){ if(!GEO && typeof GEO_NCPA!=='undefined') fondEmbarque(); return }
+  const themes = [...new Set(INDIC_CARTE().map(themeCarte))].sort((a,b)=>rangTheme(a)-rangTheme(b)||a.localeCompare(b,'fr'));
+  const nb = t => INDIC_CARTE().filter(k=>themeCarte(k)===t).length;
+  selT.innerHTML = themes.map(t=>`<option value="${t}">${libTheme(t)} (${nb(t)})</option>`).join('');
+  selT.value = themeCarte('D_TXRS');
+  remplitIndicateurs(selT.value, 'D_TXRS');
+  selT.onchange = ()=>{ remplitIndicateurs(selT.value); dessineCarte() };
   const drop = document.getElementById('map-drop');
   ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault(); drop.classList.add('over')}));
   ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault(); drop.classList.remove('over')}));

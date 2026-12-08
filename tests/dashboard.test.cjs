@@ -147,6 +147,23 @@ test('la carte efface les couleurs et infobulles lors du passage à une année v
   assert.match(a.node('map-legend').innerHTML,/Aucune donnée/);
 });
 
+test('la carte range chaque indicateur dans une thématique du classeur',()=>{
+  const a=app();
+  /* aucun indicateur calculé ne reste hors thématique */
+  assert.equal(a.run("INDIC_CARTE().filter(k=>!/^\\d+\\./.test(themeCarte(k))).join(',')"),'');
+  assert.equal(a.run("themeCarte('D_TXRS')"),a.run("themeDe('I039')"));
+  assert.equal(a.run("themeCarte('D_LITS')"),a.run("themeDe('I385')"));
+  /* la liste des indicateurs ne montre que la thématique choisie, en deux groupes */
+  a.run("remplitIndicateurs(themeCarte('D_LITS'),'D_PRESS')");
+  const html=a.node('map-ind').innerHTML;
+  assert.match(html,/cercles proportionnels[\s\S]*D_LITS/);
+  assert.match(html,/aplats de couleur[\s\S]*D_PRESS/);
+  assert.doesNotMatch(html,/"D_TXRS"/);
+  assert.equal(a.node('map-ind').value,'D_PRESS');
+  a.run("remplitIndicateurs(themeCarte('D_TXRS'),'D_PRESS')");
+  assert.notEqual(a.node('map-ind').value,'D_PRESS');
+});
+
 test('la carte représente les effectifs par cercles proportionnels et les taux par aplats',()=>{
   const a=app();
   assert.equal(a.run("estStock('I001')"),true);
