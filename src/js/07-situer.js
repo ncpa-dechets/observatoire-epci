@@ -89,7 +89,7 @@ function tableauCompare(perim, sirenB, quoi){
         <td class="txt bande">${bande(r.id, st, [{v:b, c:C.duelB, carre:true},{v:a, c:C.duelA}])}</td></tr>`;
     }).join('')).join('');
   return `<div class="tbl-wrap" style="max-height:none"><table><thead><tr><th class="txt">Indicateur</th>
-    <th>${pastilleDuel('A',C.duelA)} NCPA</th><th title="${e.n}">${pastilleDuel('B',C.duelB,true)} ${nomB}</th><th title="différence de scores z, en écarts-types du périmètre">Écart (σ)</th>
+    <th>${pastilleDuel('A',C.duelA)} NCPA</th><th title="${e.n}">${pastilleDuel('B',C.duelB,true)} ${nomB}</th><th title="Différence entre les deux EPCI, en écarts-types du périmètre (l'écart habituel entre EPCI) : autour de ±1, différence ordinaire ; ±2 ou plus, différence marquée. Positif : l'autre EPCI a une valeur plus élevée que NCPA.">Écart (σ)</th>
     <th class="txt">Position dans « ${epLibPerim(perim)} » <span style="text-transform:none;letter-spacing:0;font-weight:400">— ${pastilleDuel('A',C.duelA)} rond orange : NCPA, ${pastilleDuel('B',C.duelB,true)} carré bleu : ${quoi}</span></th></tr></thead>
     <tbody>${lignes}</tbody></table></div>`;
 }

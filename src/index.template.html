@@ -194,6 +194,7 @@ tbody tr.hi{background:var(--rouge-clair)}
 .dv-grad{height:16px}
 .dv-grad span{position:absolute; transform:translateX(-50%); font-size:11px; color:var(--ardoise); white-space:nowrap}
 .dv-detail{margin-top:12px; font-size:13px} .dv-detail summary{cursor:pointer; color:var(--ardoise)}
+.methode-detail{max-width:120ch} .methode-detail summary{font-weight:600} .methode-detail ol{margin:8px 0 0; padding-left:20px; color:var(--ardoise); font-size:13.5px; line-height:1.5} .methode-detail li{margin:0 0 6px}
 @media (max-width:760px){ .dv-ligne{grid-template-columns:100px 70px 1fr; } .dv-ligne > :last-child{display:none} }
 /* repères A / B de « Comparer 2 communes » */
 .duel-pastille{display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px;
@@ -405,8 +406,8 @@ svg{display:block; width:100%; height:auto; overflow:visible}
     <div class="card"><h3>Croissance annuelle moyenne 2010–2023 <span class="sub">%/an, par commune</span></h3><div id="c-demo-tvam"></div></div>
     <div class="card"><h3>Contribution à la croissance <span class="sub">habitants gagnés ou perdus depuis 2010</span></h3><div id="c-demo-gain"></div></div>
   </div>
-  <div class="card"><h3>38 trajectoires <span class="sub">chaque commune, indice base 100 en 2010</span></h3><div id="c-demo-small"></div>
-  <p class="note">Survolez une courbe pour l'isoler. Les communes de moins de 300 habitants affichent des variations fortes qui relèvent souvent de l'aléa statistique, pas d'une dynamique.</p></div>
+  <div class="card"><h3>38 trajectoires <span class="sub">population de chaque commune de 2010 à 2023, de la plus forte croissance à la plus forte baisse</span></h3><div id="c-demo-small"></div>
+  <p class="note">Chaque vignette part du niveau de 2010 (trait gris) : la courbe bleue monte quand la commune gagne des habitants, la courbe dorée descend quand elle en perd. Le trait rouge fin rappelle l'évolution de l'EPCI. Toutes les vignettes ont la même échelle et se comparent directement. En pointillé, les communes de moins de 300 habitants : leurs fortes variations relèvent souvent de l'aléa statistique plus que d'une vraie dynamique. Survolez une vignette pour le détail.</p></div>
 </section>
 
 <!-- ======================= LOGEMENT ======================= -->
@@ -429,24 +430,24 @@ svg{display:block; width:100%; height:auto; overflow:visible}
 <!-- ======================= CONSTRUCTION ======================= -->
 <section class="page" id="p-construction">
   <div class="page-head"><div class="eyebrow">Thématique 3</div><h2>Construction neuve</h2>
-  <p class="lede">Sitadel2 : autorisations 2013–2025, mises en chantier 2013–2024. Les chantiers d'une année peuvent correspondre à des permis antérieurs : leur rapport aux autorisations de la même année ne mesure pas un taux de réalisation des permis. Les flux absents ne sont pas reportés.</p></div>
+  <p class="lede">Sitadel2 : autorisations 2013–2025, mises en chantier 2013–2024. Un chantier ouvert une année correspond souvent à un permis accordé les années précédentes : comparer chantiers et autorisations d'une même année donne une tendance, pas la part des permis réellement réalisés. Une année sans donnée reste vide : elle n'est jamais complétée par une estimation.</p></div>
   <div class="grid g4" id="kpi-constr" style="margin-bottom:16px"></div>
   <div class="grid g2">
     <div class="card"><h3>Autorisés, commencés, permis déposés <span class="sub">EPCI, par an</span></h3><div id="c-cst-serie"></div></div>
-    <div class="card"><h3>Rapport entre flux annuels <span class="sub">commencés ÷ autorisés</span></h3><div id="c-cst-taux"></div><p class="note">Ce rapport peut dépasser 100 %. Il ne suit pas une même cohorte de permis.</p></div>
+    <div class="card"><h3>Rapport entre flux annuels <span class="sub">commencés ÷ autorisés</span></h3><div id="c-cst-taux"></div><p class="note">Ce rapport peut dépasser 100 % : une année peut voir démarrer des chantiers autorisés les années précédentes. Il ne suit pas le devenir d'un même lot de permis.</p></div>
   </div>
   <div class="grid g2">
     <div class="card"><h3>Individuel, collectif, résidence <span class="sub">part des logements autorisés, EPCI</span></h3><div id="c-cst-mix"></div></div>
     <div class="card"><h3>Surface moyenne des logements neufs <span class="sub">m², EPCI</span></h3><div id="c-cst-surf"></div></div>
   </div>
   <div class="card"><h3>Effort de construction par commune <span class="sub">logements autorisés pour 1 000 habitants, moyenne 2019–2025</span></h3><div id="c-cst-com"></div>
-  <p class="note">Moyenne des ratios annuels. La population 2023 est utilisée pour 2024 et 2025, derniers millésimes démographiques absents ; les autorisations ne sont jamais reportées.</p></div>
+  <p class="note">Moyenne des ratios de chaque année. Faute de recensement plus récent, la population 2023 sert de base pour 2024 et 2025. Les autorisations, elles, ne sont jamais estimées : une année manquante reste manquante.</p></div>
 </section>
 
 <!-- ======================= EMPLOI ======================= -->
 <section class="page" id="p-emploi">
   <div class="page-head"><div class="eyebrow">Thématique 4</div><h2>Emploi &amp; activité</h2>
-  <p class="lede">Recensement, millésimes 2012, 2017 et 2023. Les principaux taux de l'EPCI sont recalculés à partir des effectifs communaux.</p></div>
+  <p class="lede">Recensement, millésimes 2012, 2017 et 2023. Les principaux taux de l'EPCI sont recalculés : on additionne d'abord les effectifs des communes (actifs, chômeurs…), puis on calcule le taux, plutôt que de faire la moyenne des taux communaux.</p></div>
   <div class="grid g4" id="kpi-emp" style="margin-bottom:16px"></div>
   <div class="grid g2">
     <div class="card"><h3>Activité, emploi, chômage <span class="sub">EPCI, en %</span></h3><div id="c-emp-serie"></div></div>
@@ -480,11 +481,11 @@ svg{display:block; width:100%; height:auto; overflow:visible}
 <!-- ======================= REVENUS ======================= -->
 <section class="page" id="p-revenus">
   <div class="page-head"><div class="eyebrow">Thématique 6</div><h2>Revenus &amp; cohésion sociale</h2>
-  <p class="lede">Indicateurs EPCI publiés par l'INSEE et historique communal 2012–2021. Les deux dispositifs sont présentés séparément, avec leurs limites de couverture.</p></div>
+  <p class="lede">Deux sources de l'INSEE, présentées séparément parce que leurs chiffres ne se raccordent pas : les indicateurs publiés pour l'EPCI, et l'historique communal 2012–2021 (Filosofi). Les petites communes n'ont pas toujours de chiffre publié : les moyennes ne portent alors que sur les communes renseignées.</p></div>
   <div class="flag" id="flag-rev"></div>
   <div class="grid g4" id="kpi-rev" style="margin-bottom:16px"></div>
   <div class="grid g2">
-    <div class="card"><h3>Historique des médianes communales <span class="sub">2012–2021 · €/an par unité de consommation</span></h3><div id="c-rev-serie"></div><p class="note">La moyenne pondérée des médianes est une approximation sur les communes renseignées, dont la couverture peut varier selon l'année. Elle n'est pas la médiane de l'EPCI.</p></div>
+    <div class="card"><h3>Historique des médianes communales <span class="sub">2012–2021 · €/an par unité de consommation</span></h3><div id="c-rev-serie"></div><p class="note">Cette courbe est une approximation : la moyenne des revenus médians des communes, chacune pesant selon sa population. Elle ne porte que sur les communes renseignées, qui ne sont pas toujours les mêmes d'une année à l'autre, et ne remplace pas le revenu médian de l'EPCI.</p></div>
     <div class="card"><h3>Composition du revenu disponible <span class="sub">communes documentées, 2021</span></h3><div id="c-rev-comp"></div></div>
   </div>
   <div class="card"><h3>Écart à la moyenne pondérée des médianes communales ≈ <span class="sub">2021 · €/an par unité de consommation</span></h3><div id="c-rev-com"></div></div>
@@ -504,7 +505,7 @@ svg{display:block; width:100%; height:auto; overflow:visible}
     <div class="field"><label>&nbsp;</label><button class="btn" id="atlas-csv">Exporter en CSV</button></div>
   </div>
   <div class="tbl-wrap"><table id="atlas"><thead></thead><tbody></tbody></table></div>
-  <p class="note" style="color:var(--ardoise);font-size:12.5px">Le tiret signale une absence, pas un zéro. Seuls les stocks du recensement peuvent être reportés, avec leurs millésimes indiqués. Les flux annuels et les revenus ne sont pas reportés. Les calculs combinant plusieurs années les affichent toutes. Le CSV exporte les 38 communes et l'EPCI en format long, avec les millésimes, statuts et sources.</p>
+  <p class="note" style="color:var(--ardoise);font-size:12.5px">Le tiret signale une donnée manquante, pas un zéro. Pour les chiffres du recensement (population, logements…), une valeur manquante peut être reprise d'un autre millésime, dont l'année est alors indiquée. Les flux annuels (constructions…) et les revenus ne sont jamais complétés ainsi. Les calculs qui combinent plusieurs années les affichent toutes. Le CSV exporte les 38 communes et l'EPCI, une ligne par valeur, avec année, statut et source.</p>
 </section>
 
 <!-- ======================= DUEL ======================= -->
@@ -555,7 +556,7 @@ svg{display:block; width:100%; height:auto; overflow:visible}
 <!-- ======================= DUEL D'EPCI ======================= -->
 <section class="page" id="p-tduel">
   <div class="page-head"><div class="eyebrow">Comparer</div><h2>Duel : NCPA face à un autre EPCI</h2>
-  <p class="lede">Choisissez n'importe quel EPCI de France, ou l'un des voisins du Calvados. Chaque indicateur est placé sur la répartition du périmètre choisi ; l'écart est exprimé en écarts-types de ce périmètre.</p></div>
+  <p class="lede">Choisissez n'importe quel EPCI de France, ou l'un des voisins du Calvados, pour le comparer à NCPA indicateur par indicateur. La bande de chaque ligne montre où les deux territoires se situent parmi les EPCI du périmètre choisi. La colonne « Écart » exprime la différence dans une unité commune à tous les indicateurs, l'écart-type, c'est-à-dire l'écart habituel entre EPCI du périmètre : autour de ±1, la différence est ordinaire ; à ±2 ou plus, elle est marquée. Un écart positif signifie que l'autre EPCI a une valeur plus élevée que NCPA.</p></div>
   <div class="ctrls">
     <div class="field"><label for="td-choix">EPCI à comparer</label><input type="text" id="td-choix" list="td-liste" placeholder="Tapez un nom : Lisieux, Honfleur…" style="width:340px"><datalist id="td-liste"></datalist></div>
     <div class="field"><label>&nbsp;</label><button class="btn" id="td-csv">Exporter en CSV</button></div>
@@ -568,7 +569,7 @@ svg{display:block; width:100%; height:auto; overflow:visible}
 <!-- ======================= DÉCHETS ======================= -->
 <section class="page" id="p-tdechets">
   <div class="page-head"><div class="eyebrow">Comparer</div><h2>Déchets : organisation du service et production</h2>
-  <p class="lede">Données de l'enquête Collecte de l'ADEME (SINOE®). Tous les EPCI n'exercent pas les mêmes compétences : seuls ceux qui collectent eux-mêmes sont comparés, les autres sont comptés à part. Deux dénominateurs : la population INSEE, celle des ratios publiés par l'ADEME, et la population DGF, qui compte en plus un habitant par résidence secondaire et rend mieux compte d'un territoire touristique.</p></div>
+  <p class="lede">Données de l'enquête Collecte de l'ADEME (SINOE®). Selon les territoires, la collecte est assurée par l'EPCI lui-même ou confiée à un syndicat. Pour comparer ce qui est comparable, seuls les EPCI qui collectent eux-mêmes sont retenus ; les autres sont simplement dénombrés. Les tonnages peuvent être rapportés à deux populations : la <b>population INSEE</b>, c'est-à-dire les habitants à l'année (celle des ratios publiés par l'ADEME), ou la <b>population DGF</b>, qui ajoute un habitant par résidence secondaire et reflète mieux un territoire touristique, où les vacanciers produisent aussi des déchets.</p></div>
   <div class="ctrls">
     <div class="field"><button class="btn" id="dech-csv">Exporter en CSV</button></div>
   </div>
@@ -617,7 +618,7 @@ svg{display:block; width:100%; height:auto; overflow:visible}
 <!-- ======================= SE SITUER ======================= -->
 <section class="page" id="p-situer">
   <div class="page-head"><div class="eyebrow">Comparer</div><h2>Situer NCPA parmi les EPCI</h2>
-  <p class="lede">Une quarantaine d'indicateurs (INSEE, OFGL et ADEME), calculés de la même façon pour tous les EPCI de France. Choisissez le périmètre de comparaison : NCPA y est toujours placée pour pouvoir la situer. Le rang 1 correspond à la valeur la plus élevée.</p></div>
+  <p class="lede">Une quarantaine d'indicateurs (INSEE, OFGL et ADEME), calculés de la même façon pour tous les EPCI de France. Choisissez le périmètre de comparaison : NCPA y est toujours placée pour pouvoir la situer. Le rang 1 correspond à la valeur la plus élevée. Le percentile indique la part des EPCI du périmètre dont la valeur est plus basse : à 80, NCPA dépasse 80 % d'entre eux ; à 50, elle est au milieu.</p></div>
   <div class="ctrls">
     <div class="field"><label>&nbsp;</label><button class="btn" id="situer-csv">Exporter en CSV</button></div>
   </div>
@@ -629,14 +630,23 @@ svg{display:block; width:100%; height:auto; overflow:visible}
 <!-- ======================= JUMEAUX ======================= -->
 <section class="page" id="p-jumeaux">
   <div class="page-head"><div class="eyebrow">Comparer</div><h2>Les EPCI qui ressemblent le plus à NCPA</h2>
-  <p class="lede">Chaque indicateur est ramené à un score z sur le périmètre choisi (les tailles en logarithme), puis l'écart à NCPA est mesuré par une distance pondérée : chaque thème pèse autant, quel que soit son nombre d'indicateurs. Les finances et les déchets sont exclus par défaut (poids 0) : la ressemblance porte sur le territoire, et ces thèmes de gestion servent ensuite à se comparer entre jumeaux. Faites varier les poids pour voir ce qui change. Cliquez une ligne pour le détail.</p></div>
+  <p class="lede">Chaque EPCI du périmètre est comparé à NCPA, indicateur par indicateur, et l'on retient les dix dont le profil est le plus proche. Par défaut, la ressemblance porte sur le <b>territoire</b> (population, logement, emploi, tourisme…). Les finances, l'intégration et les déchets, qui dépendent surtout des choix de gestion, sont mis de côté (curseur à 0) : ils servent ensuite à comparer NCPA à ses jumeaux. Les curseurs donnent plus ou moins d'importance à chaque thème. Cliquez sur une ligne pour voir le détail.</p>
+  <details class="dv-detail methode-detail"><summary>Comment l'écart à NCPA est-il calculé ?</summary>
+    <ol>
+      <li><b>Tout mettre sur la même échelle.</b> Un taux de chômage en % et une densité en hab./km² ne se comparent pas directement. Chaque valeur est donc exprimée par sa distance à la moyenne du périmètre, en « écarts habituels » (écarts-types) : 0 = dans la moyenne, +1 = nettement au-dessus, −1 = nettement en dessous. C'est ce que les statisticiens appellent un <i>score z</i>. Il est plafonné à ±3 pour qu'une valeur hors norme ne fausse pas tout le classement.</li>
+      <li><b>Comparer des ordres de grandeur pour la taille.</b> Pour la population et la densité, on raisonne en proportions plutôt qu'en valeurs brutes (échelle logarithmique) : passer de 10 000 à 20 000 habitants compte autant que de 50 000 à 100 000.</li>
+      <li><b>Combiner les écarts.</b> Pour chaque indicateur, on mesure l'écart entre NCPA et l'autre EPCI ; les écarts sont élevés au carré (un gros écart pèse plus que plusieurs petits), moyennés, puis on en prend la racine. On obtient une sorte de distance « à vol d'oiseau » entre deux profils.</li>
+      <li><b>Donner le même poids à chaque thème.</b> Le poids d'un thème est partagé entre ses indicateurs : un thème de huit indicateurs ne l'emporte pas sur un thème de deux.</li>
+      <li><b>Ne pas pénaliser les données manquantes.</b> Un indicateur absent pour l'un des deux EPCI est simplement laissé de côté. Un EPCI n'est classé que si au moins 70 % du poids total peut être comparé.</li>
+    </ol>
+  </details></div>
   <div class="ctrls">
     <div id="jum-poids" style="display:flex;gap:14px;flex-wrap:wrap"></div>
     <div class="field"><label>&nbsp;</label><div style="display:flex;gap:6px"><button class="btn" id="jum-reset">Poids par défaut</button><button class="btn" id="jum-csv">Exporter en CSV</button></div></div>
   </div>
   <div id="jum-liste"></div>
   <div class="card" style="margin-top:16px" id="jum-detail"></div>
-  <p class="note" style="color:var(--ardoise);font-size:12.5px">Un écart de 0 signifierait un profil identique ; au-delà de 1, les profils diffèrent en moyenne d'un écart-type par indicateur. La ressemblance ne porte que sur les indicateurs disponibles : ni la fréquentation touristique réelle, ni les compétences exercées n'y figurent.</p>
+  <p class="note" style="color:var(--ardoise);font-size:12.5px"><b>Lire l'écart :</b> plus il est faible, plus les deux profils se ressemblent. 0 signifierait deux territoires identiques ; à 1, ils diffèrent en moyenne d'un écart-type par indicateur. Pour repère, deux EPCI tirés au hasard sont en moyenne à 1,3 environ l'un de l'autre. La ressemblance ne porte que sur les indicateurs disponibles : ni la fréquentation touristique réelle, ni les compétences exercées n'y figurent.</p>
 </section>
 
 <!-- ======================= DONNÉES ======================= -->

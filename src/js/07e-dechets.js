@@ -145,7 +145,7 @@ function pageDechets(){
       '</tbody></table></div></details>' +
     `<p class="note">${dechDen==='hab'
       ? 'Ratios publiés par l\'ADEME : chaque flux est rapporté à la population desservie par ce flux (population INSEE).'
-      : 'Population DGF : population INSEE plus un habitant par résidence secondaire. Elle intègre une partie de la population touristique. DMA et OMR sont calculés sur les tonnages ; les autres flux par le rapport des deux populations. Seuls les EPCI dont la collecte couvre tout le territoire sont retenus.'}
+      : 'Population DGF : habitants à l\'année plus un habitant par résidence secondaire, pour tenir compte d\'une partie des vacanciers. Les totaux DMA (déchets ménagers et assimilés) et OMR (ordures ménagères résiduelles) sont recalculés à partir des tonnages ; les autres flux sont ajustés dans le même rapport entre les deux populations. Seuls les EPCI dont la collecte couvre tout le territoire sont retenus.'}
       Les médianes ne portent que sur les EPCI qui exercent eux-mêmes les compétences concernées.</p>`;
   const choixRef = document.getElementById('dech-ref');
   if(choixRef) choixRef.onclick = ev=>{

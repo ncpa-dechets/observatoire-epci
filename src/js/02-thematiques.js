@@ -204,33 +204,53 @@ function pageDemo(){
   smallMultiples(document.getElementById('c-demo-small'), ans);
 }
 
+/* Petits multiples : une vignette par commune, même échelle verticale pour toutes,
+   triées de la plus forte croissance à la plus forte baisse. Ligne fine rouge = EPCI. */
 function smallMultiples(host, ans){
-  const W=largeur(host), H=300, m={t:12,r:14,b:24,l:40}, w=W-m.l-m.r, h=H-m.t-m.b;
+  const W=largeur(host), PETITE=300;
+  const cols = Math.max(2, Math.min(8, Math.floor(W/170)));
+  const cw = W/cols, ch = 92, pad = {l:8, r:10, t:24, b:12};
+  const series = COM.map(c=>({c, n:NOM(c), tv:g('D_TVAM',c,2023), p23:g('I001',c,2023), p10:g('I001',c,2010),
+    v:ans.map(a=>{ const b=g('I001',c,2010), x=g('I001',c,a); return (b&&x)?x/b*100:null })}))
+    .sort((a,b)=>(b.tv??-1e9)-(a.tv??-1e9));
+  const epci = ans.map(a=>E('I001',a)/E('I001',2010)*100);
+  let hi=100, lo=100;
+  [...series.flatMap(se=>se.v), ...epci].forEach(v=>{ if(v!=null){ hi=Math.max(hi,v); lo=Math.min(lo,v) } });
+  hi += (hi-lo)*.04; lo -= (hi-lo)*.04;
+  const rows = Math.ceil(series.length/cols), H = rows*ch + 4;
   const s=svg(W,H); host.innerHTML=''; host.appendChild(s);
-  const series = COM.map(c=>({c, n:NOM(c), v:ans.map(a=>{
-    const b=g('I001',c,2010), x=g('I001',c,a); return (b&&x)?x/b*100:null})}));
-  let hi=0, lo=200; series.forEach(se=>se.v.forEach(v=>{if(v!=null){hi=Math.max(hi,v);lo=Math.min(lo,v)}}));
-  const A = axes(s, m.l, m.t, w, h, lo, hi, ans.map(String), {});
-  const X = i => m.l + i/(ans.length-1)*w;
-  const paths = [];
-  series.forEach(se=>{
-    let d=''; se.v.forEach((v,i)=>{if(v!=null) d += (d?'L':'M')+X(i)+','+A.Y(v)+' '});
-    const p = el(s,'path',{d, fill:'none', stroke:C.ardoise, 'stroke-width':1.1, opacity:.45});
-    p.style.cursor='crosshair';
-    p.addEventListener('mousemove', e=>{
-      paths.forEach(q=>q.setAttribute('opacity',.12));
-      p.setAttribute('opacity',1); p.setAttribute('stroke',C.rouge); p.setAttribute('stroke-width',2.4);
-      tipOn(e, `<b>${se.n}</b><br>2010 : ${fmt(g('I001',se.c,2010),0)} hab<br>2023 : ${fmt(g('I001',se.c,2023),0)} hab<br>indice ${fmt(se.v[se.v.length-1],1)}`);
-    });
-    p.addEventListener('mouseleave', ()=>{
-      paths.forEach(q=>{q.setAttribute('opacity',.45); q.setAttribute('stroke',C.ardoise); q.setAttribute('stroke-width',1.1)});
-      tipOff();
-    });
-    paths.push(p);
+  const w = cw-pad.l-pad.r, h = ch-pad.t-pad.b;
+  const chemin = (v, x0, y0) => { let d=''; v.forEach((y,i)=>{ if(y!=null) d += (d?'L':'M')+(x0+i/(ans.length-1)*w).toFixed(1)+','+(y0+(hi-y)/(hi-lo)*h).toFixed(1)+' ' }); return d };
+  series.forEach((se,k)=>{
+    const x0 = (k%cols)*cw + pad.l, y0 = Math.floor(k/cols)*ch + pad.t;
+    const Y = y => y0+(hi-y)/(hi-lo)*h, fin = se.v[se.v.length-1];
+    const hausse = fin!=null && fin>=100, col = hausse ? C.maree : C.or;
+    const petite = se.p23!=null && se.p23<PETITE;
+    const g0 = el(s,'g',{}); g0.style.cursor='crosshair';
+    el(g0,'rect',{x:x0-pad.l+2, y:y0-pad.t+2, width:cw-4, height:ch-4, rx:6, fill:C.sable});
+    /* nom tronqué à la place disponible, croissance annuelle à droite */
+    const tvTxt = se.tv==null ? '—' : (se.tv>0?'+':'')+fmt(se.tv,1)+' %/an';
+    const place = Math.max(6, Math.floor((cw-pad.l-pad.r-tvTxt.length*6.4-8)/6.6));
+    const nom = se.n.length>place ? se.n.slice(0,place-1)+'…' : se.n;
+    el(g0,'text',{x:x0, y:y0-9, 'font-size':11.5, 'font-weight':600, fill:petite?C.ardoise:C.encre}, nom);
+    el(g0,'text',{x:x0+w, y:y0-9, 'text-anchor':'end', 'font-size':11, 'font-weight':700, fill:col}, tvTxt);
+    /* repère 100 (niveau de 2010) et trajectoire de l'EPCI */
+    el(g0,'line',{x1:x0, x2:x0+w, y1:Y(100), y2:Y(100), stroke:C.trait, 'stroke-width':1});
+    el(g0,'path',{d:chemin(epci,x0,y0), fill:'none', stroke:C.rouge, 'stroke-width':1, opacity:.55});
+    /* trajectoire communale, aire jusqu'au niveau 2010 */
+    const d = chemin(se.v, x0, y0);
+    if(d){
+      const i0 = se.v.findIndex(v=>v!=null), i1 = se.v.length-1-[...se.v].reverse().findIndex(v=>v!=null);
+      const xa = x0+i0/(ans.length-1)*w, xb = x0+i1/(ans.length-1)*w;
+      el(g0,'path',{d:d+`L${xb.toFixed(1)},${Y(100).toFixed(1)} L${xa.toFixed(1)},${Y(100).toFixed(1)} Z`, fill:col, opacity:.14});
+      const p = el(g0,'path',{d, fill:'none', stroke:col, 'stroke-width':2});
+      if(petite) p.setAttribute('stroke-dasharray','3 2');
+    }
+    el(g0,'text',{x:x0, y:y0+h+10, 'font-size':9.5, fill:C.ardoise}, fmt(se.p23,0)+' hab.');
+    bindTip(g0, `<b>${se.n}</b><br>2010 : ${fmt(se.p10,0)} hab<br>2023 : ${fmt(se.p23,0)} hab<br>`+
+      `indice 2023 : ${fmt(fin,1)} (base 100 en 2010)<br>croissance : ${tvTxt}`+
+      (petite?'<br><i>moins de 300 habitants : variations à lire avec prudence</i>':''));
   });
-  let d=''; ans.forEach((a,i)=>{d += (i?'L':'M')+X(i)+','+A.Y(E('I001',a)/E('I001',2010)*100)+' '});
-  el(s,'path',{d, fill:'none', stroke:C.rouge, 'stroke-width':3});
-  el(s,'text',{x:m.l+w-4, y:m.t+13,'text-anchor':'end','font-size':11.5,fill:C.rouge,'font-weight':700},'EPCI');
 }
 
 /* ==========================================================================
