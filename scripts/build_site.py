@@ -248,7 +248,7 @@ def main() -> int:
         "</script>\n"
         f"<script>\n{app}\n"
         "document.getElementById('build-info').textContent = "
-        "`Version ${BUILD.version} · construite le ${BUILD.date}`;\n"
+        "`Version ${BUILD.version} · construite le ${BUILD.date} · YM`;\n"
         "</script>"
     )
     html = (gabarit
