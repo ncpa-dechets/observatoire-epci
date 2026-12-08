@@ -5,7 +5,7 @@
    ========================================================================== */
 const RENDU = {synthese:pageSynthese, demo:pageDemo, logement:pageLogement,
   construction:pageConstruction, emploi:pageEmploi, tourisme:pageTourisme,
-  revenus:pageRevenus, communes:pageAtlas, duel:pageDuel, donnees:pageDonnees,
+  revenus:pageRevenus, duel:pageDuel, donnees:()=>{pageAtlas(); pageDonnees()},
   carte:()=>{initCarte(); if(GEO) montreCarte()},
   tsynthese:pageSyntheseComparee, situer:pageSituer, jumeaux:pageJumeaux,
   tduel:pageDuelEPCI, tdechets:pageDechets, tcarte:pageCarteEPCI, tmethode:methodeEPCI};
@@ -15,12 +15,14 @@ const FAIT = {};
 const ESPACES = {
   territoires:['tsynthese','situer','jumeaux','tduel','tdechets','tcarte','tmethode'],
   communes:['synthese','demo','logement','construction','emploi','tourisme','revenus',
-            'communes','duel','carte','donnees']
+            'duel','carte','donnees']
 };
 const THEMATIQUES = {demo:'Démographie', logement:'Logement', construction:'Construction',
   emploi:'Emploi', tourisme:"Capacité d'accueil", revenus:'Revenus'};
 const AVEC_PERIMETRE = new Set(['tsynthese','situer','jumeaux','tduel','tdechets']);
-const AVEC_ANNEE = new Set(['communes','duel','carte']);
+const AVEC_ANNEE = new Set(['duel','carte','donnees']);
+/* anciennes adresses : l'atlas des communes est passé dans la page Données (déc. 2026) */
+const ALIAS = {communes:'donnees'};
 const PERIM_DEFAUT = 'tour';
 const espaceDe = p => Object.keys(ESPACES).find(e=>ESPACES[e].includes(p));
 const DERNIERE = {territoires:'tsynthese', communes:'synthese'};
@@ -28,6 +30,7 @@ const REDESSINE = new Set(['carte','tcarte']);
 let PAGE = null;
 
 function ouvre(p, depuisAdresse){
+  p = ALIAS[p] || p;
   const esp = espaceDe(p); if(!esp) return;
   fermeMenu();
   PAGE = p; DERNIERE[esp] = p;
@@ -69,7 +72,7 @@ function barreContexte(esp, p){
       const n = epMembres(CTX.perim).length, def = EP.perimetres.find(x=>x.id===CTX.perim)||{};
       host.innerHTML = `<label for="ctx-perim">${p==='tduel'?'Répartition de référence':'Comparer avec'}
           <select id="ctx-perim">${EP.perimetres.map(x=>`<option value="${x.id}"${x.id===CTX.perim?' selected':''}>${x.l}</option>`).join('')}</select></label>
-        <span class="info" title="${def.desc||''}. Ce réglage s'applique à toutes les pages de l'espace.">${fmt(n,0)} EPCI comparés · réglage commun à la synthèse, Se situer, Jumeaux, Duel et Déchets</span>
+        <span class="info" title="${def.desc||''}. Ce réglage s'applique à toutes les pages de l'espace.">${fmt(n,0)} EPCI comparés · réglage commun à la synthèse, Se situer, Jumeaux et Duel</span>
         <span class="src">${src}</span>`;
       document.getElementById('ctx-perim').onchange = e=>changePerimetre(e.target.value);
     } else {
@@ -80,7 +83,7 @@ function barreContexte(esp, p){
     host.innerHTML = `<label for="ctx-annee">Année
         <input type="range" id="ctx-annee" min="${AN_MIN}" max="${AN_MAX}" step="1" value="${CTX.annee}">
         <span class="yearval" id="ctx-annee-v">${CTX.annee}</span></label>
-      <span class="info">s'applique à l'atlas, au duel et à la carte des communes</span>
+      <span class="info">s'applique au duel, à la carte et à l'atlas des communes</span>
       <span class="src">${COM.length} communes · ${AN_MIN}–${AN_MAX}</span>`;
     document.getElementById('ctx-annee').oninput = e=>changeAnnee(+e.target.value);
   } else {
@@ -99,8 +102,9 @@ function changePerimetre(v){
 function changeAnnee(a){
   CTX.annee = a;
   const v = document.getElementById('ctx-annee-v'); if(v) v.textContent = a;
-  ['communes','duel'].forEach(p=>{ FAIT[p]=0 });
-  if(PAGE==='communes'||PAGE==='duel'){ RENDU[PAGE](); FAIT[PAGE]=1 }
+  ['duel','donnees'].forEach(p=>{ FAIT[p]=0 });
+  if(PAGE==='duel'){ pageDuel(); FAIT.duel=1 }
+  if(PAGE==='donnees'){ pageAtlas(); FAIT.donnees=1 }   // seul l'atlas dépend de l'année
   if(PAGE==='carte') dessineCarte();
   majAdresse();
 }
@@ -121,7 +125,8 @@ function pageDeAdresse(h){
     if(k==='perim' && EP?.perimetres.some(x=>x.id===v)) CTX.perim = v;
     if(k==='annee' && +v>=AN_MIN && +v<=AN_MAX) CTX.annee = +v;
   });
-  const [esp, p, extra] = chemin.split('/');
+  const [esp, p0, extra] = chemin.split('/');
+  const p = ALIAS[p0] || p0;
   if(p==='tduel' && extra && EP?.epci[extra]) duelSiren = extra;
   if(p && espaceDe(p)===esp) return p;
   if(ESPACES[esp]) return DERNIERE[esp];

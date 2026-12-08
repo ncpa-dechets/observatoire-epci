@@ -4,13 +4,13 @@
 const C = {rouge:'#B91E27', vert:'#B1B993', vertF:'#7C8560', maree:'#2A6F7F',
            mareeC:'#8FBAC4', encre:'#1B211F', ardoise:'#5F6B6D', trait:'#E2DED5',
            sable:'#F6F4EF', or:'#C98A2B', prune:'#6E4B63',
-           /* paire « Comparer 2 communes » : orange / bleu (Okabe-Ito), lisible par les daltoniens */
+           /* paire du duel de communes : orange / bleu (Okabe-Ito), lisible par les daltoniens */
            duelA:'#D55E00', duelB:'#0072B2'};
 /* pastille lettrée A / B (rond ou carré) : repère des duels qui ne dépend pas de la couleur seule */
 const pastilleDuel = (lettre,col,carre) =>
   `<span class="duel-pastille" style="background:${col};border-radius:${carre?'2px':'50%'}">${lettre}</span>`;
 /* Réglages communs, portés par la barre sous les onglets : périmètre de comparaison pour
-   l'espace « Parmi les territoires », année pour l'atlas, le duel et la carte des communes. */
+   l'espace « Parmi les territoires », année pour le duel, la carte et l'atlas des communes. */
 const CTX = {perim:'tour', annee:2023};
 const PALETTE = [C.rouge, C.maree, C.vertF, C.or, C.prune, C.mareeC, C.vert, C.ardoise];
 

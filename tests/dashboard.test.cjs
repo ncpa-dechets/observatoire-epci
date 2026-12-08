@@ -494,7 +494,8 @@ test('barre de réglages : un périmètre commun à l’espace territoires, gard
 
 test('barre de réglages : une année commune à l’atlas, au duel et à la carte des communes',()=>{
   const a=app();
-  a.run("ouvre('communes')");
+  a.run("ouvre('donnees')");
+  assert.equal(a.run('PAGE'),'donnees');
   assert.ok(a.node('contexte').innerHTML.includes('id="ctx-annee"'));
   a.run("changeAnnee(2015)");
   assert.equal(a.run('CTX.annee'),2015);
@@ -573,6 +574,14 @@ test('déchets : la page se rend sans NaN, médianes cohérentes, export long',(
   const rows=a.run('csvDechets()');
   assert.equal(rows.length-1, 2*T.length*T[0].meds.length);
   assert.equal(a.run("pageDeAdresse('#territoires/tdechets?perim=ca')"),'tdechets');
+});
+
+test('atlas : l’ancienne adresse mène à la page Données, qui l’accueille désormais',()=>{
+  const a=app();
+  assert.equal(a.run("pageDeAdresse('#communes/communes?annee=2015')"),'donnees');
+  assert.equal(a.run('CTX.annee'),2015);
+  a.run("ouvre('communes')"); assert.equal(a.run('PAGE'),'donnees');
+  assert.ok(a.node('atlas').innerHTML!==undefined);
 });
 
 test('duel : la ligne service déchets est présente pour les deux EPCI',()=>{

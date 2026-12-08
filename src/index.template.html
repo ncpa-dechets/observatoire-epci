@@ -196,7 +196,7 @@ tbody tr.hi{background:var(--rouge-clair)}
 .dv-detail{margin-top:12px; font-size:13px} .dv-detail summary{cursor:pointer; color:var(--ardoise)}
 .methode-detail{max-width:120ch} .methode-detail summary{font-weight:600} .methode-detail ol{margin:8px 0 0; padding-left:20px; color:var(--ardoise); font-size:13.5px; line-height:1.5} .methode-detail li{margin:0 0 6px}
 @media (max-width:760px){ .dv-ligne{grid-template-columns:100px 70px 1fr; } .dv-ligne > :last-child{display:none} }
-/* repères A / B de « Comparer 2 communes » */
+/* repères A / B du duel de communes */
 .duel-pastille{display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px;
   color:#fff; font-size:10px; font-weight:700; letter-spacing:0; vertical-align:-3px}
 .duel-leg{font-size:12.5px; color:var(--ardoise); margin:4px 0 6px}
@@ -347,7 +347,7 @@ svg{display:block; width:100%; height:auto; overflow:visible}
       <button data-p="situer" role="tab">Se situer</button>
       <button data-p="jumeaux" role="tab">EPCI jumeaux</button>
       <button data-p="tduel" role="tab">Duel</button>
-      <button data-p="tdechets" role="tab">Déchets</button>
+      <!-- Page Déchets retirée du menu (déc. 2026) : toujours joignable par l'adresse #territoires/tdechets -->
       <button data-p="tcarte" role="tab">Carte</button>
       <button data-p="tmethode" role="tab" class="droite">Méthode</button>
     </div>
@@ -365,10 +365,9 @@ svg{display:block; width:100%; height:auto; overflow:visible}
           <button data-p="revenus" role="menuitem">Revenus</button>
         </div>
       </div>
-      <button data-p="communes" role="tab">Atlas</button>
-      <button data-p="duel" role="tab">Comparer 2 communes</button>
+      <button data-p="duel" role="tab">Duel</button>
       <button data-p="carte" role="tab">Carte</button>
-      <button data-p="donnees" role="tab" class="droite">Méthode</button>
+      <button data-p="donnees" role="tab" class="droite">Données</button>
     </div>
   </nav>
   <div class="contexte" id="contexte" aria-label="Réglages de la page"></div>
@@ -495,23 +494,6 @@ svg{display:block; width:100%; height:auto; overflow:visible}
     <div class="card"><h3>Composition du revenu disponible <span class="sub">communes documentées, 2021</span></h3><div id="c-rev-comp"></div></div>
   </div>
   <div class="card"><h3>Écart à la moyenne pondérée des médianes communales ≈ <span class="sub">2021 · €/an par unité de consommation</span></h3><div id="c-rev-com"></div></div>
-</section>
-
-<!-- ======================= ATLAS ======================= -->
-<section class="page" id="p-communes">
-  <div class="page-head"><div class="eyebrow">Comparaisons</div><h2>Atlas des communes</h2>
-  <p class="lede">Les valeurs communales et les agrégats de l'EPCI, avec leur statut et leurs millésimes. L'écart au survol se rapporte à la médiane des communes renseignées. Cliquez un en-tête de colonne pour trier.</p></div>
-  <div class="ctrls">
-    <div class="field"><label for="atlas-filtre">Filtrer une commune</label><input type="text" id="atlas-filtre" placeholder="Cabourg, Dives…"></div>
-    <div class="field"><label>Vue</label>
-      <div style="display:flex;gap:6px">
-        <button class="btn on" data-vue="socle">Indicateurs socle</button>
-        <button class="btn" data-vue="tout">Tous les indicateurs</button>
-      </div></div>
-    <div class="field"><label>&nbsp;</label><button class="btn" id="atlas-csv">Exporter en CSV</button></div>
-  </div>
-  <div class="tbl-wrap"><table id="atlas"><thead></thead><tbody></tbody></table></div>
-  <p class="note" style="color:var(--ardoise);font-size:12.5px">Le tiret signale une donnée manquante, pas un zéro. Pour les chiffres du recensement (population, logements…), une valeur manquante peut être reprise d'un autre millésime, dont l'année est alors indiquée. Les flux annuels (constructions…) et les revenus ne sont jamais complétés ainsi. Les calculs qui combinent plusieurs années les affichent toutes. Le CSV exporte les 38 communes et l'EPCI, une ligne par valeur, avec année, statut et source.</p>
 </section>
 
 <!-- ======================= DUEL ======================= -->
@@ -659,7 +641,19 @@ svg{display:block; width:100%; height:auto; overflow:visible}
 <!-- ======================= DONNÉES ======================= -->
 <section class="page" id="p-donnees">
   <div class="page-head"><div class="eyebrow">Coulisses</div><h2>Données &amp; méthode</h2>
-  <p class="lede">Ce que le classeur contient réellement, ce qui manque, et comment chaque agrégat a été calculé. À lire avant de citer un chiffre à l'extérieur.</p></div>
+  <p class="lede">Toutes les valeurs des 38 communes et de l'EPCI, à consulter ou à exporter, puis ce que le classeur contient réellement, ce qui manque, et comment chaque agrégat a été calculé. À lire avant de citer un chiffre à l'extérieur.</p></div>
+  <div class="card" id="atlas-bloc"><h3>Atlas des communes <span class="sub">chaque valeur avec son statut et son millésime · cliquez un en-tête pour trier</span></h3>
+    <div class="ctrls">
+      <div class="field"><label for="atlas-filtre">Filtrer une commune</label><input type="text" id="atlas-filtre" placeholder="Cabourg, Dives…"></div>
+      <div class="field"><label>Vue</label>
+        <div style="display:flex;gap:6px">
+          <button class="btn on" data-vue="socle">Indicateurs socle</button>
+          <button class="btn" data-vue="tout">Tous les indicateurs</button>
+        </div></div>
+      <div class="field"><label>&nbsp;</label><button class="btn" id="atlas-csv">Exporter en CSV</button></div>
+    </div>
+    <div class="tbl-wrap"><table id="atlas"><thead></thead><tbody></tbody></table></div>
+  <p class="note">L'écart affiché au survol se rapporte à la médiane des communes renseignées. Le tiret signale une donnée manquante, pas un zéro. Pour les chiffres du recensement (population, logements…), une valeur manquante peut être reprise d'un autre millésime, dont l'année est alors indiquée. Les flux annuels (constructions…) et les revenus ne sont jamais complétés ainsi. Les calculs qui combinent plusieurs années les affichent toutes. Le CSV exporte les 38 communes et l'EPCI, une ligne par valeur, avec année, statut et source.</p></div>
   <div class="card"><h3>Couverture des données <span class="sub">chaque case = un indicateur une année, colorée selon le nombre de communes renseignées</span></h3><div id="c-heat"></div>
   <div class="legend"><span><i style="background:#EDEAE3"></i>aucune</span><span><i style="background:#C6D2C4"></i>partielle</span><span><i style="background:#7C8560"></i>les 38 communes</span></div></div>
   <div class="grid g2">
