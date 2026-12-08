@@ -134,17 +134,37 @@ test('le repère du comparateur reste dans les bornes communales',()=>{
   lines.forEach(e=>assert.ok(+e.attrs.x1>=168&&+e.attrs.x1<=926));
 });
 
-test('la carte efface les couleurs et infobulles lors du passage à une année vide',()=>{
-  const a=app();
+test('la carte efface les couleurs et infobulles pour un indicateur sans aucune donnée',()=>{
+  const a=app(d=>{Object.keys(d.series.I073).forEach(c=>{d.series.I073[c]={}})});
   a.run(`let updates=0;GEO={features:[{properties:{code_insee:'14117'}}]};CARTE_PRETE=true;
     LMAP={getSource:()=>({setData:()=>updates++})};
     document.getElementById('map-ind').value='D_TXRS';
     CTX.annee=2023;dessineCarte();
-    CTX.annee=2010;dessineCarte();`);
+    document.getElementById('map-ind').value='I073';dessineCarte();`);
   assert.equal(a.run('updates'),2);
   assert.equal(a.run('GEO.features[0].properties._fill'),null);
   assert.match(a.run('GEO.features[0].properties._tip'),/Donnée absente/);
   assert.match(a.node('map-legend').innerHTML,/Aucune donnée/);
+});
+
+test('la carte montre le dernier millésime disponible quand l’année choisie est vide, et le signale',()=>{
+  const a=app();
+  /* revenus communaux : 2012–2021, rien en 2023 */
+  const ans=a.run("anneesCarte('I073').join(',')").split(',').map(Number);
+  assert.ok(!ans.includes(2023));
+  const dernier=Math.max(...ans);
+  assert.equal(a.run("anCarte('I073',2023)"),dernier);
+  assert.equal(a.run("anCarte('I073',2018)"),Math.max(...ans.filter(x=>x<2018)));
+  assert.equal(a.run("anCarte('I073',2010)"),Math.min(...ans));
+  assert.equal(a.run(`anCarte('I073',${dernier})`),dernier);
+  a.run(`GEO={features:[{properties:{code_insee:'14117'}}]};CARTE_PRETE=true;
+    LMAP={getSource:()=>({setData:()=>{}}),setLayoutProperty:()=>{}};
+    document.getElementById('map-ind').value='I073';CTX.annee=2023;dessineCarte();`);
+  assert.ok(a.run('GEO.features[0].properties._fill'));
+  assert.match(a.node('map-legend').innerHTML,new RegExp(`Pas de donnée en 2023 .*carte de <b>${dernier}</b>`));
+  /* la liste des indicateurs affiche la période couverte */
+  a.run("remplitIndicateurs(themeCarte('I073'),'I073')");
+  assert.match(a.node('map-ind').innerHTML,new RegExp(`· ${Math.min(...ans)}–${dernier}`));
 });
 
 test('la carte range chaque indicateur dans une thématique du classeur',()=>{

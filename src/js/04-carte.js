@@ -29,12 +29,31 @@ const libTheme = t => t.replace(/^\d+\.\s*/, '');
 const rangTheme = t => { const n = parseInt(t, 10); return isNaN(n) ? 999 : n };
 const INDIC_CARTE = () => [...Object.keys(DERIVES), ...Object.keys(DATA.series)];
 
+/* Années où l'indicateur a au moins une valeur communale (mémorisées) */
+const ANNEES_CARTE = new Map();
+function anneesCarte(k){
+  if(!ANNEES_CARTE.has(k)) ANNEES_CARTE.set(k, range(AN_MIN, AN_MAX).filter(a=>vals(k,a).length));
+  return ANNEES_CARTE.get(k);
+}
+/* Année affichée : celle du curseur si l'indicateur y est renseigné, sinon le dernier millésime
+   antérieur, à défaut le premier millésime postérieur. Aucune valeur n'est reportée d'une année sur l'autre. */
+function anCarte(k, an){
+  const ans = anneesCarte(k);
+  if(!ans.length || ans.includes(an)) return an;
+  const avant = ans.filter(a=>a<an);
+  return avant.length ? avant[avant.length-1] : ans[0];
+}
+function periodeCarte(k){
+  const ans = anneesCarte(k);
+  return !ans.length ? 'aucune année' : ans.length===1 ? String(ans[0]) : `${ans[0]}–${ans[ans.length-1]}`;
+}
+
 /* Remplit la liste des indicateurs d'une thématique, en deux groupes selon le mode de représentation.
    Garde l'indicateur demandé s'il appartient à la thématique, sinon prend le premier. */
 function remplitIndicateurs(theme, garde){
   const sel = document.getElementById('map-ind');
   const ks = INDIC_CARTE().filter(k=>themeCarte(k)===theme);
-  const opt = k=>`<option value="${k}">${libDe(k)}</option>`;
+  const opt = k=>`<option value="${k}">${libDe(k)} · ${periodeCarte(k)}</option>`;
   const stocks = ks.filter(estStock), taux = ks.filter(k=>!estStock(k));
   sel.innerHTML =
     (stocks.length ? `<optgroup label="Effectifs : cercles proportionnels">${stocks.map(opt).join('')}</optgroup>` : '') +
@@ -207,9 +226,13 @@ function basculeFond(){
 function dessineCarte(){
   if(!GEO || !CARTE_PRETE) return;
   tipOff();
-  const k = document.getElementById('map-ind').value, an = CTX.annee;
+  const k = document.getElementById('map-ind').value, an = anCarte(k, CTX.annee);
   const stock = estStock(k);
   const t = vals(k,an).map(o=>o.v).sort((a,b)=>a-b);
+  /* année demandée sans donnée pour cet indicateur : on le dit, et on montre le millésime retenu */
+  const avis = an!==CTX.annee
+    ? `<span class="map-avis">Pas de donnée en ${CTX.annee} pour cet indicateur : carte de <b>${an}</b>, ${an<CTX.annee?'dernier millésime disponible':'premier millésime disponible'} (${periodeCarte(k)}).</span>`
+    : '';
   const vmax = t.length ? t[t.length-1] : 0;
   /* rayon plancher de 2 px : une petite valeur reste visible sans fausser la lecture des grandes */
   const rayon = v => v==null || v<=0 || !vmax ? 0 : Math.max(2, RAYON_MAX*Math.sqrt(v/vmax));
@@ -245,9 +268,9 @@ function dessineCarte(){
   }
 
   const rattache = `<span style="margin-left:auto;color:${trouve<38?C.rouge:C.ardoise}">${trouve} / 38 communes rattachées</span>`;
-  if(stock){ document.getElementById('map-legend').innerHTML = legendeCercles(vmax, uniteDe(k)) + rattache; return }
+  if(stock){ document.getElementById('map-legend').innerHTML = avis + legendeCercles(vmax, uniteDe(k)) + rattache; return }
 
-  document.getElementById('map-legend').innerHTML =
+  document.getElementById('map-legend').innerHTML = avis +
     '<span><b>Valeur relative</b> · aplats par quintiles</span>' +
     PALETTE_CARTE.map((c,i)=>`<span><i style="background:${c}"></i>${
       i===0?'≤ '+fmt(seuils[0]) : (i===4?'> '+fmt(seuils[3]) : '> '+fmt(seuils[i-1])+' à '+fmt(seuils[i]))}</span>`).join('') +
