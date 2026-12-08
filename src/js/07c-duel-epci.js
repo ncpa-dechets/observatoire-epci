@@ -42,8 +42,8 @@ function pageDuelEPCI(){
   document.getElementById('td-kpi').innerHTML = ['POP','TX_RS','ICE','DRF_HAB'].filter(id=>id in EP_IDX).map(tuile).join('');
 
   const dist = epDistance(EP_NCPA, duelSiren, epParamsDe(perim), epPoids());
-  host.innerHTML = `<h3>NCPA et ${e.n} <span class="sub">${e.nat} · dép. ${e.dep} · ${fmt(e.pop,0)} hab. · ${e.lit?e.lit+' commune'+(e.lit>1?'s':'')+' littorale'+(e.lit>1?'s':''):'non littorale'}${dist?` — écart global ${fmt(dist.d,2)} (finances et déchets exclus)`:''}</span></h3>` +
-    `<p class="note service-dechets" style="margin:-4px 0 12px">Service déchets — ${pastilleDuel('A',C.duelA)} NCPA : ${epLigneService(EP_NCPA)}<br>
+  host.innerHTML = `<h3>NCPA et ${e.n} <span class="sub">${e.nat} · dép. ${e.dep} · ${fmt(e.pop,0)} hab. · ${e.lit?e.lit+' commune'+(e.lit>1?'s':'')+' littorale'+(e.lit>1?'s':''):'non littorale'}${dist?` · écart global ${fmt(dist.d,2)} (finances et déchets exclus)`:''}</span></h3>` +
+    `<p class="note service-dechets" style="margin:-4px 0 12px">Service déchets · ${pastilleDuel('A',C.duelA)} NCPA : ${epLigneService(EP_NCPA)}<br>
       ${pastilleDuel('B',C.duelB,true)} ${e.n} : ${epLigneService(duelSiren)}</p>` +
     tableauCompare(perim, duelSiren, 'EPCI choisi');
 }

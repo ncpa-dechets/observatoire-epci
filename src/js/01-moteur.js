@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Observatoire NCPA — moteur du tableau de bord
+   Observatoire NCPA : moteur du tableau de bord
    ========================================================================== */
 const C = {rouge:'#B91E27', vert:'#B1B993', vertF:'#7C8560', maree:'#2A6F7F',
            mareeC:'#8FBAC4', encre:'#1B211F', ardoise:'#5F6B6D', trait:'#E2DED5',
@@ -139,7 +139,7 @@ function mesureInfo(calcul, key, an, epci){
     const code=DATA.indicateurs[r.key.split('::')[0]]?.src;
     return DATA.sources[code]?.url || DATA.sources[code]?.s || '';
   }).filter(Boolean))];
-  if(key==='D_SUP'||key.startsWith('D_DENS')) sources.push('IGN — superficie cadastrale');
+  if(key==='D_SUP'||key.startsWith('D_DENS')) sources.push('IGN, superficie cadastrale');
   return {v, an:annees.length?Math.max(...annees):null, annees, sources,
     report:traces.some(r=>r.report), partiel:traces.some(r=>r.manque),
     statut:v==null?'absent':officiel?'publié INSEE':epci&&estApprox(key,an)?'approximation':
@@ -221,12 +221,12 @@ function vals(key, an){
    ========================================================================== */
 const NF = new Intl.NumberFormat('fr-FR');
 function fmt(v, d){
-  if(v==null||isNaN(v)) return '—';
+  if(v==null||isNaN(v)) return '–';
   const dec = d==null ? (Math.abs(v)>=100?0:(Math.abs(v)>=10?1:2)) : d;
   return v.toLocaleString('fr-FR',{minimumFractionDigits:dec, maximumFractionDigits:dec});
 }
 function fmtU(v, u, d){
-  if(v==null) return '—';
+  if(v==null) return '–';
   const s = fmt(v,d);
   if(u==='%'||u==='%/an') return s+' %';
   if(u&&u.startsWith('€')) return s+' €';
@@ -238,7 +238,7 @@ function libDe(key){
   if(key.startsWith('D_')) return DERIVES[key].l;
   const [b,sc] = key.split('::');
   const i = DATA.indicateurs[b]; if(!i) return key;
-  return i.l + (sc ? ' — '+sc.replace(/_/g,' ') : '');
+  return i.l + (sc ? ' ('+sc.replace(/_/g,' ')+')' : '');
 }
 const themeDe = key => key.startsWith('D_') ? 'Indicateurs calculés'
   : (DATA.indicateurs[key.split('::')[0]]||{}).t||'';
@@ -422,7 +422,7 @@ function stackChart(host, xs, couches, opts){
   xs.forEach((x,i)=>{
     const cx = m.l + pad + (xs.length===1?(w-2*pad)/2:i/(xs.length-1)*(w-2*pad));
     if(tot[i]==null){
-      el(s,'text',{x:cx,y:m.t+h-6,'text-anchor':'middle','font-size':12,fill:C.ardoise},'—');
+      el(s,'text',{x:cx,y:m.t+h-6,'text-anchor':'middle','font-size':12,fill:C.ardoise},'–');
       return;
     }
     let acc = 0;

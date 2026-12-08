@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Comparaison inter-EPCI — moteur (fonctions pures, testées)
+   Comparaison inter-EPCI : moteur (fonctions pures, testées)
    Données : const EPCI, injectée par build_site.py depuis data/processed/epci_*.csv
    ========================================================================== */
 const EP = (typeof EPCI!=='undefined' && EPCI && EPCI.epci) ? EPCI : null;
@@ -59,7 +59,7 @@ function epLigneService(siren){
 /* valeur formatée, ou la raison de son absence pour les ratios déchets */
 function epFmtOuMention(siren, id){
   const v = epV(siren,id); if(v!=null) return epFmt(id,v);
-  const m = epAbsentMention(siren,id); if(!m) return '—';
+  const m = epAbsentMention(siren,id); if(!m) return '–';
   const court = m.startsWith('collecte : ') ? 'collecte par un syndicat' : m;   // nom complet en infobulle
   return `<small class="muted mention-absent" title="${m.replace(/"/g,'&quot;')}">${court}</small>`;
 }
@@ -162,7 +162,7 @@ function epFaceAgglo(){
           compares:lignes.filter(l=>l.proche).length};
 }
 
-const epFmt = (id, v) => { const r=EP_RATIO(id); return v==null ? '—' : fmtU(v, r.u, r.d) };
+const epFmt = (id, v) => { const r=EP_RATIO(id); return v==null ? '–' : fmtU(v, r.u, r.d) };
 function telecharger(nom, lignes){
   const out = lignes.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n')+'\n';
   const b = new Blob(['﻿'+out], {type:'text/csv;charset=utf-8'});

@@ -41,7 +41,7 @@ function pageSituer(){
   const ncpa = EP.epci[EP_NCPA];
 
   document.getElementById('situer-kpi').innerHTML =
-    kpi('EPCI comparés', fmt(n,0), def.desc + (perim!=='france'&&!ncpa.p.includes(perim)?' — NCPA ajoutée comme repère':'')) +
+    kpi('EPCI comparés', fmt(n,0), def.desc + (perim!=='france'&&!ncpa.p.includes(perim)?' (NCPA ajoutée comme repère)':'')) +
     kpi('Population NCPA', fmt(epV(EP_NCPA,'POP'),0), `médiane du périmètre : ${fmt(epStats('POP',membres).med,0)} hab.`) +
     kpi('Résidences secondaires', epFmt('TX_RS', epV(EP_NCPA,'TX_RS')), `médiane du périmètre : ${epFmt('TX_RS', epStats('TX_RS',membres).med)}`, {accent:true}) +
     kpi('Niveau de vie médian', epFmt('MED_SL', epV(EP_NCPA,'MED_SL')), `médiane du périmètre : ${epFmt('MED_SL', epStats('MED_SL',membres).med)}`);
@@ -54,14 +54,14 @@ function pageSituer(){
       lignes += `<tr><td class="txt" title="${r.l} (${r.per})">${r.c}<small class="data-meta">${r.u} · ${r.per}</small></td>
         <td style="color:var(--rouge);font-weight:600">${epFmt(r.id, rg?.v)}</td>
         <td>${epFmt(r.id, st.med)}</td>
-        <td>${rg ? `${rg.rang}<small class="muted"> / ${rg.n}</small>` : '—'}</td>
-        <td class="txt">${rg ? `${fmt(rg.pct,0)}<small class="data-meta">${positionTexte(rg.pct)}</small>` : '—'}</td>
+        <td>${rg ? `${rg.rang}<small class="muted"> / ${rg.n}</small>` : '–'}</td>
+        <td class="txt">${rg ? `${fmt(rg.pct,0)}<small class="data-meta">${positionTexte(rg.pct)}</small>` : '–'}</td>
         <td class="txt bande">${bande(r.id, st, [{v:rg?.v, c:C.rouge}])}</td></tr>`;
     });
   });
   host.innerHTML = `<div class="tbl-wrap" style="max-height:none"><table class="situer"><thead><tr>
     <th class="txt">Indicateur</th><th>NCPA</th><th>Médiane</th><th>Rang</th><th class="txt">Percentile</th>
-    <th class="txt">Répartition des ${fmt(n,0)} EPCI <span style="text-transform:none;letter-spacing:0;font-weight:400">— tirets : médiane, rouge : NCPA</span></th>
+    <th class="txt">Répartition des ${fmt(n,0)} EPCI <span style="text-transform:none;letter-spacing:0;font-weight:400">· tirets : médiane, rouge : NCPA</span></th>
     </tr></thead><tbody>${lignes}</tbody></table></div>`;
 
   faceAgglo();
@@ -85,12 +85,12 @@ function tableauCompare(perim, sirenB, quoi){
       return `<tr><td class="txt">${r.c}<small class="data-meta">${r.u} · ${r.per}</small></td>
         <td style="color:${C.duelA};font-weight:600">${epFmtOuMention(EP_NCPA,r.id)}</td>
         <td style="color:${C.duelB};font-weight:600">${epFmtOuMention(sirenB,r.id)}</td>
-        <td>${dz==null?'—':(dz>0?'+':'')+fmt(dz,1)}</td>
+        <td>${dz==null?'–':(dz>0?'+':'')+fmt(dz,1)}</td>
         <td class="txt bande">${bande(r.id, st, [{v:b, c:C.duelB, carre:true},{v:a, c:C.duelA}])}</td></tr>`;
     }).join('')).join('');
   return `<div class="tbl-wrap" style="max-height:none"><table><thead><tr><th class="txt">Indicateur</th>
     <th>${pastilleDuel('A',C.duelA)} NCPA</th><th title="${e.n}">${pastilleDuel('B',C.duelB,true)} ${nomB}</th><th title="Différence entre les deux EPCI, en écarts-types du périmètre (l'écart habituel entre EPCI) : autour de ±1, différence ordinaire ; ±2 ou plus, différence marquée. Positif : l'autre EPCI a une valeur plus élevée que NCPA.">Écart (σ)</th>
-    <th class="txt">Position dans « ${epLibPerim(perim)} » <span style="text-transform:none;letter-spacing:0;font-weight:400">— ${pastilleDuel('A',C.duelA)} rond orange : NCPA, ${pastilleDuel('B',C.duelB,true)} carré bleu : ${quoi}</span></th></tr></thead>
+    <th class="txt">Position dans « ${epLibPerim(perim)} » <span style="text-transform:none;letter-spacing:0;font-weight:400">· ${pastilleDuel('A',C.duelA)} rond orange : NCPA, ${pastilleDuel('B',C.duelB,true)} carré bleu : ${quoi}</span></th></tr></thead>
     <tbody>${lignes}</tbody></table></div>`;
 }
 
@@ -99,13 +99,13 @@ function faceAgglo(){
   const ligne = l=>{
     const r = EP_RATIO(l.id);
     const tag = l.proche==='ca' ? '<span class="chip on" style="cursor:default">CA</span>'
-      : l.proche==='cc' ? '<span class="chip" style="cursor:default">CC</span>' : '—';
+      : l.proche==='cc' ? '<span class="chip" style="cursor:default">CC</span>' : '–';
     return `<tr><td class="txt">${r.c}<small class="data-meta">${r.u} · ${r.per}</small></td>
       <td style="color:var(--rouge);font-weight:600">${epFmt(l.id,l.v)}</td>
       <td>${epFmt(l.id,l.mca)}</td><td>${epFmt(l.id,l.mcc)}</td><td class="txt">${tag}</td></tr>`;
   };
   const lignes = f.lignes.map(ligne).join('') + (f.integration.length
-    ? `<tr class="theme-row"><td class="txt" colspan="5">Intégration de l'EPCI — hors décompte, elle décrit l'institution et non le territoire</td></tr>`
+    ? `<tr class="theme-row"><td class="txt" colspan="5">Intégration de l'EPCI : hors décompte, elle décrit l'institution et non le territoire</td></tr>`
       + f.integration.map(ligne).join('') : '');
   document.getElementById('situer-agglo').innerHTML = `
     <p class="kicker" style="font-size:15px;margin:4px 0 12px">Sur <b>${f.compares}</b> indicateurs, NCPA est plus proche de la médiane des
@@ -113,8 +113,8 @@ function faceAgglo(){
     <b>${G.cc}</b> (${f.ncc} EPCI) pour ${f.compares-f.cotesCA}.</p>
     <div class="tbl-wrap" style="max-height:none"><table><thead><tr><th class="txt">Indicateur</th><th>NCPA</th>
     <th>Médiane CA</th><th>Médiane CC</th><th class="txt">Plus proche</th></tr></thead><tbody>${lignes}</tbody></table></div>
-    <p class="note">Lecture prudente : comparer à deux médianes ne dit pas que NCPA « est » une agglomération. Les preuves les plus fortes —
-    niveau d'équipements et de services, navettes domicile-travail, population présente en saison — ne sont pas encore dans la base.</p>`;
+    <p class="note">Lecture prudente : comparer à deux médianes ne dit pas que NCPA « est » une agglomération. Les preuves les plus fortes
+    (niveau d'équipements et de services, navettes domicile-travail, population présente en saison) ne sont pas encore dans la base.</p>`;
 }
 
 function csvSituer(){

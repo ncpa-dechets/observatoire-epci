@@ -9,7 +9,7 @@ function kpi(lab, val, cap, opt){
     <div class="cap">${cap||''}</div></div>`;
 }
 function tendance(a, b, inverse){
-  if(a==null||b==null||a===0) return '<span class="flat">—</span>';
+  if(a==null||b==null||a===0) return '<span class="flat">–</span>';
   const d = (b-a)/Math.abs(a)*100, cls = Math.abs(d)<0.5?'flat':((d>0)!==!!inverse?'up':'down');
   return `<span class="trend ${cls}">${d>0?'▲':(d<0?'▼':'=')} ${fmt(Math.abs(d),1)} %</span>`;
 }
@@ -354,7 +354,7 @@ function smallMultiples(host, ans){
     const g0 = el(s,'g',{}); g0.style.cursor='crosshair';
     el(g0,'rect',{x:x0-pad.l+2, y:y0-pad.t+2, width:cw-4, height:ch-4, rx:6, fill:C.sable});
     /* nom tronqué à la place disponible, croissance annuelle à droite */
-    const tvTxt = se.tv==null ? '—' : (se.tv>0?'+':'')+fmt(se.tv,1)+' %/an';
+    const tvTxt = se.tv==null ? '–' : (se.tv>0?'+':'')+fmt(se.tv,1)+' %/an';
     const place = Math.max(6, Math.floor((cw-pad.l-pad.r-tvTxt.length*6.4-8)/6.6));
     const nom = se.n.length>place ? se.n.slice(0,place-1)+'…' : se.n;
     el(g0,'text',{x:x0, y:y0-9, 'font-size':11.5, 'font-weight':600, fill:petite?C.ardoise:C.encre}, nom);
@@ -495,7 +495,7 @@ function pageEmploi(){
 function pageTourisme(){
   const y=2023, ans=range(2015,2026);
   document.getElementById('flag-tour').innerHTML =
-    `<b>Vérifié dans le classeur :</b> l'indicateur I390 « autres hébergements collectifs — places-lits »
+    `<b>Vérifié dans le classeur :</b> l'indicateur I390 « autres hébergements collectifs : places-lits »
      est déjà le total de I392 (villages vacances), I394 (résidences de tourisme) et I396 (auberges).
      L'identité est exacte sur les 456 couples commune × année testés. Les additionner reviendrait à
      compter deux fois environ 3 800 lits. Le calcul ci-dessous ne retient que le total.`;

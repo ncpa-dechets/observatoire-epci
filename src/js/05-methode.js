@@ -32,14 +32,14 @@ function pageDonnees(){
     if(r.m==='somme') return ['Somme des communes','#3F6B4E'];
     if(r.m==='ratio') return [`Recalculé : ${r.num} ÷ ${r.den}`, '#2A6F7F'];
     if(r.m==='calc') return ['Recalculé : (I091 − I379) ÷ I378', '#2A6F7F'];
-    return [`Moyenne pondérée par ${r.p}${r.approx?' — approximation':''}`, r.approx?'#8A6100':'#5F6B6D'];
+    return [`Moyenne pondérée par ${r.p}${r.approx?' (approximation)':''}`, r.approx?'#8A6100':'#5F6B6D'];
   };
   const grp={};
   Object.keys(DATA.indicateurs).forEach(k=>{const [t,c]=mode(k); (grp[t]=grp[t]||{c, l:[]}).l.push(k)});
   document.getElementById('tbl-agreg').innerHTML =
     '<table style="font-size:13px">'+Object.entries(grp).map(([t,o])=>
       `<tr><td class="txt" style="width:44%;color:${o.c};font-weight:600">${t}</td>
-       <td class="txt" style="white-space:normal;color:var(--ardoise)">${o.l.length} indicateur${o.l.length>1?'s':''} — ${o.l.slice(0,7).join(', ')}${o.l.length>7?'…':''}</td></tr>`).join('')+'</table>'+
+       <td class="txt" style="white-space:normal;color:var(--ardoise)">${o.l.length} indicateur${o.l.length>1?'s':''} : ${o.l.slice(0,7).join(', ')}${o.l.length>7?'…':''}</td></tr>`).join('')+'</table>'+
     '<p class="note">Les taux sont reconstitués à partir des effectifs quand ils existent. Les sommes exigent une valeur pour chaque commune. Les moyennes approximatives peuvent porter sur une couverture partielle, signalée dans l’atlas et le CSV. Le profil comparé utilise la médiane des communes, pas un agrégat EPCI. Les cases <b>≈</b> signalent une approximation.</p>';
 
   document.getElementById('tbl-derives').innerHTML =
@@ -72,38 +72,38 @@ function methodeEPCI(){
   host.innerHTML =
     `<p style="font-size:13.5px;margin:4px 0 10px">Les ${fmt(Object.keys(EP.epci).length,0)} EPCI sont décrits par les mêmes ${EP_RATIOS.length} ratios,
     calculés par <code>scripts/build_epci.py</code> à partir de quatre sources :
-    ${Object.values(EP.sources||{}).map(s=>`<a href="${s.url}" target="_blank" rel="noopener">${s.l}</a> (extraction du ${s.extraction||'—'})`).join(' ; ')}. Les définitions sont versionnées dans <code>data/config/comparaison.csv</code>, les périmètres dans <code>data/config/perimetres.json</code>.
+    ${Object.values(EP.sources||{}).map(s=>`<a href="${s.url}" target="_blank" rel="noopener">${s.l}</a> (extraction du ${s.extraction||'–'})`).join(' ; ')}. Les définitions sont versionnées dans <code>data/config/comparaison.csv</code>, les périmètres dans <code>data/config/perimetres.json</code>.
     Aucune valeur n'est imputée : un ratio dont une composante manque reste absent.</p>` +
     '<table style="font-size:13px"><thead><tr><th class="txt">Thème</th><th class="txt">Ratio</th><th class="txt">Unité</th><th class="txt">Période</th><th class="txt">Source</th><th>EPCI renseignés</th></tr></thead><tbody>' +
     EP_RATIOS.map((r,i)=>`<tr><td class="txt">${r.t}</td><td class="txt" style="white-space:normal">${r.l}</td><td class="txt">${r.u}</td><td class="txt">${r.per}</td><td class="txt">${({insee:'INSEE comparateur',melodi:'INSEE Melodi',ofgl:'OFGL',sinoe:'ADEME SINOE'})[r.src]||''}</td>
       <td>${fmt(Object.values(EP.epci).filter(e=>e.v[i]!=null).length,0)}</td></tr>`).join('') + '</tbody></table>' +
     `<ul style="font-size:13.5px;padding-left:18px;margin:12px 0 0">
-      ${EP.perimetres.map(p=>`<li><b>${p.l}</b> — ${p.desc}.</li>`).join('')}
-      <li><b>Loi Littoral</b> — liste de l'<a href="https://www.observatoire-des-territoires.gouv.fr/loi-littoral-classement-des-communes" target="_blank" rel="noopener">Observatoire des territoires</a> (ANCT, d'après DGALN – SIDAUH), en géographie communale 2026. Elle inclut les communes riveraines des grands lacs et des estuaires.</li>
-      <li><b>Rang et percentile</b> — rang 1 = valeur la plus élevée. Le percentile donne la part des EPCI du périmètre dont la valeur est plus basse : 0 pour la plus basse, 50 au milieu, 100 pour la plus haute. À 80, NCPA dépasse 80 % des EPCI.</li>
-      <li><b>Jumeaux</b> — chaque valeur est exprimée par sa distance à la moyenne du périmètre, en écarts-types (<i>score z</i>), pour que des indicateurs d'unités différentes deviennent comparables ; ce score est plafonné à ±3 pour qu'une valeur extrême ne fausse pas le classement. La population et la densité sont comparées en ordres de grandeur (échelle logarithmique). Les écarts entre NCPA et chaque EPCI sont ensuite combinés en une seule distance (racine de la moyenne pondérée des écarts au carré), où chaque thème pèse autant quel que soit son nombre d'indicateurs. Un indicateur manquant est laissé de côté ; un EPCI n'est classé que si 70 % du poids au moins peut être comparé.</li>
-      <li><b>Jumeaux</b> — les finances, l'intégration et les déchets ont un poids nul par défaut : ils reflètent des choix de gestion plus que le territoire lui-même.</li>
-      <li><b>Équipements structurants</b> — sélection propre à l'observatoire, inspirée de la gamme supérieure de l'INSEE (hôpital de court séjour, urgences, maternité, lycées, enseignement supérieur, cinéma, conservatoire, hypermarché, gares d'intérêt national ou régional, tribunal judiciaire), listée dans <code>data/config/melodi.json</code>.</li>
-      <li><b>Tourisme</b> — lits marchands : 2 par chambre d'hôtel, 3 par emplacement de camping, places-lits des autres hébergements ; taux de fonction touristique : on y ajoute 5 lits par résidence secondaire. Mêmes conventions que l'espace communes. C'est une capacité, pas une fréquentation.</li>
-      <li><b>Finances</b> — ${FINANCES_NOTE} Montants par habitant, population totale de l'OFGL ; dernier exercice publié, l'investissement en moyenne sur trois exercices.</li>
-      <li><b>Finances — ressources</b> — potentiel fiscal par habitant DGF et montant de la DGF de l'EPCI : critères de répartition des dotations (DGCL, via l'OFGL) de l'exercice ; effort fiscal agrégé : impôts levés par l'EPCI et ses communes rapportés à leur potentiel fiscal (critères du FPIC), 1 correspondant à un effort égal au potentiel.</li>
-      <li><b>Intégration</b> — ${INTEGRATION_NOTE} Le CIF mesure la part de la fiscalité du territoire que lève l'EPCI, déduction faite de ce qu'il reverse aux communes (attributions de compensation, dotation de solidarité). Les frais de personnel de l'ensemble intercommunal par habitant neutralisent le partage des compétences entre l'EPCI et ses communes.</li>
-      <li><b>Déchets — champ</b> — enquête Collecte 2023 de l'ADEME (SINOE®, données publiques). Un EPCI n'est décrit que s'il exerce lui-même la collecte des ordures ménagères et que la population couverte par l'enquête correspond à la sienne (de 90 à 115 % de sa population municipale). Le total des déchets ménagers et assimilés (DMA) et les apports en déchèterie demandent en plus les compétences correspondantes. Pour les autres EPCI, l'acteur qui assure la collecte pour la majorité de leur population est indiqué (syndicat le plus souvent) ; aucune valeur n'est imputée.</li>
-      <li><b>Déchets — dénominateurs</b> — par habitant : ratios publiés par l'ADEME (sinoe.org), chaque flux rapporté à la population qu'il dessert. Par habitant DGF : tonnage ÷ population DGF de l'exercice (DGCL, via l'OFGL), qui ajoute un habitant par résidence secondaire ; calculé seulement si les tonnages déclarés couvrent bien tout le territoire de l'EPCI (contrôle : tonnage ÷ population de l'enquête doit retrouver le ratio publié par l'ADEME à 5 % près). Hors gravats. Les biodéchets ne sont pas comparés : leur classement (déchets verts en collecte séparée ou en déchèterie) varie d'une collectivité et d'une année à l'autre.</li>
-      <li><b>Déchets — coûts</b> — coût aidé HT tous flux de la matrice des coûts 2022, dernière publiée pour NCPA. C'est ce qui reste à la charge de la collectivité : les dépenses du service, moins les recettes de vente des matériaux, les soutiens des éco-organismes et les aides. Matrices validées seulement.</li>
-      <li><b>Limites</b> — les communautés d'agglomération (CA) et de communes (CC) de même taille servent de repère : être proche de leur médiane ne prouve pas que NCPA fonctionne comme une agglomération. La concentration d'emploi et les équipements en sont de meilleurs indices.</li>
+      ${EP.perimetres.map(p=>`<li><b>${p.l}</b> : ${p.desc}.</li>`).join('')}
+      <li><b>Loi Littoral</b> : liste de l'<a href="https://www.observatoire-des-territoires.gouv.fr/loi-littoral-classement-des-communes" target="_blank" rel="noopener">Observatoire des territoires</a> (ANCT, d'après DGALN – SIDAUH), en géographie communale 2026. Elle inclut les communes riveraines des grands lacs et des estuaires.</li>
+      <li><b>Rang et percentile</b> : rang 1 = valeur la plus élevée. Le percentile donne la part des EPCI du périmètre dont la valeur est plus basse : 0 pour la plus basse, 50 au milieu, 100 pour la plus haute. À 80, NCPA dépasse 80 % des EPCI.</li>
+      <li><b>Jumeaux</b> : chaque valeur est exprimée par sa distance à la moyenne du périmètre, en écarts-types (<i>score z</i>), pour que des indicateurs d'unités différentes deviennent comparables ; ce score est plafonné à ±3 pour qu'une valeur extrême ne fausse pas le classement. La population et la densité sont comparées en ordres de grandeur (échelle logarithmique). Les écarts entre NCPA et chaque EPCI sont ensuite combinés en une seule distance (racine de la moyenne pondérée des écarts au carré), où chaque thème pèse autant quel que soit son nombre d'indicateurs. Un indicateur manquant est laissé de côté ; un EPCI n'est classé que si 70 % du poids au moins peut être comparé.</li>
+      <li><b>Jumeaux</b> : les finances, l'intégration et les déchets ont un poids nul par défaut : ils reflètent des choix de gestion plus que le territoire lui-même.</li>
+      <li><b>Équipements structurants</b> : sélection propre à l'observatoire, inspirée de la gamme supérieure de l'INSEE (hôpital de court séjour, urgences, maternité, lycées, enseignement supérieur, cinéma, conservatoire, hypermarché, gares d'intérêt national ou régional, tribunal judiciaire), listée dans <code>data/config/melodi.json</code>.</li>
+      <li><b>Tourisme</b> : lits marchands : 2 par chambre d'hôtel, 3 par emplacement de camping, places-lits des autres hébergements ; taux de fonction touristique : on y ajoute 5 lits par résidence secondaire. Mêmes conventions que l'espace communes. C'est une capacité, pas une fréquentation.</li>
+      <li><b>Finances</b> : ${FINANCES_NOTE} Montants par habitant, population totale de l'OFGL ; dernier exercice publié, l'investissement en moyenne sur trois exercices.</li>
+      <li><b>Finances (ressources)</b> : potentiel fiscal par habitant DGF et montant de la DGF de l'EPCI : critères de répartition des dotations (DGCL, via l'OFGL) de l'exercice ; effort fiscal agrégé : impôts levés par l'EPCI et ses communes rapportés à leur potentiel fiscal (critères du FPIC), 1 correspondant à un effort égal au potentiel.</li>
+      <li><b>Intégration</b> : ${INTEGRATION_NOTE} Le CIF mesure la part de la fiscalité du territoire que lève l'EPCI, déduction faite de ce qu'il reverse aux communes (attributions de compensation, dotation de solidarité). Les frais de personnel de l'ensemble intercommunal par habitant neutralisent le partage des compétences entre l'EPCI et ses communes.</li>
+      <li><b>Déchets (champ)</b> : enquête Collecte 2023 de l'ADEME (SINOE®, données publiques). Un EPCI n'est décrit que s'il exerce lui-même la collecte des ordures ménagères et que la population couverte par l'enquête correspond à la sienne (de 90 à 115 % de sa population municipale). Le total des déchets ménagers et assimilés (DMA) et les apports en déchèterie demandent en plus les compétences correspondantes. Pour les autres EPCI, l'acteur qui assure la collecte pour la majorité de leur population est indiqué (syndicat le plus souvent) ; aucune valeur n'est imputée.</li>
+      <li><b>Déchets (dénominateurs)</b> : par habitant : ratios publiés par l'ADEME (sinoe.org), chaque flux rapporté à la population qu'il dessert. Par habitant DGF : tonnage ÷ population DGF de l'exercice (DGCL, via l'OFGL), qui ajoute un habitant par résidence secondaire ; calculé seulement si les tonnages déclarés couvrent bien tout le territoire de l'EPCI (contrôle : tonnage ÷ population de l'enquête doit retrouver le ratio publié par l'ADEME à 5 % près). Hors gravats. Les biodéchets ne sont pas comparés : leur classement (déchets verts en collecte séparée ou en déchèterie) varie d'une collectivité et d'une année à l'autre.</li>
+      <li><b>Déchets (coûts)</b> : coût aidé HT tous flux de la matrice des coûts 2022, dernière publiée pour NCPA. C'est ce qui reste à la charge de la collectivité : les dépenses du service, moins les recettes de vente des matériaux, les soutiens des éco-organismes et les aides. Matrices validées seulement.</li>
+      <li><b>Limites</b> : les communautés d'agglomération (CA) et de communes (CC) de même taille servent de repère : être proche de leur médiane ne prouve pas que NCPA fonctionne comme une agglomération. La concentration d'emploi et les équipements en sont de meilleurs indices.</li>
     </ul>`;
 }
 
 const FORMULES = {
   D_TXRS:'I041 ÷ I039 × 100', D_TXVAC:'I042 ÷ I039 × 100',
-  D_LITSM:'I385 × 2 + I387 × 3 + I390 — I392, I394 et I396 sont exclus car déjà compris dans I390',
+  D_LITSM:'I385 × 2 + I387 × 3 + I390 (I392, I394 et I396 sont exclus car déjà compris dans I390)',
   D_LITSN:'I041 × 5 lits par résidence secondaire',
   D_LITS:'lits marchands + lits non marchands',
   D_PRESS:'capacité totale ÷ population municipale',
   D_POINTE:'population municipale + capacité totale',
   D_TVAM:'(P(n) ÷ P(2010))^(1/(n−2010)) − 1',
-  D_REAL:'I054 ÷ I053 × 100 — rapport de flux annuels, pas un suivi de cohorte de permis', D_AUT1K:'I053 ÷ I001 × 1 000', D_DENSL:'I039 ÷ I001',
+  D_REAL:'I054 ÷ I053 × 100 (rapport de flux annuels, pas un suivi de cohorte de permis)', D_AUT1K:'I053 ÷ I001 × 1 000', D_DENSL:'I039 ÷ I001',
   D_SUP:'superficie cadastrale du fond communal IGN, convertie des hectares en km²',
   D_DENSP:'I001 ÷ superficie', D_DENSL2:'I039 ÷ superficie', D_DENSLIT:'capacité totale ÷ superficie'
 };
@@ -129,5 +129,5 @@ const VIGILANCE = [
   {g:0, t:'Rupture Filosofi 2 en 2023',
    d:'Les revenus EPCI publiés à partir de 2023 ne sont pas directement comparables à Filosofi 2012–2021. Ils sont présentés séparément des graphiques historiques ; aucune évolution entre les deux dispositifs n’est calculée.'},
   {g:0, t:'Ratio de conversion des lits à valider',
-   d:'5 lits par résidence secondaire, 2 par chambre d\'hôtel, 3 par emplacement de camping : ce sont les conventions usuelles, pas des mesures locales. Vos données internes — tonnages de déchets, taxe de séjour, consommation d\'eau — permettraient de les caler sur le territoire réel.'}
+   d:'5 lits par résidence secondaire, 2 par chambre d\'hôtel, 3 par emplacement de camping : ce sont les conventions usuelles, pas des mesures locales. Vos données internes (tonnages de déchets, taxe de séjour, consommation d\'eau) permettraient de les caler sur le territoire réel.'}
 ];

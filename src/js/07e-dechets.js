@@ -89,7 +89,7 @@ function ficheService(siren){
     ${ligne('Collecte des ordures ménagères', d.c==='syndicat' ? `confiée à ${d.cp||'un autre acteur'}` : comp(d.c))}
     ${d.c==='exercee' ? ligne('Collecte séparée', comp(d.cs)) + ligne('Déchèteries', comp(d.dech).replace(/^(exercée|non exercée)/, '$1s')) : ''}
     ${ligne('Traitement', d.t==='syndicat' ? `confié à ${d.tp||'un syndicat'}` : comp(d.t))}
-    ${ligne('Typologie ADEME', typoAdeme(d.ty)||'—')}
+    ${ligne('Typologie ADEME', typoAdeme(d.ty)||'–')}
     ${ligne('Programme local de prévention (PLPDMA)', d.pl ? d.pl : 'non renseigné')}
     ${ligne('Mode de financement déclaré', d.f || 'non renseigné dans l\'enquête')}
   </tbody></table>`;
@@ -169,7 +169,7 @@ function pageDechets(){
       ${nb('inconnue') ? `et ${fmt(nb('inconnue'),0)} ${nb('inconnue')>1?'ne sont pas renseignés':'n’est pas renseigné'}` : ''} ; ${fmt(autres.filter(s=>epV(s,'DMA_HAB')!=null).length,0)} ont un total DMA comparable.</p>` +
     (listeSynd.length ? `<details><summary style="cursor:pointer;font-size:13.5px">Acteurs auxquels la collecte est confiée (${listeSynd.length})</summary>
       <ul style="font-size:13px;padding-left:18px;margin:8px 0 0">${listeSynd.map(([nom, l])=>
-        `<li>${nom} — ${l.map(s=>EP.epci[s].n).join(', ')}</li>`).join('')}</ul></details>` : '');
+        `<li>${nom} : ${l.map(s=>EP.epci[s].n).join(', ')}</li>`).join('')}</ul></details>` : '');
 }
 
 function csvDechets(){

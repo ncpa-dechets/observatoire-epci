@@ -80,7 +80,7 @@ test('une lacune à un millésime connu ne récupère pas une valeur antérieure
   assert.equal(a.run("E('I001',2023)"),null);
   assert.equal(a.run("E('D_DENSP',2023)"),null);
   a.run("ouvre('synthese')");
-  assert.match(a.node('kpi-synth').innerHTML,/Population municipale<\/div>\s*<div class="val">—/);
+  assert.match(a.node('kpi-synth').innerHTML,/Population municipale<\/div>\s*<div class="val">–/);
 });
 
 test('une absence touristique ne devient ni un zéro ni un total partiel',()=>{
@@ -234,7 +234,7 @@ test('une barre empilée incomplète ne présente pas un total partiel',()=>{
   const a=app();
   a.run("stackChart(document.getElementById('test-stack'),[2023],[{n:'A',v:[10]},{n:'B',v:[null]}],{legend:false})");
   const graph=a.node('test-stack').children[0];
-  assert.ok(graph.children.some(e=>e.textContent==='—'));
+  assert.ok(graph.children.some(e=>e.textContent==='–'));
   assert.ok(!graph.children.some(e=>e.style.cursor==='crosshair'));
 });
 

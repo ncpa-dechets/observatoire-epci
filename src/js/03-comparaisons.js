@@ -44,7 +44,7 @@ function pageAtlas(){
     `<th data-k="${k}" class="${atlasTri.k===k?'sorted'+(atlasTri.asc?' asc':''):''}"
       title="${libDe(k)}${uniteDe(k)?' ('+uniteDe(k)+')':''}">${nomCourt(k)}</th>`).join('') +
     '</tr><tr style="background:var(--sable)"><th class="txt col-fixe" style="top:29px;background:var(--sable)">Ensemble EPCI</th>' +
-    cols.map(k=>`<th style="top:29px;color:var(--rouge)">${epci[k]==null?'—':fmt(epci[k])}${epci[k]!=null&&estApprox(k,an)?' ≈':''}<small class="data-meta">${metaTexte(EInfo(k,an))}</small></th>`).join('') + '</tr>';
+    cols.map(k=>`<th style="top:29px;color:var(--rouge)">${epci[k]==null?'–':fmt(epci[k])}${epci[k]!=null&&estApprox(k,an)?' ≈':''}<small class="data-meta">${metaTexte(EInfo(k,an))}</small></th>`).join('') + '</tr>';
   th.querySelectorAll('th[data-k]').forEach(h=>h.onclick=()=>{
     const k=h.dataset.k;
     atlasTri = {k, asc: atlasTri.k===k ? !atlasTri.asc : (k==='n')};
@@ -54,11 +54,11 @@ function pageAtlas(){
   document.querySelector('#atlas tbody').innerHTML = lignes.map(l=>
     '<tr><td class="txt col-fixe">'+l.n+'</td>' + cols.map(k=>{
       const v=l.v[k], mt=l.meta[k];
-      if(v==null) return '<td class="muted">—</td>';
+      if(v==null) return '<td class="muted">–</td>';
       const lg = Math.max(0, Math.min(1, v/maxi[k]))*100;
       const ref=references[k];
       const ecart = ref ? (v-ref)/Math.abs(ref)*100 : null;
-      return `<td class="bar-cell" title="${libDe(k)} — ${fmtU(v,uniteDe(k))}${ecart!=null?'\nÉcart à la médiane des communes : '+(ecart>0?'+':'')+fmt(ecart,0)+' %':''}">
+      return `<td class="bar-cell" title="${libDe(k)} : ${fmtU(v,uniteDe(k))}${ecart!=null?'\nÉcart à la médiane des communes : '+(ecart>0?'+':'')+fmt(ecart,0)+' %':''}">
         <i style="width:${lg}%"></i><span>${fmt(v)}<small class="data-meta">${metaTexte(mt)}</small></span></td>`;
     }).join('') + '</tr>').join('');
 }

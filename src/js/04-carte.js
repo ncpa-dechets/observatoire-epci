@@ -1,5 +1,5 @@
 /* ==========================================================================
-   10. CARTE — MapLibre GL
+   10. CARTE (MapLibre GL)
    Fond : OpenFreeMap Positron par défaut, orthophoto IGN en bascule.
    Hors connexion, le fond se replie sur un aplat neutre : les contours
    communaux, embarqués dans le fichier, restent affichés.
@@ -250,7 +250,7 @@ function dessineCarte(){
     p._fill = !stock && i?.v!=null ? coul(i.v) : null;
     p._v = i?.v ?? null;
     p._tip = connue
-      ? `<b>${NOM(c)}</b><br>${libDe(k)}<br><span style="font-size:15px;font-weight:600">${i?fmtU(i.v,uniteDe(k)):'—'}</span><br>${metaTexte(i)}`
+      ? `<b>${NOM(c)}</b><br>${libDe(k)}<br><span style="font-size:15px;font-weight:600">${i?fmtU(i.v,uniteDe(k)):'–'}</span><br>${metaTexte(i)}`
       : '<b>Commune non rattachée</b>';
   });
   LMAP.getSource('communes').setData(GEO);

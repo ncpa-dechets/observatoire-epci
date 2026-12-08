@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -26,6 +27,11 @@ SRC = RACINE / "src"
 VENDOR = RACINE / "vendor"
 DIST = RACINE / "dist"
 MAPLIBRE = "maplibre-gl-5.6.0"
+
+
+def sans_cadratin(texte: str) -> str:
+    """Les libellés du classeur séparent parfois deux termes par un tiret cadratin : on affiche « : »."""
+    return re.sub(r"\s*—\s*", " : ", texte) if isinstance(texte, str) else texte
 
 
 def donnees_communales() -> tuple[dict, dict]:
@@ -44,7 +50,7 @@ def donnees_communales() -> tuple[dict, dict]:
                        for c, g in grp.groupby("code_geo")}
 
     utilises = set(v["id_indicateur"])
-    indicateurs = {r.id_indicateur: {"l": r.libelle_indicateur, "u": r.unite, "t": r.thematique,
+    indicateurs = {r.id_indicateur: {"l": sans_cadratin(r.libelle_indicateur), "u": r.unite, "t": r.thematique,
                                      "s": r.sous_theme, "src": r.code_source}
                    for r in ind.itertuples() if r.id_indicateur in utilises}
     sources_utilisees = set(v["code_source"])
@@ -235,7 +241,7 @@ def main() -> int:
     app = "\n".join(m.read_text(encoding="utf-8") for m in modules)
 
     scripts = (
-        f"<script>\n/* MapLibre GL JS 5.6.0 — BSD-3-Clause */\n{js_vendor}\n</script>\n"
+        f"<script>\n/* MapLibre GL JS 5.6.0, BSD-3-Clause */\n{js_vendor}\n</script>\n"
         "<script>\n"
         f"const DATA = {js(data)};\n"
         f"const GEO_NCPA = {js(geo)};\n"

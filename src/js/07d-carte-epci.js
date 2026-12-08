@@ -1,5 +1,5 @@
 /* ==========================================================================
-   14. CARTE DES EPCI — MapLibre GL, contours Etalab embarqués (GEO_EPCI)
+   14. CARTE DES EPCI : MapLibre GL, contours Etalab embarqués (GEO_EPCI)
    La carte occupe toute la hauteur disponible ; un panneau latéral porte l'indicateur,
    la recherche, les cadrages, la légende (cliquable) et la fiche de l'EPCI choisi.
    L'outre-mer est montré en encarts, cliquables pour y recentrer la carte.
@@ -112,7 +112,7 @@ function couchesEPCI(){
 
 function valeurTexte(s){
   const k = ECLASSES, v = k.valeurs[s];
-  if(k.ressemblance) return s===EP_NCPA ? 'NCPA (référence)' : v==null ? '—' : `écart ${fmt(v,2)}`;
+  if(k.ressemblance) return s===EP_NCPA ? 'NCPA (référence)' : v==null ? '–' : `écart ${fmt(v,2)}`;
   return epFmt(k.id, v);
 }
 function tipEPCI(s){

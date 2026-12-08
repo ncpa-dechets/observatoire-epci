@@ -39,7 +39,7 @@ function pageJumeaux(){
 function detailJumeau(perim, j){
   const host = document.getElementById('jum-detail'); if(!j) { host.innerHTML=''; return }
   const e = EP.epci[j.siren];
-  host.innerHTML = `<h3>NCPA et ${e.n} <span class="sub">${e.nat} · dép. ${e.dep} · ${fmt(e.pop,0)} hab. — écart global ${fmt(j.d,2)}</span></h3>` +
+  host.innerHTML = `<h3>NCPA et ${e.n} <span class="sub">${e.nat} · dép. ${e.dep} · ${fmt(e.pop,0)} hab. · écart global ${fmt(j.d,2)}</span></h3>` +
     tableauCompare(perim, j.siren, 'jumeau');
 }
 

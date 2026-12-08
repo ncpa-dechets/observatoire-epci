@@ -1,5 +1,5 @@
 /* ==========================================================================
-   12. SYNTHÈSE COMPARATIVE — page d'ouverture de l'espace « Parmi les territoires »
+   12. SYNTHÈSE COMPARATIVE : page d'ouverture de l'espace « Parmi les territoires »
    Messages rédigés à partir des données : pour chaque thème, l'indicateur où NCPA
    se distingue le plus du périmètre (percentile le plus éloigné de 50).
    ========================================================================== */
@@ -43,7 +43,7 @@ function profilSynthese(msgs){
        `<text x="${x(95)}" y="${y0-4}" text-anchor="middle" class="profil-zone">10 % les plus élevés</text>`;
   msgs.forEach((m,i)=>{
     const yc = P.haut + i*P.ligne + P.ligne/2, ec = Math.abs(m.rg.pct-50)/50, px = x(m.rg.pct);
-    s += `<g><title>${txt(`${m.theme} — ${m.r.l} : ${epFmt(m.r.id, m.rg.v)}, ${rangTexte(m.rg).replace(/<\/?sup>/g,'')} (médiane ${epFmt(m.r.id, m.st.med)})`)}</title>
+    s += `<g><title>${txt(`${m.theme} · ${m.r.l} : ${epFmt(m.r.id, m.rg.v)}, ${rangTexte(m.rg).replace(/<\/?sup>/g,'')} (médiane ${epFmt(m.r.id, m.st.med)})`)}</title>
       <line x1="${P.x0}" x2="${P.x1}" y1="${yc}" y2="${yc}" stroke="${C.trait}"/>
       <text x="${P.x0-14}" y="${yc+4}" text-anchor="end" class="profil-theme">${txt(m.theme)}</text>
       <line x1="${x(50)}" x2="${px.toFixed(1)}" y1="${yc}" y2="${yc}" stroke="${C.rouge}" stroke-width="2" stroke-opacity="${(0.25+0.45*ec).toFixed(2)}"/>
@@ -60,7 +60,7 @@ function profilSynthese(msgs){
 function ligneAgglo(l){
   const r = EP_RATIO(l.id);
   return `<tr><td class="txt">${r.c}</td><td style="color:var(--rouge);font-weight:600">${epFmt(l.id,l.v)}</td>
-    <td>${epFmt(l.id,l.mca)}</td><td>${epFmt(l.id,l.mcc)}</td><td class="txt">${l.proche==='ca'?'CA':l.proche==='cc'?'CC':'—'}</td></tr>`;
+    <td>${epFmt(l.id,l.mca)}</td><td>${epFmt(l.id,l.mcc)}</td><td class="txt">${l.proche==='ca'?'CA':l.proche==='cc'?'CC':'–'}</td></tr>`;
 }
 
 function kpiRang(id, perim, etiquette){
@@ -84,7 +84,7 @@ function pageSyntheseComparee(){
   document.getElementById('ts-profil').innerHTML = profilSynthese(msgs) +
     `<p class="note">Chaque point situe NCPA parmi les ${fmt(n,0)} EPCI du périmètre, pour l'indicateur détaillé ci-dessous. Plus il s'écarte du trait central, plus NCPA se distingue ; ni le haut ni le bas ne sont « mieux ».</p>`;
   corps.innerHTML = msgs.map(m=>`<div class="message"><div class="theme">${m.theme}</div>
-    <div class="corps"><b>${epFmt(m.r.id, m.rg.v)}</b> — ${m.r.l.charAt(0).toLowerCase()+m.r.l.slice(1)} :
+    <div class="corps"><b>${epFmt(m.r.id, m.rg.v)}</b>, ${m.r.l.charAt(0).toLowerCase()+m.r.l.slice(1)} :
       ${rangTexte(m.rg)} (médiane ${epFmt(m.r.id, m.st.med)}).
       <small>${m.r.per} · ${positionTexte(m.rg.pct)} dans le périmètre${themeNote(m.theme)?' · '+themeNote(m.theme):''}</small></div></div>`).join('');
 
@@ -102,13 +102,13 @@ function pageSyntheseComparee(){
       <b style="color:var(--maree)">${f.cotesCA}</b> et de celle des CC pour <b>${f.compares-f.cotesCA}</b>.</p>
     <table style="font-size:13px"><thead><tr><th class="txt">Indice d'agglomération</th><th>NCPA</th><th>CA</th><th>CC</th><th class="txt">Plus proche</th></tr></thead><tbody>` +
     cles.map(id=>ligneAgglo(f.lignes.find(x=>x.id===id))).join('') +
-    (f.integration.length ? `<tr class="theme-row"><td class="txt" colspan="5">Intégration de l'EPCI <span style="text-transform:none;letter-spacing:0;font-weight:400">— hors décompte</span></td></tr>` +
+    (f.integration.length ? `<tr class="theme-row"><td class="txt" colspan="5">Intégration de l'EPCI <span style="text-transform:none;letter-spacing:0;font-weight:400">(hors décompte)</span></td></tr>` +
       f.integration.map(ligneAgglo).join('') : '') +
     `</tbody></table><p class="note">Médianes des ${G.ca} (${f.nca}) et des ${G.cc} (${f.ncc}). Une concentration d'emploi inférieure à 100 signale un territoire plus résidentiel que pôle d'emploi. L'intégration décrit l'institution, pas le territoire : elle est montrée à part.</p>`;
 
   document.getElementById('ts-sources').innerHTML = 'Sources : ' +
-    Object.values(EP.sources||{}).map(s=>`<a href="${s.url}" target="_blank" rel="noopener">${s.l}</a> (extraction du ${s.extraction||'—'})`).join(' · ') +
-    ' — détail des calculs dans <a href="#territoires/tmethode">Méthode des comparaisons</a>.';
+    Object.values(EP.sources||{}).map(s=>`<a href="${s.url}" target="_blank" rel="noopener">${s.l}</a> (extraction du ${s.extraction||'–'})`).join(' · ') +
+    '. Détail des calculs dans <a href="#territoires/tmethode">Méthode des comparaisons</a>.';
 }
 
 function initSyntheseComparee(){}
