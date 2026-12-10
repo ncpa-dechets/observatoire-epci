@@ -620,3 +620,48 @@ test('déchets : la bascule INSEE / DGF est dans le bloc des flux et change les 
   assert.ok(/data-ref="france"/.test(h2) && /class="btn on" data-ref="france"/.test(h2));   // le choix de médiane est conservé
   assert.ok(/class="btn on" data-den="dgf"/.test(h2));
 });
+
+test('rapports : le portrait EPCI se compose sans valeur manquante mal écrite',()=>{
+  const a=app();
+  const texte=e=>(e.markup||'')+e.children.map(texte).join('');
+  const n=a.run("rPagine(document.getElementById('rap-e-doc'), rBlocsEPCI(RAP.e), true)");
+  assert.ok(n>=1);
+  const h=texte(a.node('rap-e-doc'));
+  assert.ok(!/NaN|Infinity|undefined/.test(h));
+  for(const t of ['Normandie-Cabourg-Pays d','Démographie','Capacité d','Parmi les intercommunalités','Finances','Sources et conventions'])
+    assert.ok(h.includes(t), t);
+  a.run("RAP.e.themes=new Set(['logement']); RAP.e.comp=new Set(); RAP.e.synthese=false; RAP.e.jumeaux=false");
+  a.run("rPagine(document.getElementById('rap-e-doc'), rBlocsEPCI(RAP.e), true)");
+  const h2=texte(a.node('rap-e-doc'));
+  assert.ok(h2.includes('Part des résidences secondaires') && !h2.includes('Pyramide') && !h2.includes('Parmi les intercommunalités'));
+});
+
+test('rapports : seules les communes et les thèmes cochés figurent dans le rapport communes',()=>{
+  const a=app();
+  const texte=e=>(e.markup||'')+e.children.map(texte).join('');
+  a.run("RAP.c.communes=new Set(['14117','14225']); RAP.c.themes=new Set(['demo','tourisme'])");
+  a.run("rPagine(document.getElementById('rap-c-doc'), rBlocsCommunes(RAP.c), true)");
+  const h=texte(a.node('rap-c-doc'));
+  assert.ok(!/NaN|Infinity|undefined/.test(h));
+  assert.ok(h.includes('>Cabourg<') && h.includes('>Dives-sur-Mer<'));
+  assert.ok(!h.includes('Dozulé'));
+  assert.ok(h.includes('Lits par habitant permanent') && !h.includes('Revenu médian') && !h.includes('Taux de chômage'));
+  assert.ok(h.includes("Ensemble de l'EPCI") && h.includes('Médiane des 38 communes'));
+  // classement : 1re = valeur la plus élevée ; Dives-sur-Mer est la commune la plus peuplée
+  assert.equal(a.run("rRang(RT[0].ind[0],'14225')"),1);
+  assert.equal(a.run("rStats(RT[0].ind[0]).n"),38);
+  // une seule commune : pas de tableau comparatif, une fiche
+  a.run("RAP.c.communes=new Set(['14117'])");
+  const b=a.run("rBlocsCommunes(RAP.c).map(x=>x.parts.filter(p=>typeof p==='string').join('')).join('')");
+  assert.ok(!b.includes('Comparaison des communes') && b.includes('Fiche communale'));
+  assert.equal(a.run("rBlocsCommunes({...RAP.c, communes:new Set()}).length"),0);
+  assert.equal(a.run("rBlocsCommunes({...RAP.c, themes:new Set()}).length"),0);
+});
+
+test('rapports : chaque espace a sa page, joignable par adresse',()=>{
+  const a=app();
+  assert.equal(a.run("pageDeAdresse('#territoires/trapport?perim=ca')"),'trapport');
+  assert.equal(a.run('CTX.perim'),'ca');
+  assert.equal(a.run("pageDeAdresse('#communes/rapport')"),'rapport');
+  assert.equal(a.run("espaceDe('trapport')+'/'+espaceDe('rapport')"),'territoires/communes');
+});

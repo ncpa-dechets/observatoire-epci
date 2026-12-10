@@ -263,8 +263,8 @@ function blocPyramide(){
     `L'âge médian partage la population en deux moitiés égales. Survolez une tranche pour lire ses effectifs.`;
 }
 
-function pyramide(host, p, r, refNom){
-  const W = largeur(host), rowH = 17, n = 21, etroit = W < 560;
+function pyramide(host, p, r, refNom, rowH = 17){
+  const W = largeur(host), n = 21, etroit = W < 560;
   const m = {t:etroit?58:40, r:14, b:30, l:14}, mil = etroit?52:74;   // mil : colonne centrale des âges
   const H = m.t + n*rowH + m.b;
   const demi = (W - m.l - m.r - mil)/2;

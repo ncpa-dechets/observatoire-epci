@@ -312,8 +312,11 @@ function axes(s, x0, y0, w, h, lo, hi, labelsX, opts){
   }
   if(labelsX){
     const step = Math.ceil(labelsX.length/ (opts.maxX||9));
+    const der = labelsX.length-1, ins0 = opts.inset||0;
     labelsX.forEach((lab,i)=>{
-      if(i%step && i!==labelsX.length-1) return;
+      if(i%step && i!==der) return;
+      /* la dernière année est toujours écrite : l'étiquette régulière trop proche s'efface */
+      if(i!==der && der-i<step && (der-i)/der*(w-2*ins0) < String(lab).length*6.2+8) return;
       const ins = opts.inset||0;
       const x = x0 + ins + (labelsX.length===1?(w-2*ins)/2:i/(labelsX.length-1)*(w-2*ins));
       el(s,'text',{x, y:y0+h+17, 'text-anchor':'middle', 'font-size':11, fill:C.ardoise}, lab);

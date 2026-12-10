@@ -8,25 +8,28 @@ const RENDU = {synthese:pageSynthese, demo:pageDemo, logement:pageLogement,
   revenus:pageRevenus, duel:pageDuel, donnees:()=>{pageAtlas(); pageDonnees()},
   carte:()=>{initCarte(); if(GEO) montreCarte()},
   tsynthese:pageSyntheseComparee, situer:pageSituer, jumeaux:pageJumeaux,
-  tduel:pageDuelEPCI, tdechets:pageDechets, tcarte:pageCarteEPCI, tmethode:methodeEPCI};
+  tduel:pageDuelEPCI, tdechets:pageDechets, tcarte:pageCarteEPCI, tmethode:methodeEPCI,
+  trapport:pageRapportEPCI, rapport:pageRapportCommunes};
 const FAIT = {};
 
 /* L'adresse #espace/page[/SIREN][?perim=…&annee=…] permet d'envoyer un lien direct. */
 const ESPACES = {
-  territoires:['tsynthese','situer','jumeaux','tduel','tdechets','tcarte','tmethode'],
+  territoires:['tsynthese','situer','jumeaux','tduel','tdechets','tcarte','trapport','tmethode'],
   communes:['synthese','demo','logement','construction','emploi','tourisme','revenus',
-            'duel','carte','donnees']
+            'duel','carte','rapport','donnees']
 };
 const THEMATIQUES = {demo:'Démographie', logement:'Logement', construction:'Construction',
   emploi:'Emploi', tourisme:"Capacité d'accueil", revenus:'Revenus'};
-const AVEC_PERIMETRE = new Set(['tsynthese','situer','jumeaux','tduel','tdechets']);
+const AVEC_PERIMETRE = new Set(['tsynthese','situer','jumeaux','tduel','tdechets','trapport']);
 const AVEC_ANNEE = new Set(['duel','carte','donnees']);
 /* anciennes adresses : l'atlas des communes est passé dans la page Données (déc. 2026) */
 const ALIAS = {communes:'donnees'};
 const PERIM_DEFAUT = 'tour';
 const espaceDe = p => Object.keys(ESPACES).find(e=>ESPACES[e].includes(p));
 const DERNIERE = {territoires:'tsynthese', communes:'synthese'};
-const REDESSINE = new Set(['carte','tcarte']);
+const REDESSINE = new Set(['carte','tcarte','trapport','rapport']);
+/* les feuilles des rapports ont une largeur fixe (A4) : rien à redessiner au redimensionnement */
+const LARGEUR_FIXE = new Set(['trapport','rapport']);
 let PAGE = null;
 
 function ouvre(p, depuisAdresse){
@@ -72,7 +75,7 @@ function barreContexte(esp, p){
       const n = epMembres(CTX.perim).length, def = EP.perimetres.find(x=>x.id===CTX.perim)||{};
       host.innerHTML = `<label for="ctx-perim">${p==='tduel'?'Répartition de référence':'Comparer avec'}
           <select id="ctx-perim">${EP.perimetres.map(x=>`<option value="${x.id}"${x.id===CTX.perim?' selected':''}>${x.l}</option>`).join('')}</select></label>
-        <span class="info" title="${def.desc||''}. Ce réglage s'applique à toutes les pages de l'espace.">${fmt(n,0)} EPCI comparés · réglage commun à la synthèse, Se situer, Jumeaux et Duel</span>
+        <span class="info" title="${def.desc||''}. Ce réglage s'applique à toutes les pages de l'espace.">${fmt(n,0)} EPCI comparés · réglage commun à la synthèse, Se situer, Jumeaux, Duel et Rapport</span>
         <span class="src">${src}</span>`;
       document.getElementById('ctx-perim').onchange = e=>changePerimetre(e.target.value);
     } else {
@@ -200,7 +203,7 @@ addEventListener('resize', ()=>{
   fermeMenu();
   tRedim = setTimeout(()=>{
     hauteurEntete();
-    RENDU[PAGE] && RENDU[PAGE]();
+    if(!LARGEUR_FIXE.has(PAGE)) RENDU[PAGE] && RENDU[PAGE]();
     if(LMAP) LMAP.resize();
     if(EMAP) EMAP.resize();
   }, 220);

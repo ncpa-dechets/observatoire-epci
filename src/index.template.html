@@ -242,6 +242,103 @@ svg.profil .profil-zone,svg.profil .profil-axe{font-size:11.5px; fill:var(--ardo
   @page{size:A4; margin:14mm}
 }
 
+/* ---------- rapports imprimables ---------- */
+.rap-cadre{display:grid; grid-template-columns:290px minmax(0,1fr); gap:20px; align-items:start}
+.rap-config{position:sticky; top:calc(var(--haut-entete,150px) + 14px); max-height:calc(100vh - var(--haut-entete,150px) - 28px);
+  overflow-y:auto; background:var(--craie); border:1px solid var(--trait); border-radius:10px; padding:14px 16px;
+  box-shadow:var(--ombre); font-size:13.5px}
+.rap-config h4{margin:16px 0 6px; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--ardoise);
+  display:flex; justify-content:space-between}
+.rap-config h4:first-child{margin-top:0}
+.rap-compte{letter-spacing:0; color:var(--accent)}
+.rap-sous{font-size:12px; color:var(--ardoise); margin:8px 0 2px}
+.rap-case{display:flex; gap:7px; align-items:baseline; padding:2px 0; cursor:pointer; line-height:1.3}
+.rap-case input{accent-color:var(--accent); margin:0; flex:0 0 auto; transform:translateY(1px)}
+.rap-communes{display:grid; grid-template-columns:1fr 1fr; gap:0 10px; max-height:290px; overflow-y:auto;
+  border:1px solid var(--trait); border-radius:6px; padding:6px 8px; font-size:12.5px}
+.rap-liens{display:flex; gap:12px; margin-bottom:6px}
+.rap-liens button{font:inherit; font-size:12.5px; background:none; border:0; color:var(--maree); cursor:pointer; padding:0; text-decoration:underline}
+.rap-imprimer{width:100%; margin-top:16px; background:var(--accent)!important; border-color:var(--accent)!important;
+  color:#fff!important; font-weight:600; padding:9px 12px}
+.rap-imprimer:hover{filter:brightness(1.08)}
+.rap-info{font-size:12px; color:var(--ardoise); margin:8px 0 0}
+.rap-apercu{background:#E4E1D9; border-radius:10px; padding:22px; overflow-x:auto}
+.rap-vide{text-align:center; color:var(--ardoise); padding:60px 20px; margin:0}
+@media(max-width:1100px){ .rap-cadre{grid-template-columns:1fr} .rap-config{position:static; max-height:none} }
+/* feuille A4 : ses marges sont dans son rembourrage, la page d'impression n'en a pas.
+   296 mm et non 297 : un arrondi de l'impression ne doit jamais créer une page blanche */
+.feuille{width:210mm; height:296mm; margin:0 auto 22px; background:#fff; box-shadow:0 2px 12px rgba(27,33,31,.16);
+  position:relative; padding:15mm 16mm 16mm; display:flex; flex-direction:column; overflow:hidden;
+  font-size:12px; line-height:1.4; color:var(--encre); -webkit-print-color-adjust:exact; print-color-adjust:exact}
+.feuille:last-child{margin-bottom:0}
+.feuille-corps{flex:1; min-height:0; overflow:hidden}
+.feuille-pied{position:absolute; left:16mm; right:16mm; bottom:7mm; text-align:right; font-size:9.5px; color:var(--ardoise)}
+.feuille svg{overflow:hidden}
+.r-bloc{margin-bottom:4mm}
+.r-cols{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6mm}
+.r-eyebrow{font-size:9.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); font-weight:700}
+.r-h1{font-size:30px; line-height:1.1; margin:6px 0 4px; letter-spacing:-.02em}
+.r-h1-fiche{font-size:26px}
+.r-sous{font-size:13.5px; color:var(--ardoise); margin:0 0 10px}
+.r-sec{font-size:19px; padding-bottom:4px; border-bottom:2px solid var(--accent); margin:0 0 4px}
+.r-src{font-size:10px; color:var(--ardoise); margin:0 0 9px}
+.r-h3{font-size:13.5px; margin:0 0 6px}
+.r-h3-theme{color:var(--accent); font-size:14px; border-bottom:1px solid var(--trait); padding-bottom:3px}
+.r-intro{font-size:12px; margin:0 0 8px}
+.r-note{font-size:10px; color:var(--ardoise); margin:6px 0 0}
+.r-petit{font-size:10.5px; color:var(--ardoise)}
+.r-gt{font-size:12px; font-weight:600; margin-bottom:4px}
+.r-gt span{font-weight:400; color:var(--ardoise); font-size:10.5px}
+.r-kpis{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3mm; margin:6px 0}
+.r-kpis-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.r-kpi{border:1px solid var(--trait); border-left:3px solid var(--accent); border-radius:4px; padding:6px 9px 7px}
+.r-kpi .l{font-size:9.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--ardoise); font-weight:700}
+.r-kpi .v{font-size:19px; font-weight:600; margin-top:2px; letter-spacing:-.01em}
+.r-kpi .n{font-size:9.5px; color:var(--ardoise); margin-top:1px}
+.r-garde{padding-top:8mm}
+.r-garde .r-h1{font-size:36px}
+.r-garde-carte{margin:6mm 0}
+.r-liste{font-size:11.5px; margin:0 0 8px}
+.r-mult{display:inline-block; background:var(--rouge); color:#fff; font-weight:700; font-size:15px; border-radius:20px; padding:3px 12px; margin:6px 0 0}
+.r-mult span{font-weight:400; font-size:11px}
+.r-fiche-tete{display:flex; gap:6mm; align-items:flex-start; justify-content:space-between}
+.r-fiche-carte{flex:0 0 46mm}
+.r-leg{display:flex; flex-wrap:wrap; gap:4px 14px; font-size:10px; color:var(--ardoise); margin:4px 0 0;
+  padding:5px 8px; background:var(--sable); border-radius:4px}
+.r-leg i{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; vertical-align:-1px}
+.r-leg i.trait{width:2.5px; height:11px; border-radius:0; background:var(--encre); vertical-align:-2px}
+.r-table{width:100%; border-collapse:collapse; font-size:11px}
+.r-table th{position:static; cursor:default; background:none; font-size:9px; letter-spacing:.04em; color:var(--ardoise);
+  padding:4px 6px; white-space:normal; vertical-align:bottom; border-bottom:1.5px solid var(--encre); text-align:right}
+.r-table th:hover{color:var(--ardoise)}
+.r-table th small{display:block; text-transform:none; letter-spacing:0; font-weight:400}
+.r-table td{padding:2px 6px; border-bottom:1px solid var(--trait); vertical-align:middle}
+.r-table td small{display:block; font-size:9.5px; color:var(--ardoise); font-weight:400}
+.r-table tbody tr:hover{background:none}
+.r-table td.r-v{font-weight:700; color:var(--rouge)}
+.r-table td.r-bande{padding:1px 6px; width:260px}
+.r-table tr.r-ref td{background:var(--sable); font-weight:600}
+.r-table tr.r-med td{font-weight:400; font-style:italic}
+.r-comp td:first-child{font-weight:600}
+.r-messages{font-size:11.5px}
+.r-message{display:flex; gap:10px; padding:5px 0; border-bottom:1px solid var(--trait)}
+.r-message .t{flex:0 0 92px; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--maree)}
+.r-message small{display:block; color:var(--ardoise); font-size:10px}
+.r-sources{font-size:11px; margin:6px 0; padding-left:18px}
+.r-table th.txt{text-align:left}
+.r-defs{position:absolute!important; width:0!important; height:0!important; overflow:hidden}
+.r-garde-carte svg{max-height:96mm}
+@media print{
+  body.impr-rapport{background:#fff}
+  /* à 210 mm, la règle « écran étroit » (max-width:900px) redonnerait une marge à la zone principale */
+  body.impr-rapport .main{padding:0!important; margin:0!important}
+  body.impr-rapport .page-head, body.impr-rapport .rap-config{display:none!important}
+  body.impr-rapport .rap-cadre{display:block}
+  body.impr-rapport .rap-apercu{padding:0; background:none; border-radius:0; overflow:visible}
+  body.impr-rapport .feuille{margin:0; box-shadow:none; break-after:page}
+  body.impr-rapport .feuille:last-child{break-after:auto}
+}
+
 /* ---------- carte des EPCI ---------- */
 .carte-cadre{display:grid; grid-template-columns:minmax(0,1fr) 340px; height:calc(100vh - var(--haut-entete,150px) - 44px);
   min-height:560px; border:1px solid var(--trait); border-radius:10px; overflow:hidden; background:var(--craie); box-shadow:var(--ombre)}
@@ -349,6 +446,8 @@ svg{display:block; width:100%; height:auto; overflow:visible}
       <button data-p="tduel" role="tab">Duel</button>
       <!-- Page Déchets retirée du menu (déc. 2026) : toujours joignable par l'adresse #territoires/tdechets -->
       <button data-p="tcarte" role="tab">Carte</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button data-p="trapport" role="tab">Rapport</button>
       <button data-p="tmethode" role="tab" class="droite">Méthode</button>
     </div>
     <div class="nav-espace" data-espace="communes" role="tablist">
@@ -367,6 +466,8 @@ svg{display:block; width:100%; height:auto; overflow:visible}
       </div>
       <button data-p="duel" role="tab">Duel</button>
       <button data-p="carte" role="tab">Carte</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button data-p="rapport" role="tab">Rapport</button>
       <button data-p="donnees" role="tab" class="droite">Données</button>
     </div>
   </nav>
@@ -662,6 +763,26 @@ svg{display:block; width:100%; height:auto; overflow:visible}
   </div>
   <div class="card"><h3>Points de vigilance relevés dans le classeur</h3><div id="vigilance"></div></div>
   <div class="card"><h3>Sources mobilisées</h3><div id="tbl-sources"></div></div>
+</section>
+
+<!-- ======================= RAPPORT EPCI ======================= -->
+<section class="page" id="p-trapport">
+  <div class="page-head"><div class="eyebrow">Imprimer</div><h2>Rapport sur l'intercommunalité</h2>
+  <p class="lede">Composez le portrait de NCPA en cochant les thèmes à gauche : chiffres clés, données des communes agrégées, puis position parmi les EPCI de France. L'aperçu est exactement ce qui sera imprimé, feuille A4 par feuille A4. Pour un PDF, choisissez « Enregistrer au format PDF » comme imprimante. Le document ne porte ni date, ni adresse, ni en-tête ajoutés par le navigateur ; si une date apparaissait malgré tout, décochez « En-têtes et pieds de page » dans les paramètres d'impression.</p></div>
+  <div class="rap-cadre">
+    <aside class="rap-config" id="rap-e-config" aria-label="Contenu du rapport"></aside>
+    <div class="rap-apercu"><div class="rap-doc" id="rap-e-doc"></div></div>
+  </div>
+</section>
+
+<!-- ======================= RAPPORT COMMUNES ======================= -->
+<section class="page" id="p-rapport">
+  <div class="page-head"><div class="eyebrow">Imprimer</div><h2>Rapport sur les communes</h2>
+  <p class="lede">Cochez les communes et les thèmes à faire figurer : le rapport compare les communes retenues, puis consacre une fiche à chacune, qui la situe parmi les 38 communes et face à l'ensemble de l'EPCI. L'aperçu est exactement ce qui sera imprimé, feuille A4 par feuille A4. Pour un PDF, choisissez « Enregistrer au format PDF » comme imprimante. Le document ne porte ni date, ni adresse, ni en-tête ajoutés par le navigateur ; si une date apparaissait malgré tout, décochez « En-têtes et pieds de page » dans les paramètres d'impression.</p></div>
+  <div class="rap-cadre">
+    <aside class="rap-config" id="rap-c-config" aria-label="Contenu du rapport"></aside>
+    <div class="rap-apercu"><div class="rap-doc" id="rap-c-doc"></div></div>
+  </div>
 </section>
 
 <footer class="pied"><span id="data-counts"></span><br>Les années d'observation sont distinctes de la date de construction du site. <span id="build-info"></span></footer>

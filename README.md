@@ -7,11 +7,18 @@ de l'autre) :
 - **Parmi les territoires** (ouverture du site) : NCPA comparée aux 1 255 EPCI de France sur
   45 indicateurs et 9 thèmes (démographie, logement, économie, rayonnement, tourisme, revenus,
   finances, déchets, service déchets) — synthèse comparative imprimable, *Se situer*, *EPCI jumeaux*,
-  *Duel avec un EPCI*, *Carte des EPCI*, méthode. La page *Déchets* (organisation du service et
+  *Duel avec un EPCI*, *Carte des EPCI*, *Rapport* (portrait imprimable de l'intercommunalité), méthode. La page *Déchets* (organisation du service et
   production par flux) est retirée du menu mais reste joignable à l'adresse `#territoires/tdechets`.
 - **De l'intérieur** : les 38 communes — démographie, logement, construction, emploi, capacité
-  d'accueil touristique, revenus, duel de deux communes, carte, et une page *Données* qui réunit
-  l'atlas des communes (tableau complet, export CSV) et la méthode.
+  d'accueil touristique, revenus, duel de deux communes, carte, *Rapport* (portrait imprimable des
+  communes cochées, thèmes au choix), et une page *Données* qui réunit l'atlas des communes
+  (tableau complet, export CSV) et la méthode.
+
+Les deux pages *Rapport* composent un document A4 à partir de cases à cocher (thèmes, communes,
+graphiques, numéros de page). L'aperçu est paginé feuille par feuille et correspond exactement à
+l'impression ; « Imprimer ou enregistrer en PDF » produit un document sans en-tête ni pied ajoutés
+par le navigateur (pas de date, d'adresse ni de titre d'onglet) : la page d'impression a une marge
+nulle et chaque feuille porte ses propres marges.
 
 Chaque page a une adresse propre, réglages compris (`#territoires/jumeaux?perim=ca`,
 `#territoires/tduel/<SIREN>`, `#communes/carte?annee=2015`…), que le bouton « Copier le lien »
