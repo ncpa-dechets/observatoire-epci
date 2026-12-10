@@ -76,7 +76,7 @@ function pageSynthese(){
   const ans = range(2010, 2023);
   lineChart(document.getElementById('c-pop'),
     [{n:'Population municipale', v:ans.map(a=>E('I001',a)), c:C.rouge}],
-    {x:ans, zero:false, legend:false, u:'hab'});
+    {x:ans, zero:false, amp:0.3, legend:false, u:'hab'});
 
   /* --- parc --- */
   const anL = [2012,2017,2023];
@@ -107,7 +107,10 @@ function pageSynthese(){
 
 function range(a,b){const r=[]; for(let i=a;i<=b;i++)r.push(i); return r}
 
-function concentration(host, y){
+/* opts.fige (rapport imprimé) : pas d'infobulle ; les petites communes forment un seul
+   bloc et les trois premières sont nommées sous la barre, toujours lisibles */
+function concentration(host, y, opts){
+  opts = opts||{};
   const jeux = [
     {n:'Population', k:'I001', c:C.rouge, u:'hab.'},
     {n:'Résidences secondaires', k:'I041', c:C.vertF, u:'résidences secondaires'},
@@ -128,6 +131,7 @@ function concentration(host, y){
     (fort!==jeux[0] ? `La ressource la plus concentrée est <b style="color:${fort.c}">${fort.n.toLowerCase()}</b> : `+
     `${fmt(fort.p3,0)} % se trouvent dans trois communes seulement (${tops(fort)}).` : '')+`</p>`;
 
+  if(opts.fige) return concentrationFigee(host, jeux, phrase);
   const W=largeur(host), rowH=62, barH=28, m={t:6,r:4,l:4};
   const w=W-m.l-m.r, H=m.t+jeux.length*rowH+4;
   host.innerHTML = phrase;
@@ -162,6 +166,9 @@ function concentration(host, y){
       segs.push({r, t, c:o.c, op});
       const html = `<b>${o.n}</b><br>${j.n} : ${fmt(o.v,0)} ${j.u}<br>`+
         `${fmt(part,1)} % du total EPCI · rang ${i+1} / ${j.v.length}`;
+      /* attributs repris par le script d'un rapport exporté : même surlignage, sans le moteur */
+      r.setAttribute('data-tip', html); r.setAttribute('data-grp', o.c); r.setAttribute('data-op', op);
+      if(t){ t.setAttribute('data-grp', o.c); t.setAttribute('data-op', 1) }
       r.addEventListener('mousemove', e=>{ tipOn(e,html); if(fixe==null) surligner(o.c); });
       r.addEventListener('mouseleave', ()=>{ tipOff(); if(fixe==null) surligner(null); });
       r.addEventListener('click', ()=>{ fixe = fixe===o.c ? null : o.c; surligner(fixe ?? o.c); });
@@ -172,6 +179,37 @@ function concentration(host, y){
     const labR = `${reste} autres · ${fmt(100-j.p3,0)} %`;
     if(reste>0 && wr > labR.length*6.2+10)
       el(s,'text',{x:xr+6, y:yb+barH/2+4, 'font-size':11, fill:C.encre, 'pointer-events':'none'}, labR);
+  });
+}
+
+function concentrationFigee(host, jeux, phrase){
+  const W=largeur(host), rowH=80, barH=26, m={t:6,r:4,l:4}, w=W-m.l-m.r;
+  const H=m.t+jeux.length*rowH;
+  host.innerHTML = phrase;
+  const s = svg(W,H); host.appendChild(s);
+  const OP = [1,0.72,0.48];
+  jeux.forEach((j,k)=>{
+    const y0 = m.t + k*rowH, yb = y0+20, yl = yb+barH+16;
+    el(s,'text',{x:m.l, y:y0+12, 'font-size':12.5, 'font-weight':700, fill:j.c}, j.n);
+    el(s,'text',{x:m.l+w, y:y0+12, 'text-anchor':'end', 'font-size':11.5, fill:C.ardoise},
+       `3 premières communes : ${fmt(j.p3,0)} %`);
+    const reste = j.v.length-3;
+    const segs = j.v.slice(0,3).map((o,i)=>({n:o.n, p:o.v/j.tot*100, fill:j.c, op:OP[i], blanc:i<2}));
+    if(reste>0) segs.push({n:`${reste} autre${reste>1?'s':''} commune${reste>1?'s':''}`, p:100-j.p3, fill:'#D9D5CB', op:1});
+    let x = m.l, xl = m.l;
+    segs.forEach(o=>{
+      const ww = o.p/100*w;
+      el(s,'rect',{x, y:yb, width:Math.max(ww,0.5), height:barH, fill:o.fill, opacity:o.op, stroke:'#fff', 'stroke-width':1});
+      const lab = `${fmt(o.p,0)} %`;
+      if(ww > lab.length*6.6+10)
+        el(s,'text',{x:x+6, y:yb+barH/2+4, 'font-size':11.5, 'font-weight':600, fill:o.blanc?'#fff':C.encre}, lab);
+      /* légende : pastille + nom + part, à la suite sous la barre */
+      el(s,'rect',{x:xl, y:yl-9, width:10, height:10, rx:2, fill:o.fill, opacity:o.op});
+      const txt = `${o.n} ${fmt(o.p,0)} %`;
+      el(s,'text',{x:xl+14, y:yl, 'font-size':11, fill:C.encre}, txt);
+      xl += 14 + txt.length*6 + 16;
+      x += ww;
+    });
   });
 }
 
@@ -192,7 +230,7 @@ function pageDemo(){
   const base = E('I001',2010);
   lineChart(document.getElementById('c-demo-epci'), [
     {n:'Indice base 100 en 2010', v:ans.map(a=>E('I001',a)/base*100, ), c:C.rouge}
-  ], {x:ans, zero:false, legend:false, u:'indice', d:1});
+  ], {x:ans, zero:false, amp:0.3, legend:false, u:'indice', d:1});
 
   barRank(document.getElementById('c-demo-tvam'), t,
     {u:'%/an', d:2, rule:E('D_TVAM',2023), ruleLab:'EPCI', rowH:16});
@@ -294,7 +332,7 @@ function pyramide(host, p, r, refNom, rowH = 17){
   const surlignes = [];
   for(let k=0; k<n; k++){
     const y = Y(k);
-    const fond = el(s,'rect',{x:m.l, y, width:W-m.l-m.r, height:rowH, fill:C.sable, opacity:0});
+    const fond = el(s,'rect',{x:m.l, y, width:W-m.l-m.r, height:rowH, fill:C.sable, opacity:0, 'data-fond':k});
     surlignes.push(fond);
     el(s,'rect',{x:xC - sc(p.M[k]), y:y+1.5, width:sc(p.M[k]), height:rowH-3, rx:2, fill:C.maree});
     el(s,'rect',{x:xD, y:y+1.5, width:sc(p.F[k]), height:rowH-3, rx:2, fill:C.or});
@@ -316,14 +354,16 @@ function pyramide(host, p, r, refNom, rowH = 17){
   }
   // zones de survol, au-dessus de tout
   for(let k=0; k<n; k++){
-    const z = el(s,'rect',{x:m.l, y:Y(k), width:W-m.l-m.r, height:rowH, fill:'transparent'});
+    const z = el(s,'rect',{x:m.l, y:Y(k), width:W-m.l-m.r, height:rowH, fill:'transparent', 'data-ligne':k});
     z.style.cursor = 'crosshair';
+    const ligne = (lab, eff, part, ref) =>
+      `${lab} : ${fmt(Math.round(eff),0)} · ${fmt(part,1)} %` + (ref!=null ? ` <span style="opacity:.7">(${refNom} ${fmt(ref,1)} %)</span>` : '');
+    const html = `<b>${TRANCHES[k]}</b><br>` + ligne('Hommes', p.t.M[k], p.M[k], r&&r.M[k]) + '<br>' +
+                 ligne('Femmes', p.t.F[k], p.F[k], r&&r.F[k]);
+    z.setAttribute('data-tip', html);
     z.addEventListener('mousemove', e=>{
       surlignes.forEach((f,i)=>f.setAttribute('opacity', i===k?1:0));
-      const ligne = (lab, eff, part, ref) =>
-        `${lab} : ${fmt(Math.round(eff),0)} · ${fmt(part,1)} %` + (ref!=null ? ` <span style="opacity:.7">(${refNom} ${fmt(ref,1)} %)</span>` : '');
-      tipOn(e, `<b>${TRANCHES[k]}</b><br>` + ligne('Hommes', p.t.M[k], p.M[k], r&&r.M[k]) + '<br>' +
-                ligne('Femmes', p.t.F[k], p.F[k], r&&r.F[k]));
+      tipOn(e, html);
     });
     z.addEventListener('mouseleave', ()=>{ surlignes.forEach(f=>f.setAttribute('opacity',0)); tipOff(); });
   }

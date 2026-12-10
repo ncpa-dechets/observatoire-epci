@@ -256,7 +256,10 @@ function tipOn(e, html){
   TIP.style.left = x+'px'; TIP.style.top = y+'px';
 }
 const tipOff = ()=>TIP.style.opacity = 0;
+/* le texte de l'infobulle est aussi gardé en attribut : un rapport exporté en HTML
+   le retrouve sans le moteur (voir rScriptExport) */
 function bindTip(el, html){
+  el.setAttribute('data-tip', html);
   el.addEventListener('mousemove', e=>tipOn(e,html));
   el.addEventListener('mouseleave', tipOff);
 }
@@ -341,6 +344,9 @@ function lineChart(host, series, opts){
   let hi = -Infinity, lo = opts.zero===false ? Infinity : 0;
   series.forEach(se=>se.v.forEach(v=>{if(v!=null){hi=Math.max(hi,v); lo=Math.min(lo,v)}}));
   if(hi===-Infinity){host.innerHTML='<p class="note">Aucune donnée disponible.</p>'; return}
+  /* amp : amplitude minimale de l'axe, en part de la valeur maximale. Sans elle, un axe
+     tronqué étire une variation de quelques % sur toute la hauteur du graphique. */
+  if(opts.amp && hi>0 && hi-lo < opts.amp*hi) lo = Math.max(0, Math.min(lo, hi*(1-opts.amp)));
   const A = axes(s, m.l, m.t, w, h, lo, hi, xs.map(String), opts);
   const X = i => m.l + (xs.length===1?w/2:i/(xs.length-1)*w);
   series.forEach((se,k)=>{

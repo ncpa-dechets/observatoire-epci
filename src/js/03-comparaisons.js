@@ -140,5 +140,5 @@ function pageDuel(){
   lineChart(document.getElementById('c-duel-pop'), [
     {n:'A · '+NOM(A), v:ans.map(a=>g('I001',A,a)), c:C.duelA},
     {n:'B · '+NOM(B), v:ans.map(a=>g('I001',B,a)), c:C.duelB, dash:'7 4'}
-  ], {x:ans, zero:false, u:'hab', d:0});
+  ], {x:ans, zero:false, amp:0.3, u:'hab', d:0});
 }

@@ -47,10 +47,10 @@ const RT = [
    gr:[
     {t:'Population municipale', s:'2010–2023, habitants', f:(h,c)=>lineChart(h,
       [{n:'Population', v:R_AN_POP.map(a=>rVal('I001',c,a)), c:C.rouge}],
-      {x:R_AN_POP, zero:false, legend:false, u:'hab', d:0, h:c==null?270:230})},
-    {t:'Pyramide des âges', s:`${R_PYR_AN} · en % de la population`, f:(h,c)=>{
+      {x:R_AN_POP, zero:false, amp:0.3, legend:false, u:'hab', d:0, h:c==null?240:200})},
+    {t:'Pyramide des âges', s:`${R_PYR_AN} · en % de la population`, large:true, f:(h,c)=>{
       const p = rAges(c); if(!p) return rVide(h,'Pyramide des âges non disponible.');
-      pyramide(h, p, c==null ? profilAges('FRANCE') : rAges(null), c==null ? 'France' : 'EPCI', c==null ? 17 : 13) }}]},
+      pyramide(h, p, c==null ? profilAges('FRANCE') : rAges(null), c==null ? 'France' : 'EPCI', c==null ? 19 : 15) }}]},
 
   {id:'logement', l:'Logement', src:'INSEE, recensements 2012, 2017 et 2023',
    ind:[
@@ -127,7 +127,7 @@ const RT = [
           {n:'Commune la plus basse', v:R_AN_REV.map(a=>{const t=vals('I073',a); return t.length?Math.min(...t.map(o=>o.v)):null}), c:C.ardoise, dash:'4 3'}]
         : [{n:NOM(c), v:R_AN_REV.map(a=>g('I073',c,a)), c:C.rouge}, moy];
       if(!series[0].v.some(v=>v!=null)) return rVide(h, "Pas de revenu médian publié pour cette commune (secret statistique).");
-      lineChart(h, series, {x:R_AN_REV, zero:false, u:'€/an', d:0, h:rH(c,220)}) }}]}
+      lineChart(h, series, {x:R_AN_REV, zero:false, amp:0.3, u:'€/an', d:0, h:rH(c,220)}) }}]}
 ];
 const R_IDS = RT.map(t=>t.id);
 
@@ -448,7 +448,7 @@ function rBlocsEPCI(cfg){
   const blocs = [{parts:[rGardeEPCI()]}];
   blocs.push({parts:[`<h3 class="r-h3">Population permanente et capacité d'accueil, ${AN_REF}</h3>` + rRuban()]});
   if(cfg.graphes) blocs.push({parts:[rTitre('Poids des communes', `Part de chaque commune dans le total de l'EPCI, ${AN_REF}`),
-    {t:'Qui pèse quoi dans l\'EPCI ?', s:'les trois premières communes en couleur', f:h=>concentration(h, AN_REF)}]});
+    {t:'Qui pèse quoi dans l\'EPCI ?', s:R_EXPORT ? 'les trois premières communes en couleur ; survolez ou cliquez une commune' : 'les trois premières communes en couleur, les autres regroupées', f:h=>concentration(h, AN_REF, {fige:!R_EXPORT})}]});
   RT.filter(t=>cfg.themes.has(t.id)).forEach(t=>blocs.push(...rThemeEPCI(t, cfg)));
   blocs.push(...rPositionnement(cfg));
   blocs.push(rSources(true));
@@ -526,7 +526,8 @@ const RAP = {
 };
 const rCase = (champ, valeur, lib, coche) =>
   `<label class="rap-case"><input type="checkbox" data-champ="${champ}"${valeur!=null?` value="${rEsc(valeur)}"`:''}${coche?' checked':''}><span>${lib}</span></label>`;
-const R_BOUTON = `<button class="btn rap-imprimer" data-act="imprimer">Imprimer ou enregistrer en PDF</button>`;
+const R_BOUTON = `<button class="btn rap-imprimer" data-act="imprimer">Imprimer ou enregistrer en PDF</button>
+  <button class="btn rap-exporter" data-act="exporter" title="Une page web autonome : infobulles au survol, lisible hors connexion">Exporter en HTML interactif</button>`;
 
 function rConfigE(){
   const s = RAP.e;
@@ -553,7 +554,7 @@ function rConfigC(){
 }
 
 let rMinuteur = null;
-function rBranche(hote, etat, rendu, config){
+function rBranche(hote, etat, rendu, config, exporte){
   hote.innerHTML = config();
   hote.onchange = e=>{
     const x = e.target, ch = x.dataset && x.dataset.champ; if(!ch) return;
@@ -567,6 +568,12 @@ function rBranche(hote, etat, rendu, config){
     const b = e.target.closest && e.target.closest('[data-act]'); if(!b) return;
     const a = b.dataset.act;
     if(a==='imprimer'){ if(typeof print==='function') print(); return }
+    if(a==='exporter'){                 // 38 fiches communales : quelques secondes de composition
+      if(!exporte || b.disabled) return;
+      const lib = b.textContent; b.disabled = true; b.textContent = 'Export en cours…';
+      setTimeout(()=>{ try{ exporte() } finally { b.disabled = false; b.textContent = lib } }, 30);
+      return;
+    }
     if(a==='tout') etat.communes = new Set(COM);
     if(a==='rien') etat.communes = new Set();
     hote.innerHTML = config(); clearTimeout(rMinuteur); rMinuteur = setTimeout(rendu, 50);
@@ -577,12 +584,15 @@ function rBranche(hote, etat, rendu, config){
 const rSignature = (etat, extra) => JSON.stringify(Object.entries(etat).map(([k,v])=>[k, v instanceof Set ? [...v].sort() : v])) + (extra||'');
 function rRendu(cle, blocs, numeroter, vide, signature){
   const doc = document.getElementById(`rap-${cle}-doc`), cfg = document.getElementById(`rap-${cle}-config`);
-  const info = document.getElementById(`rap-${cle}-info`), bouton = cfg.querySelector && cfg.querySelector('.rap-imprimer');
+  const info = document.getElementById(`rap-${cle}-info`), bouton = cfg.querySelector && cfg.querySelector('.rap-imprimer'),
+        boutonX = cfg.querySelector && cfg.querySelector('.rap-exporter');
   doc.rSignature = signature;
   if(!blocs.length){ doc.rJeton = (doc.rJeton||0)+1; doc.rIncomplet = false; doc.innerHTML = `<p class="rap-vide">${vide}</p>`;
+    if(boutonX) boutonX.disabled = true;
     if(info) info.textContent = ''; return }
   const fin = (n, av) => {
     if(bouton) bouton.disabled = n==null;
+    if(boutonX) boutonX.disabled = n==null;
     if(info) info.textContent = n==null ? `Mise en page… ${Math.round(av*100)} %` : `${n} feuille${n>1?'s':''} A4`;
   };
   if(typeof requestAnimationFrame==='undefined') fin(rPagine(doc, blocs, numeroter), 1);
@@ -594,7 +604,7 @@ const rRenduC = () => rRendu('c', rBlocsCommunes(RAP.c), RAP.c.num,
   'Cochez au moins une commune et un thème pour composer le rapport.', rSigC());
 function rOuvre(cle, etat, rendu, config, sig){
   const h = document.getElementById(`rap-${cle}-config`), doc = document.getElementById(`rap-${cle}-doc`);
-  if(!h.dataset.pret) rBranche(h, etat, rendu, config);
+  if(!h.dataset.pret) rBranche(h, etat, rendu, config, ()=>rExporte(cle));
   if(doc.rIncomplet!==false || doc.rSignature!==sig()) rendu();
 }
 const pageRapportEPCI = () => rOuvre('e', RAP.e, rRenduE, rConfigE, rSigE);
@@ -619,3 +629,150 @@ addEventListener('afterprint', ()=>{
   const st = document.getElementById('rap-page-css'); if(st) st.remove();
   if(rTitreAvant!=null){ document.title = rTitreAvant; rTitreAvant = null }
 });
+
+/* ==========================================================================
+   Export HTML interactif
+   Le rapport est recomposé hors écran en page continue (pas de feuilles A4), puis
+   enregistré dans un fichier autonome : styles du site, graphiques SVG, et un petit
+   script qui relit les attributs data-tip / data-grp / data-ligne posés par les
+   graphiques. Le fichier est un instantané : il ne contient ni données ni moteur.
+   ========================================================================== */
+let R_EXPORT = false;              // vrai pendant la composition d'un export
+const R_X_LARGEUR = 860;           // largeur de composition (px), rembourrage compris
+
+/* script du fichier exporté : il n'utilise rien du tableau de bord */
+function rScriptExport(){
+  var tip = document.getElementById('tip');
+  var proche = function(e, sel){ return e.target && e.target.closest ? e.target.closest(sel) : null };
+  function montre(e, c){
+    tip.innerHTML = c.getAttribute('data-tip'); tip.style.opacity = 1;
+    var r = tip.getBoundingClientRect(), x = e.clientX+14, y = e.clientY-10;
+    if(x+r.width > innerWidth-8) x = e.clientX-r.width-14;
+    if(y+r.height > innerHeight-8) y = innerHeight-r.height-8;
+    tip.style.left = x+'px'; tip.style.top = y+'px';
+  }
+  function surligne(svg, g){
+    svg.querySelectorAll('[data-grp]').forEach(function(o){
+      var on = g==null || o.getAttribute('data-grp')===g, txt = o.tagName.toLowerCase()==='text';
+      o.setAttribute('opacity', on ? o.getAttribute('data-op') : (txt ? 0.2 : 0.15));
+      if(!txt){ o.setAttribute('stroke', g!=null && on ? '#1B211F' : '#fff'); o.setAttribute('stroke-width', g!=null && on ? 2 : 0.8) }
+    });
+  }
+  function lignes(svg, k){
+    svg.querySelectorAll('[data-fond]').forEach(function(f){ f.setAttribute('opacity', f.getAttribute('data-fond')===k ? 1 : 0) });
+  }
+  document.addEventListener('mousemove', function(e){
+    var c = proche(e, '[data-tip]');
+    if(c) montre(e, c); else tip.style.opacity = 0;
+  });
+  document.addEventListener('mouseover', function(e){
+    var c = proche(e, '[data-grp],[data-ligne]'); if(!c) return;
+    var svg = c.closest('svg');
+    if(c.hasAttribute('data-ligne')) lignes(svg, c.getAttribute('data-ligne'));
+    else if(!svg.hasAttribute('data-fixe')) surligne(svg, c.getAttribute('data-grp'));
+  });
+  document.addEventListener('mouseout', function(e){
+    var c = proche(e, '[data-grp],[data-ligne]'); if(!c || c.contains(e.relatedTarget)) return;
+    var svg = c.closest('svg');
+    if(c.hasAttribute('data-ligne')) lignes(svg, null);
+    else if(!svg.hasAttribute('data-fixe')) surligne(svg, null);
+  });
+  /* clic : fixe ou libère une commune ; sur écran tactile, affiche aussi l'infobulle */
+  document.addEventListener('click', function(e){
+    var t = proche(e, '[data-tip]'); if(t) montre(e, t); else tip.style.opacity = 0;
+    var c = proche(e, '[data-grp]'); if(!c) return;
+    var svg = c.closest('svg'), g = c.getAttribute('data-grp');
+    if(svg.getAttribute('data-fixe')===g) svg.removeAttribute('data-fixe'); else svg.setAttribute('data-fixe', g);
+    surligne(svg, g);
+  });
+}
+
+const R_X_CSS = `
+body{background:var(--sable)}
+.rx{max-width:${R_X_LARGEUR}px; margin:0 auto; padding:26px 16px 50px}
+.rx-tete{display:flex; justify-content:space-between; gap:16px; align-items:baseline; flex-wrap:wrap;
+  font-size:12.5px; color:var(--ardoise); margin:0 4px 12px}
+.rx-tete b{color:var(--accent); font-size:10.5px; letter-spacing:.16em; text-transform:uppercase}
+.rx-doc{background:#fff; border-radius:10px; box-shadow:var(--ombre); padding:38px 44px;
+  font-size:12.5px; line-height:1.45; color:var(--encre)}
+.rx-doc .r-bloc{margin-bottom:18px; overflow-x:auto}
+.rx-doc .rx-saut{margin-top:46px}
+.rx-doc svg{overflow:hidden}
+.rx-doc [data-tip]{cursor:crosshair}
+.rx-doc [data-grp]{cursor:pointer}
+.rx-pied{font-size:11.5px; color:var(--ardoise); margin:14px 4px 0}
+.r-defs{position:absolute}
+@media(max-width:720px){
+  .rx-doc{padding:22px 16px} .r-cols{grid-template-columns:1fr} .r-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .r-fiche-tete{flex-direction:column}
+}
+@media print{ .tip{display:none} body{background:#fff} .rx-doc{box-shadow:none} }`;
+
+/* compose les blocs hors écran, à largeur fixe, et rend le balisage obtenu
+   (à appeler avec R_EXPORT vrai, comme la construction des blocs) */
+function rComposeExport(blocs){
+  const hote = document.createElement('div');
+  hote.className = 'rx-doc';
+  /* même boîte que .rx-doc dans le fichier exporté (ce style n'existe pas dans le tableau de bord) */
+  hote.style.cssText = `position:absolute; left:-20000px; top:0; width:${R_X_LARGEUR-32}px; padding:38px 44px; box-sizing:border-box; font-size:12.5px; line-height:1.45; visibility:hidden`;
+  document.body.appendChild(hote);
+  try{
+    blocs.forEach((b,i)=>{
+      const hotes = [], d = rMonte(b.parts, hotes);
+      d.className = 'r-bloc'+(b.cls?' '+b.cls:'')+(b.saut && i ? ' rx-saut' : '');
+      hote.appendChild(d);
+      hotes.forEach(([h,f])=>f(h));
+    });
+    return hote.innerHTML;
+  } finally { hote.remove() }
+}
+
+/* fichier complet ; corps = balisage du rapport. La balise fermante du script est écrite
+   <\/script> : en clair, elle fermerait le script du tableau de bord lui-même. */
+function rPageExport(titre, corps, accent, mention){
+  const css = (document.getElementById('css-site') || {}).textContent || '';
+  const fond = corps.includes('#r-fond') ? (document.getElementById('r-fond')?.closest('svg')?.outerHTML || '') : '';
+  const jour = new Date().toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'});
+  const version = typeof BUILD!=='undefined' ? ` · version ${rEsc(BUILD.version)} du ${rEsc(BUILD.date)}` : '';
+  return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${rEsc(titre)}</title>
+<style>${css}${R_X_CSS}</style>
+</head>
+<body>
+${fond}
+<main class="rx"${accent ? ` style="--accent:${rEsc(accent)}"` : ''}>
+  <div class="rx-tete"><b>Observatoire NCPA · rapport interactif</b><span>Exporté le ${jour}${mention ? ' · '+rEsc(mention) : ''}</span></div>
+  <article class="rx-doc">${corps}</article>
+  <p class="rx-pied">Survolez les graphiques pour lire les valeurs ; sur la barre « Qui pèse quoi », un clic fixe une commune. Ce fichier est un instantané : ses chiffres sont ceux de l'observatoire à la date d'export${version}.</p>
+</main>
+<div class="tip" id="tip"></div>
+<script>(${rScriptExport})();<\/script>
+</body>
+</html>`;
+}
+
+function rExporte(cle){
+  let corps = null;
+  R_EXPORT = true;
+  try{
+    const blocs = cle==='e' ? rBlocsEPCI(RAP.e) : rBlocsCommunes(RAP.c);
+    if(blocs.length) corps = rComposeExport(blocs);
+  } finally { R_EXPORT = false }
+  if(corps==null) return;
+  const titre = R_TITRES[cle==='e' ? 'trapport' : 'rapport'];
+  const doc = document.getElementById(`rap-${cle}-doc`);
+  const accent = doc && typeof getComputedStyle==='function' ? getComputedStyle(doc).getPropertyValue('--accent').trim() : '';
+  const nc = RAP.c.communes.size;
+  const mention = cle==='e' ? (EP ? `comparaison : ${epLibPerim(CTX.perim)}` : '') : `${nc} commune${nc>1?'s':''}`;
+  const html = rPageExport(titre, corps, accent, mention);
+  const jour = new Date().toISOString().slice(0,10);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}));
+  a.download = `${titre.replace(/[\\/:*?"<>|]/g,'-')} - ${jour}.html`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+}

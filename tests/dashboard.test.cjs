@@ -665,3 +665,24 @@ test('rapports : chaque espace a sa page, joignable par adresse',()=>{
   assert.equal(a.run("pageDeAdresse('#communes/rapport')"),'rapport');
   assert.equal(a.run("espaceDe('trapport')+'/'+espaceDe('rapport')"),'territoires/communes');
 });
+
+test('rapports : export HTML autonome, infobulles relues sans le moteur',()=>{
+  const a=app();
+  // chaque infobulle est aussi gardée en attribut, pour le fichier exporté
+  assert.equal(a.run("(()=>{const e=document.createElement('div'); bindTip(e,'<b>Cabourg</b>'); return e.attrs['data-tip']})()"),'<b>Cabourg</b>');
+  // en export, la barre de concentration reprend sa version interactive
+  const sous=x=>a.run(`(()=>{R_EXPORT=${x}; const b=rBlocsEPCI(RAP.e).find(b=>b.parts.some(p=>p.t&&p.t.startsWith('Qui pèse'))); R_EXPORT=false; return b.parts.find(p=>p.t).s})()`);
+  assert.ok(sous(true).includes('survolez') && !sous(false).includes('survolez'));
+  const h=a.run("rPageExport('Portrait de NCPA', '<p>corps</p>', '#2A6F7F', 'comparaison : test')");
+  assert.ok(h.startsWith('<!DOCTYPE html>') && h.includes('<title>Portrait de NCPA</title>') && h.includes('<p>corps</p>'));
+  assert.ok(h.includes('id="tip"') && h.includes('--accent:#2A6F7F') && h.includes('comparaison : test'));
+  // les modules sont insérés dans une balise <script> : un « </script> » en clair la fermerait
+  modules.forEach(m=>assert.ok(!/<\/script/i.test(m)));
+  // autonome : aucune ressource externe chargée
+  assert.ok(!/<script[^>]+src=|<link[^>]+href=/.test(h));
+  // le script embarqué s'exécute seul et pose ses écouteurs
+  const script=h.match(/<script>([\s\S]*)<\/script>/)[1];
+  const types=[];
+  vm.runInNewContext(script,{document:{getElementById:()=>({style:{}}),addEventListener:t=>types.push(t)}});
+  assert.deepEqual(types.sort(),['click','mousemove','mouseout','mouseover']);
+});

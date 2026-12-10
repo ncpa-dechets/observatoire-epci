@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Observatoire EPCI NCPA · Tableau de bord</title>
-<style>
+<style id="css-site">
 :root{
   --rouge:#B91E27;
   --rouge-clair:#F3DDDE;
@@ -261,6 +261,7 @@ svg.profil .profil-zone,svg.profil .profil-axe{font-size:11.5px; fill:var(--ardo
 .rap-imprimer{width:100%; margin-top:16px; background:var(--accent)!important; border-color:var(--accent)!important;
   color:#fff!important; font-weight:600; padding:9px 12px}
 .rap-imprimer:hover{filter:brightness(1.08)}
+.rap-exporter{width:100%; margin-top:8px}
 .rap-info{font-size:12px; color:var(--ardoise); margin:8px 0 0}
 .rap-apercu{background:#E4E1D9; border-radius:10px; padding:22px; overflow-x:auto}
 .rap-vide{text-align:center; color:var(--ardoise); padding:60px 20px; margin:0}
@@ -768,7 +769,7 @@ svg{display:block; width:100%; height:auto; overflow:visible}
 <!-- ======================= RAPPORT EPCI ======================= -->
 <section class="page" id="p-trapport">
   <div class="page-head"><div class="eyebrow">Imprimer</div><h2>Rapport sur l'intercommunalité</h2>
-  <p class="lede">Composez le portrait de NCPA en cochant les thèmes à gauche : chiffres clés, données des communes agrégées, puis position parmi les EPCI de France. L'aperçu est exactement ce qui sera imprimé, feuille A4 par feuille A4. Pour un PDF, choisissez « Enregistrer au format PDF » comme imprimante. Le document ne porte ni date, ni adresse, ni en-tête ajoutés par le navigateur ; si une date apparaissait malgré tout, décochez « En-têtes et pieds de page » dans les paramètres d'impression.</p></div>
+  <p class="lede">Composez le portrait de NCPA en cochant les thèmes à gauche : chiffres clés, données des communes agrégées, puis position parmi les EPCI de France. L'aperçu est exactement ce qui sera imprimé, feuille A4 par feuille A4. « Exporter en HTML interactif » enregistre le même contenu en une page web autonome, à ouvrir dans un navigateur ou à envoyer : les valeurs s'y lisent au survol des graphiques. Pour un PDF, choisissez « Enregistrer au format PDF » comme imprimante. Le document ne porte ni date, ni adresse, ni en-tête ajoutés par le navigateur ; si une date apparaissait malgré tout, décochez « En-têtes et pieds de page » dans les paramètres d'impression.</p></div>
   <div class="rap-cadre">
     <aside class="rap-config" id="rap-e-config" aria-label="Contenu du rapport"></aside>
     <div class="rap-apercu"><div class="rap-doc" id="rap-e-doc"></div></div>
@@ -778,7 +779,7 @@ svg{display:block; width:100%; height:auto; overflow:visible}
 <!-- ======================= RAPPORT COMMUNES ======================= -->
 <section class="page" id="p-rapport">
   <div class="page-head"><div class="eyebrow">Imprimer</div><h2>Rapport sur les communes</h2>
-  <p class="lede">Cochez les communes et les thèmes à faire figurer : le rapport compare les communes retenues, puis consacre une fiche à chacune, qui la situe parmi les 38 communes et face à l'ensemble de l'EPCI. L'aperçu est exactement ce qui sera imprimé, feuille A4 par feuille A4. Pour un PDF, choisissez « Enregistrer au format PDF » comme imprimante. Le document ne porte ni date, ni adresse, ni en-tête ajoutés par le navigateur ; si une date apparaissait malgré tout, décochez « En-têtes et pieds de page » dans les paramètres d'impression.</p></div>
+  <p class="lede">Cochez les communes et les thèmes à faire figurer : le rapport compare les communes retenues, puis consacre une fiche à chacune, qui la situe parmi les 38 communes et face à l'ensemble de l'EPCI. L'aperçu est exactement ce qui sera imprimé, feuille A4 par feuille A4. « Exporter en HTML interactif » enregistre le même contenu en une page web autonome, à ouvrir dans un navigateur ou à envoyer : les valeurs s'y lisent au survol des graphiques. Pour un PDF, choisissez « Enregistrer au format PDF » comme imprimante. Le document ne porte ni date, ni adresse, ni en-tête ajoutés par le navigateur ; si une date apparaissait malgré tout, décochez « En-têtes et pieds de page » dans les paramètres d'impression.</p></div>
   <div class="rap-cadre">
     <aside class="rap-config" id="rap-c-config" aria-label="Contenu du rapport"></aside>
     <div class="rap-apercu"><div class="rap-doc" id="rap-c-doc"></div></div>
