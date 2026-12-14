@@ -420,6 +420,56 @@ svg{display:block; width:100%; height:auto; overflow:visible}
   .rub-lab{width:104px; flex:0 0 104px}
   .rub-val{width:84px; flex:0 0 84px}
 }
+
+/* ---------- guide d'accueil ---------- */
+.guide{width:min(1040px, calc(100vw - 32px)); max-height:calc(100vh - 32px); padding:0; border:1px solid var(--trait);
+  border-radius:14px; background:var(--sable); color:var(--encre); box-shadow:0 24px 60px rgba(27,33,31,.28); overflow:hidden}
+.guide[open]{display:flex; flex-direction:column; animation:guide-in .22s ease}
+.guide::backdrop{background:rgba(27,33,31,.5); backdrop-filter:blur(2px)}
+@keyframes guide-in{from{opacity:0; transform:translateY(10px) scale(.99)}to{opacity:1; transform:none}}
+.guide-tete{position:relative; padding:22px 56px 16px 28px; background:var(--craie); border-top:4px solid var(--maree);
+  border-bottom:1px solid var(--trait)}
+.guide-tete h2{font-size:24px; margin-top:3px}
+.guide-tete p{margin:6px 0 0; color:var(--ardoise); font-size:14px; max-width:92ch; text-wrap:pretty}
+.guide-fermer{position:absolute; top:14px; right:14px; width:34px; height:34px; border:1px solid transparent; border-radius:8px;
+  background:none; cursor:pointer; color:var(--ardoise); font-size:22px; line-height:1}
+.guide-fermer:hover{background:var(--sable); color:var(--encre)}
+.guide-corps{overflow-y:auto; padding:18px 28px 6px; display:grid; grid-template-columns:1fr 1fr; gap:22px}
+.guide-espace h3{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; font-size:16px; margin:0 0 3px; color:var(--g-acc)}
+.guide-espace h3 small{font-size:12.5px; font-weight:400; color:var(--ardoise)}
+.guide-espace > p{margin:0 0 10px; font-size:13px; color:var(--ardoise)}
+.guide-espace.territoires{--g-acc:var(--maree); --g-clair:var(--maree-clair)}
+.guide-espace.communes{--g-acc:var(--rouge); --g-clair:var(--rouge-clair)}
+.guide-cartes{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.guide-carte{display:flex; flex-direction:column; gap:3px; text-align:left; font:inherit; color:inherit; cursor:pointer;
+  background:var(--craie); border:1px solid var(--trait); border-radius:10px; padding:11px 12px 10px;
+  transition:border-color .15s, box-shadow .15s, transform .15s}
+.guide-carte:hover,.guide-carte:focus-visible{border-color:var(--g-acc); box-shadow:var(--ombre); transform:translateY(-1px); outline:0}
+.guide-carte .t{display:flex; align-items:center; gap:8px; font-weight:600; font-size:14px}
+.guide-carte .ic{flex:0 0 28px; width:28px; height:28px; border-radius:7px; background:var(--g-clair); color:var(--g-acc);
+  display:flex; align-items:center; justify-content:center}
+.guide-carte .ic svg{width:17px; height:17px; display:block; overflow:visible}
+.guide-carte .d{font-size:12.5px; color:var(--ardoise); line-height:1.4}
+.guide-carte .go{margin-top:auto; padding-top:4px; font-size:12px; font-weight:600; color:var(--g-acc)}
+.guide-astuces{grid-column:1 / -1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;
+  padding:12px 14px; background:var(--craie); border:1px dashed var(--trait); border-radius:10px; font-size:12.5px; color:var(--ardoise)}
+.guide-astuces b{display:block; color:var(--encre); font-size:13px}
+.guide-pied{display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:14px 28px 18px; border-top:1px solid var(--trait); background:var(--sable)}
+.guide-pied .btn{padding:8px 16px; font-size:14px}
+.guide-pied .btn.principal{background:var(--maree); border-color:var(--maree); color:#fff; font-weight:600}
+.guide-pied .btn.principal:hover{filter:brightness(1.08); color:#fff}
+.guide-pied label{margin-left:auto; display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--ardoise); cursor:pointer}
+.guide-pied input{accent-color:var(--maree); margin:0}
+@media(max-width:900px){
+  .guide-corps{grid-template-columns:1fr; padding:14px 16px 4px}
+  .guide-tete{padding:18px 50px 14px 18px}
+  .guide-tete h2{font-size:20px}
+  .guide-astuces{grid-template-columns:1fr}
+  .guide-pied{padding:12px 16px 16px}
+  .guide-pied label{margin-left:0}
+}
+@media(max-width:520px){ .guide-cartes{grid-template-columns:1fr} }
+@media print{ .guide{display:none!important} }
 @media(prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
 </style>
 <!-- @@VENDOR_CSS@@ -->
@@ -434,6 +484,7 @@ svg{display:block; width:100%; height:auto; overflow:visible}
       <button data-espace="communes" role="tab" title="Les 38 communes de NCPA">De l'intérieur</button>
     </div>
     <div class="actions">
+      <button id="act-guide" title="Revoir la présentation des pages de l'Observatoire">Guide</button>
       <button id="act-lien" title="Copier l'adresse de cette page, avec ses réglages">Copier le lien</button>
       <button id="act-print" title="Imprimer cette page">Imprimer</button>
     </div>
@@ -790,6 +841,8 @@ svg{display:block; width:100%; height:auto; overflow:visible}
 </main>
 </div>
 <div class="tip" id="tip"></div>
+<!-- guide d'accueil : contenu rempli par src/js/10-guide.js -->
+<dialog class="guide" id="guide" aria-labelledby="guide-titre"></dialog>
 
 <!-- @@SCRIPTS@@ -->
 </body>
