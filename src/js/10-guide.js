@@ -58,7 +58,7 @@ function guideHTML(lienPartage){
   const toujours = guideMemoire()==='toujours';
   return `<div class="guide-tete">
       <div class="eyebrow" style="color:var(--maree)">Bienvenue</div>
-      <h2 id="guide-titre">L'Observatoire de Normandie-Cabourg-Pays d'Auge</h2>
+      <h2 id="guide-titre">Observatoire des EPCI</h2>
       <p>Des données publiques (INSEE, ADEME, OFGL, ministères) pour regarder le territoire sous deux angles :
         <b>parmi les intercommunalités françaises</b>, puis <b>de l'intérieur</b>, commune par commune.
         Choisissez une page pour commencer ; les deux boutons en haut de l'écran passent d'un espace à l'autre.</p>
