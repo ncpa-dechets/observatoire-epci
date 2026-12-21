@@ -1,10 +1,10 @@
 /* ==========================================================================
    Guide d'accueil
-   Fenêtre de présentation ouverte automatiquement à la première visite
-   (ou à chaque visite si le visiteur le demande), et à tout moment par le bouton « Guide ».
+   Fenêtre de présentation ouverte à chaque chargement, sauf si le visiteur a coché
+   « Ne plus afficher », et à tout moment par le bouton « Guide ».
    Chaque carte est un raccourci vers une page : le texte se modifie dans GUIDE ci-dessous.
    ========================================================================== */
-const GUIDE_CLE = 'observatoire-ncpa-guide';   // 'vu' : déjà présenté · 'toujours' : à chaque visite
+const GUIDE_CLE = 'observatoire-ncpa-guide';   // 'masque' : ne plus l'ouvrir au chargement ; toute autre valeur : l'ouvrir
 const GUIDE_ICONES = {
   synthese:'<path d="M5 5h14M5 10h14M5 15h9M5 20h6"/>',
   situer:'<path d="M4 20v-7h4v7M10 20V5h4v15M16 20v-4h4v4"/>',
@@ -43,7 +43,7 @@ function guideMemoire(v){
     if(typeof localStorage==='undefined') return null;
     if(v===undefined) return localStorage.getItem(GUIDE_CLE);
     localStorage.setItem(GUIDE_CLE, v);
-  }catch(_){ /* stockage indisponible (navigation privée…) : le guide s'ouvrira simplement à chaque visite */ }
+  }catch(_){ /* stockage indisponible (navigation privée…) : le guide s'ouvrira à chaque chargement */ }
   return null;
 }
 
@@ -55,7 +55,7 @@ function guideHTML(lienPartage){
   const espaces = GUIDE.map(e=>`<section class="guide-espace ${e.espace}">
       <h3>${e.titre} <small>${e.sous}</small></h3><p>${e.intro}</p>
       <div class="guide-cartes">${e.pages.map(carte).join('')}</div></section>`).join('');
-  const toujours = guideMemoire()==='toujours';
+  const masque = guideMemoire()==='masque';
   return `<div class="guide-tete">
       <div class="eyebrow" style="color:var(--maree)">Bienvenue</div>
       <h2 id="guide-titre">Observatoire des EPCI</h2>
@@ -77,7 +77,7 @@ function guideHTML(lienPartage){
         ? '<button type="button" class="btn principal" data-guide-fermer>Continuer vers la page demandée</button>'
         : '<button type="button" class="btn principal" data-guide-p="tsynthese">Commencer par la synthèse</button>'}
       <button type="button" class="btn" data-guide-fermer>Explorer librement</button>
-      <label><input type="checkbox" id="guide-toujours"${toujours?' checked':''}> Afficher ce guide à chaque visite</label>
+      <label><input type="checkbox" id="guide-masque"${masque?' checked':''}> Ne plus afficher ce guide à l'ouverture du site</label>
     </div>`;
 }
 
@@ -101,10 +101,8 @@ function initGuide(){
     d.close();
     if(cible.dataset.guideP) ouvre(cible.dataset.guideP);
   });
-  d.addEventListener('change', e=>{ if(e.target.id==='guide-toujours') guideMemoire(e.target.checked ? 'toujours' : 'vu') });
-  /* refermer le guide vaut « déjà vu », sauf si le visiteur a demandé à le revoir à chaque visite */
-  d.addEventListener('close', ()=>{ if(guideMemoire()!=='toujours') guideMemoire('vu') });
-  if(guideMemoire()!=='vu'){
+  d.addEventListener('change', e=>{ if(e.target.id==='guide-masque') guideMemoire(e.target.checked ? 'masque' : 'visible') });
+  if(guideMemoire()!=='masque'){
     const h = typeof location!=='undefined' ? location.hash : '';
     ouvreGuide(Boolean(h && h!=='#'));
   }

@@ -109,7 +109,8 @@ a{color:var(--maree)}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:1100px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.g2,.g3,.g4{grid-template-columns:1fr}}
+/* un tableau large défile dans sa carte au lieu d'élargir la page (et de décaler le guide) */
+@media(max-width:760px){.g2,.g3,.g4{grid-template-columns:minmax(0,1fr)} .card{overflow-x:auto}}
 
 /* ---------- KPI ---------- */
 .kpi{background:var(--craie); border:1px solid var(--trait); border-radius:10px; padding:14px 16px; box-shadow:var(--ombre)}

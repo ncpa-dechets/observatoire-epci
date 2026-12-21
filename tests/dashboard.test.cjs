@@ -28,6 +28,7 @@ class Element {
   querySelectorAll(){return []}
 }
 // opts.pyramide : remplace la pyramide du livrable ; null = constante PYRAMIDE absente
+// opts.memoire : Map tenant lieu de localStorage ; le guide d'accueil devient alors une vraie fenêtre
 // opts.hash : adresse à l'ouverture ; navigue(hash) simule un lien collé dans l'onglet déjà ouvert
 function app(mutator=()=>{}, opts={}){
   const fixture=structuredClone(data);mutator(fixture);
@@ -38,6 +39,14 @@ function app(mutator=()=>{}, opts={}){
     querySelectorAll:()=>[],createElement:()=>new Element(),createElementNS:()=>new Element()},
     addEventListener(type,f){ecouteurs.push([type,f])},scrollTo(){},setTimeout,clearTimeout,Blob,URL,URLSearchParams});
   if('hash' in opts) context.location={hash:opts.hash};
+  if(opts.memoire){
+    context.localStorage={getItem:k=>opts.memoire.get(k)??null,setItem:(k,v)=>opts.memoire.set(k,String(v)),
+      removeItem:k=>opts.memoire.delete(k)};
+    const guide=node('guide'), actions={};
+    Object.assign(guide,{open:false,showModal(){this.open=true},close(){this.open=false;actions.close?.()},
+      addEventListener:(type,f)=>{actions[type]=f},querySelector:()=>null,
+      coche:checked=>actions.change({target:{id:guide.innerHTML.match(/type="checkbox" id="([^"]+)"/)[1],checked}})});
+  }
   vm.runInContext(`const DATA=${JSON.stringify(fixture)}; const SUPERFICIES=${JSON.stringify(surfaces)}; const EPCI=${JSON.stringify(epci)};`,context);
   const pyr='pyramide' in opts ? opts.pyramide : pyramide;
   if(pyr) vm.runInContext(`const PYRAMIDE=${JSON.stringify(pyr)};`,context);
@@ -799,4 +808,32 @@ test('MapLibre embarqué : version corrigée de la faille CVE-2026-85061',()=>{
   assert.ok(v,'numéro de version présent dans la bibliothèque');
   const [M,m,p]=v.slice(1).map(Number);
   assert.ok(M===5 ? (m>24||(m===24&&p>=1)) : M>6||(M===6&&(m>4||(m===4&&p>=1))),v[0]);
+});
+
+/* --- guide d'accueil : affiché par défaut, masqué seulement sur demande --------- */
+test('guide : il revient au chargement suivant quand on le ferme sans cocher la case',()=>{
+  const memoire=new Map();
+  const a=app(undefined,{memoire});
+  assert.equal(a.node('guide').open,true);
+  assert.match(a.node('guide').innerHTML,/type="checkbox"[^>]*> Ne plus afficher ce guide/);
+  assert.ok(!/type="checkbox"[^>]*checked/.test(a.node('guide').innerHTML));
+  a.node('guide').close();
+  assert.equal(app(undefined,{memoire}).node('guide').open,true);
+});
+
+test('guide : case cochée, il ne s’ouvre plus seul mais le bouton Guide le rouvre',()=>{
+  const memoire=new Map();
+  const a=app(undefined,{memoire});
+  a.node('guide').coche(true); a.node('guide').close();
+  const b=app(undefined,{memoire});
+  assert.equal(b.node('guide').open,false);
+  b.node('act-guide').onclick();
+  assert.equal(b.node('guide').open,true);
+  assert.match(b.node('guide').innerHTML,/type="checkbox"[^>]*checked/);
+  b.node('guide').coche(false); b.node('guide').close();
+  assert.equal(app(undefined,{memoire}).node('guide').open,true);
+});
+
+test('guide : un visiteur de l’ancienne version, qui l’avait seulement fermé, le revoit',()=>{
+  assert.equal(app(undefined,{memoire:new Map([['observatoire-ncpa-guide','vu']])}).node('guide').open,true);
 });
