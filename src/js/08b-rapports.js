@@ -28,6 +28,22 @@ function rFmt(v, i){
 const rVide = (h, txt) => { h.innerHTML = `<p class="r-note">${txt}</p>` };
 /* hauteur des graphiques : réduite dans les fiches communales (c renseigné) */
 const rH = (c, h) => c==null ? h : Math.round(h*0.75);
+/* Rupture de série camping 2022 → 2023 : plusieurs campings sortent d'un coup du fichier INSEE
+   (Cabourg, Varaville, Touffréville, Bavent), sans retour les années suivantes. La note est
+   calculée sur les données : elle n'apparaît que si le périmètre affiché est concerné. */
+function rNoteCamping(c){
+  const emp = (k,y) => g('I387',k,y), nb = (k,y) => g('I386',k,y);
+  const sorties = (c==null ? COM : [c])
+    .map(k=>({k, d:(emp(k,2023)??0)-(emp(k,2022)??0), n:(nb(k,2022)??0)-(nb(k,2023)??0)}))
+    .filter(x=>x.n>0 && x.d<0).sort((a,b)=>a.d-b.d);
+  if(!sorties.length) return '';
+  const d = (rVal('I387',c,2023)??0) - (rVal('I387',c,2022)??0);
+  const nC = sorties.reduce((s,x)=>s+x.n, 0);
+  const lieux = c==null ? ` (${sorties.map(x=>DATA.communes[x.k]).join(', ')})` : '';
+  return `Rupture de série 2022 → 2023 : ${fmt(nC,0)} camping${nC>1?'s':''} sort${nC>1?'ent':''} du recensement INSEE${rEsc(lieux)}, `
+    + `soit ${fmt(Math.abs(d),0)} emplacements (≈ ${fmt(Math.abs(d)*3,0)} lits) de moins. `
+    + `Probable effet de source (fin de classement, changement de catégorie) plutôt que fermetures : à confirmer localement.`;
+}
 
 /* --- thèmes : indicateurs (l ≤ 34 car., c = en-tête de tableau, n = millésime) et graphiques ---
    stock : effectif additif (pas de repère EPCI sur la bande, part de l'EPCI à la place)
@@ -110,7 +126,9 @@ const RT = [
         {n:'Hôtellerie (× 2)', v:R_AN_TOUR.map(a=>mult(rVal('I385',c,a),2)), c:C.rouge},
         {n:'Autres hébergements collectifs', v:R_AN_TOUR.map(a=>rVal('I390',c,a)), c:C.maree}];
       if(!cou.some(k=>k.v.some(v=>v>0))) return rVide(h, 'Aucun hébergement marchand recensé de 2015 à 2026.');
-      stackChart(h, R_AN_TOUR, cou, {u:'lits', h:rH(c,220)}) }}]},
+      stackChart(h, R_AN_TOUR, cou, {u:'lits', h:rH(c,220)});
+      const note = rNoteCamping(c);
+      if(note){ const p = document.createElement('p'); p.className = 'r-note'; p.innerHTML = note; h.appendChild(p) } }}]},
 
   {id:'revenus', l:'Revenus', src:"INSEE, Filosofi 2012–2021 (communes). Les petites communes n'ont pas toujours de chiffre publié (secret statistique). Les valeurs EPCI marquées ≈ sont des moyennes pondérées des communes renseignées.",
    ind:[
