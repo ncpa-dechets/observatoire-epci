@@ -5,8 +5,8 @@ dessous, une barre de réglages commune à ses pages (périmètre de comparaison
 de l'autre) :
 
 - **Parmi les territoires** (ouverture du site) : NCPA comparée aux 1 255 EPCI de France sur
-  45 indicateurs et 9 thèmes (démographie, logement, économie, rayonnement, tourisme, revenus,
-  finances, déchets, service déchets) — synthèse comparative imprimable, *Se situer*, *EPCI jumeaux*,
+  52 indicateurs et 10 thèmes (démographie, logement, économie, rayonnement, tourisme, revenus,
+  finances, intégration, déchets, service déchets) — synthèse comparative imprimable, *Se situer*, *EPCI jumeaux*,
   *Duel avec un EPCI*, *Carte des EPCI*, *Rapport* (portrait imprimable de l'intercommunalité), méthode. La page *Déchets* (organisation du service et
   production par flux) est retirée du menu mais reste joignable à l'adresse `#territoires/tdechets`.
 - **De l'intérieur** : les 38 communes — démographie, logement, construction, emploi, capacité
@@ -22,7 +22,7 @@ nulle et chaque feuille porte ses propres marges.
 
 Chaque page a une adresse propre, réglages compris (`#territoires/jumeaux?perim=ca`,
 `#territoires/tduel/<SIREN>`, `#communes/carte?annee=2015`…), que le bouton « Copier le lien »
-place dans le presse-papiers. Une ressource partagée
+place dans le presse-papiers. Un lien sans réglage désigne le réglage par défaut. Une ressource partagée
 pour éclairer les décisions, construite à partir de sources ouvertes et documentée pour
 que chaque chiffre puisse être retracé jusqu'à son origine.
 
@@ -38,7 +38,7 @@ Le seul livrable est **`dist/index.html`**, généré à la construction. Le fic
 ```
 data/
   config/               Paramètres versionnés de la comparaison inter-EPCI
-    comparaison.csv             les 32 ratios (termes du numérateur et du dénominateur, période, thème)
+    comparaison.csv             les 52 ratios (termes du numérateur et du dénominateur, période, thème)
     perimetres.json             périmètres : littorales et touristiques, CA 25–80 k hab., France
     melodi.json                 mesures INSEE Melodi et listes de types d'équipements BPE
   sources/              Entrées déposées à la main
@@ -53,11 +53,13 @@ data/
     epci_melodi.csv             navettes, emploi, âges, chômage, BPE, hébergement (INSEE Melodi)
     epci_finances.csv           comptes consolidés des EPCI, €/hab (OFGL)
     epci_population_dgf.csv     population DGF des EPCI (OFGL, critères des dotations)
+    epci_integration.csv        intégration intercommunale : CIF, potentiel fiscal, parts de l'EPCI (OFGL)
     epci_sinoe.csv              déchets : tonnages, kg/hab publiés, déchèteries, coût aidé (ADEME SINOE)
     epci_dechets_service.csv    organisation du service déchets de chaque EPCI (compétences, syndicats)
     epci_contours.geojson       contours simplifiés des EPCI (Etalab, 1 000 m), embarqués
     regions_contours.geojson    contours des régions (Etalab, 1 000 m), repère sur la carte des EPCI
     communes_littoral.csv       communes soumises à la loi Littoral (ANCT)
+    pyramide_ages.csv           population par sexe et âge, NCPA et ses communes (INSEE Melodi)
     epci_comparaison.csv        EPCI × ratio × valeur, pour Se situer et Jumeaux
     epci_attributs.csv          nature, population, communes littorales, périmètres de chaque EPCI
   raw/                  Téléchargements bruts — ignoré par Git
@@ -67,8 +69,10 @@ scripts/
   fetch_insee.py        base du comparateur de territoires INSEE
   fetch_littoral.py     communes de la loi Littoral (Observatoire des territoires)
   fetch_melodi.py       mesures complémentaires INSEE Melodi (API, ~2 min, 30 requêtes/min)
-  fetch_ofgl.py         finances consolidées et population DGF des EPCI (OFGL)
+  fetch_pyramide.py     pyramide des âges de NCPA et de ses communes (INSEE Melodi)
+  fetch_ofgl.py         finances consolidées, intégration et population DGF des EPCI (OFGL)
   fetch_sinoe.py        déchets ménagers et organisation du service (ADEME SINOE, API data-fair)
+  extraction.py         écriture des fichiers OFGL et SINOE, et de leur date d'extraction
   fetch_contours_epci.py  contours des EPCI et des régions pour la carte
   build_epci.py         base EPCI + configuration → ratios comparables de tous les EPCI
   check_data.py         contrôles de cohérence, bloquants en cas d'erreur
@@ -76,7 +80,8 @@ scripts/
 src/
   index.template.html   mise en page et styles
   js/                   modules du tableau de bord, chargés dans l'ordre des numéros
-vendor/                 MapLibre GL JS 5.6.0, embarqué (pas de CDN)
+vendor/                 MapLibre GL JS 5.24.2, embarqué (pas de CDN) ; version à suivre à la main
+tests/                  régressions du fichier construit (Node) et des dates d'extraction (Python)
 .github/workflows/
   maj-donnees.yml       mensuel : récupère, contrôle, enregistre si changement
   publication.yml       à chaque changement : construit et publie sur Pages
@@ -102,6 +107,7 @@ python scripts/build_data.py     # classeur → CSV
 python scripts/check_data.py     # contrôles
 python scripts/build_site.py     # → dist/index.html, à ouvrir dans le navigateur
 node --test tests/dashboard.test.cjs  # Node.js 22+ : régressions sur le fichier construit
+python -m unittest discover -s tests  # dates d'extraction
 ```
 
 Pour la base EPCI (les sorties sont versionnées : facultatif en local) :
@@ -111,13 +117,18 @@ python scripts/fetch_epci.py
 python scripts/fetch_insee.py    # ou --local chemin/vers/comparateur.parquet
 python scripts/fetch_littoral.py
 python scripts/fetch_melodi.py
+python scripts/fetch_pyramide.py
 python scripts/fetch_ofgl.py
+python scripts/fetch_sinoe.py
 python scripts/fetch_contours_epci.py
 python scripts/build_epci.py     # à relancer après toute modification de data/config/
 ```
 
 Sans cette base, les cartes de revenus EPCI récents affichent « indisponible » ; elles ne
 substituent pas une moyenne de médianes communales au chiffre publié par l'INSEE.
+
+La date d'extraction affichée est celle du dernier changement de contenu de la source : elle
+n'avance pas quand une mise à jour mensuelle retrouve des données identiques.
 
 ## Conventions de restitution
 

@@ -113,8 +113,8 @@ function faceAgglo(){
     <b>${G.cc}</b> (${f.ncc} EPCI) pour ${f.compares-f.cotesCA}.</p>
     <div class="tbl-wrap" style="max-height:none"><table><thead><tr><th class="txt">Indicateur</th><th>NCPA</th>
     <th>Médiane CA</th><th>Médiane CC</th><th class="txt">Plus proche</th></tr></thead><tbody>${lignes}</tbody></table></div>
-    <p class="note">Lecture prudente : comparer à deux médianes ne dit pas que NCPA « est » une agglomération. Les preuves les plus fortes
-    (niveau d'équipements et de services, navettes domicile-travail, population présente en saison) ne sont pas encore dans la base.</p>`;
+    <p class="note">Lecture prudente : comparer à deux médianes ne dit pas que NCPA « est » une agglomération. Les équipements, l'offre
+    de santé et les navettes domicile-travail figurent dans ce tableau. Il manque encore la population présente en saison.</p>`;
 }
 
 function csvSituer(){
@@ -123,9 +123,9 @@ function csvSituer(){
   const rows = [['siren','territoire','nature','departement','perimetre','id_ratio','libelle','periode','unite',
     'valeur','mediane_perimetre','rang','nb_epci','percentile','source','extraction']];
   EP_RATIOS.forEach(r=>{
-    const st = epStats(r.id, membres);
+    const st = epStats(r.id, membres), rangDe = epRangs(r.id, membres);
     membres.forEach(s=>{
-      const rg = epRang(r.id, s, membres), e = EP.epci[s];
+      const rg = rangDe(s), e = EP.epci[s];
       rows.push([s, e.n, e.nat, e.dep, epLibPerim(perim), r.id, r.l, r.per, r.u, csvNum(rg?.v), csvNum(st.med),
         rg?.rang ?? '', rg?.n ?? '', rg ? csvNum(rg.pct) : '', epSource(r.id).fichier, epSource(r.id).extraction]);
     });

@@ -94,10 +94,13 @@ function barreContexte(esp, p){
       <span class="src">${COM.length} communes · ${AN_MIN}–${AN_MAX}</span>`;
   }
 }
+/* un réglage commun a changé : les pages déjà rendues qui en dépendent seront recalculées */
+function perimePerimetre(){ jumeauSel = null; AVEC_PERIMETRE.forEach(p=>{ FAIT[p]=0 }) }
+function perimeAnnee(){ ['duel','donnees'].forEach(p=>{ FAIT[p]=0 }) }
 function changePerimetre(v){
   if(!EP?.perimetres.some(x=>x.id===v)) return;
-  CTX.perim = v; jumeauSel = null;
-  AVEC_PERIMETRE.forEach(p=>{ FAIT[p]=0 });
+  CTX.perim = v;
+  perimePerimetre();
   barreContexte('territoires', PAGE);
   if(AVEC_PERIMETRE.has(PAGE)){ RENDU[PAGE](); FAIT[PAGE]=1 }
   majAdresse();
@@ -105,7 +108,7 @@ function changePerimetre(v){
 function changeAnnee(a){
   CTX.annee = a;
   const v = document.getElementById('ctx-annee-v'); if(v) v.textContent = a;
-  ['duel','donnees'].forEach(p=>{ FAIT[p]=0 });
+  perimeAnnee();
   if(PAGE==='duel'){ pageDuel(); FAIT.duel=1 }
   if(PAGE==='donnees'){ pageAtlas(); FAIT.donnees=1 }   // seul l'atlas dépend de l'année
   if(PAGE==='carte') dessineCarte();
@@ -122,18 +125,29 @@ function majAdresse(){
   if(esp==='communes' && CTX.annee!==AN_REF) q.push('annee='+CTX.annee);
   history.replaceState(null, '', '#'+esp+'/'+PAGE+suite+(q.length?'?'+q.join('&'):''));
 }
+/* Lit une adresse et applique ses réglages. majAdresse n'écrit pas les valeurs par défaut :
+   sur une page qui dépend d'un réglage, son absence désigne donc la valeur par défaut. */
 function pageDeAdresse(h){
   const [chemin, requete] = String(h||'').replace(/^#/,'').split('?');
-  (requete||'').split('&').filter(Boolean).map(x=>x.split('=').map(decodeURIComponent)).forEach(([k,v])=>{
-    if(k==='perim' && EP?.perimetres.some(x=>x.id===v)) CTX.perim = v;
-    if(k==='annee' && +v>=AN_MIN && +v<=AN_MAX) CTX.annee = +v;
-  });
   const [esp, p0, extra] = chemin.split('/');
-  const p = ALIAS[p0] || p0;
-  if(p==='tduel' && extra && EP?.epci[extra]) duelSiren = extra;
-  if(p && espaceDe(p)===esp) return p;
-  if(ESPACES[esp]) return DERNIERE[esp];
-  return null;
+  if(!Object.hasOwn(ESPACES, esp)) return null;
+  const p = Object.hasOwn(ALIAS, p0) ? ALIAS[p0] : p0;
+  const q = new URLSearchParams(requete||'');       // tolère un « % » isolé, contrairement à decodeURIComponent
+  const perim = q.get('perim') ?? (AVEC_PERIMETRE.has(p) ? PERIM_DEFAUT : null);
+  const annee = q.get('annee') ?? (AVEC_ANNEE.has(p) ? AN_REF : null);
+  if(EP?.perimetres.some(x=>x.id===perim)) CTX.perim = perim;
+  if(annee!=null && +annee>=AN_MIN && +annee<=AN_MAX) CTX.annee = +annee;
+  if(p==='tduel' && extra!==EP_NCPA && EP && Object.hasOwn(EP.epci, extra)) duelSiren = extra;
+  return espaceDe(p)===esp ? p : DERNIERE[esp];
+}
+/* lien collé ou suivi dans l'onglet déjà ouvert : l'écran doit suivre les réglages de l'adresse */
+function suitAdresse(){
+  const perim = CTX.perim, annee = CTX.annee, duel = duelSiren;
+  const p = pageDeAdresse(location.hash); if(!p) return;
+  if(CTX.perim!==perim) perimePerimetre();
+  if(CTX.annee!==annee) perimeAnnee();
+  if(duelSiren!==duel) FAIT.tduel = 0;
+  if(p!==PAGE || CTX.perim!==perim || CTX.annee!==annee || duelSiren!==duel) ouvre(p, true);
 }
 
 /* --- menu « Thématiques » --------------------------------------------------- */
@@ -179,7 +193,7 @@ addEventListener('scroll', ()=>{ if(menuOuvert()) fermeMenu() }, {passive:true})
 document.getElementById('espaces').addEventListener('click', e=>{
   const b=e.target.closest('button'); if(b) ouvre(DERNIERE[b.dataset.espace]);
 });
-addEventListener('hashchange', ()=>{ const p=pageDeAdresse(location.hash); if(p && p!==PAGE) ouvre(p, true) });
+addEventListener('hashchange', suitAdresse);
 
 /* --- actions : copier le lien, imprimer -------------------------------------- */
 function copierLien(){

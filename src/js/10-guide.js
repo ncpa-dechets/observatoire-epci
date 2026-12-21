@@ -20,7 +20,7 @@ const GUIDE = [
    intro:'Les mêmes indicateurs INSEE, OFGL et ADEME, calculés de la même façon pour toutes les intercommunalités.',
    pages:[
     {p:'tsynthese', ic:'synthese', t:'Synthèse', d:"Ce qui distingue NCPA, en quelques messages rédigés automatiquement à partir des données."},
-    {p:'situer', ic:'situer', t:'Se situer', d:'Rang et percentile de NCPA sur une quarantaine d\'indicateurs, thème par thème.'},
+    {p:'situer', ic:'situer', t:'Se situer', d:'Rang et percentile de NCPA sur une cinquantaine d\'indicateurs, thème par thème.'},
     {p:'jumeaux', ic:'jumeaux', t:'EPCI jumeaux', d:'Les dix intercommunalités au profil le plus proche ; des curseurs pondèrent chaque thème.'},
     {p:'tduel', ic:'duel', t:'Duel', d:"NCPA face à n'importe quel EPCI de France, indicateur par indicateur."},
     {p:'tcarte', ic:'carte', t:'Carte', d:"Les 1 255 EPCI colorés selon l'indicateur de votre choix ; un clic ouvre la fiche."},

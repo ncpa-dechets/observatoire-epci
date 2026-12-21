@@ -29,13 +29,13 @@ Sorties (data/processed/)
 
 Usage : python scripts/fetch_sinoe.py
 """
-from datetime import date
 from pathlib import Path
-import json
 import sys
 
 import pandas as pd
 import requests
+
+from extraction import dater, ecrire_csv
 
 API = "https://data.ademe.fr/data-fair/api/v1/datasets"
 JEUX = {
@@ -275,15 +275,9 @@ def main() -> int:
         return 1
 
     OUT.mkdir(parents=True, exist_ok=True)
-    out.to_csv(OUT / "epci_sinoe.csv", index=False, lineterminator="\n")
-    serv.to_csv(OUT / "epci_dechets_service.csv", index=False, lineterminator="\n")
-    meta = OUT / "epci_sinoe_meta.json"
-    ancien = json.loads(meta.read_text(encoding="utf-8")) if meta.exists() else {}
-    if ancien.get("nb_lignes") != len(out) or not ancien.get("date_extraction"):
-        meta.write_text(json.dumps({"source": PAGE_DATASET + JEUX["tonnages"],
-                                    "date_extraction": date.today().isoformat(), "nb_lignes": int(len(out)),
-                                    "annee_collecte": ANNEE_COLLECTE, "annee_couts": ANNEE_COUTS},
-                                   ensure_ascii=False, indent=2), encoding="utf-8")
+    changes = [ecrire_csv(OUT / "epci_sinoe.csv", out), ecrire_csv(OUT / "epci_dechets_service.csv", serv)]
+    dater(OUT / "epci_sinoe_meta.json", any(changes), source=PAGE_DATASET + JEUX["tonnages"],
+          nb_lignes=int(len(out)), annee_collecte=ANNEE_COLLECTE, annee_couts=ANNEE_COUTS)
 
     n = len(serv)
     print(f"  collecte : {(serv.collecte == 'exercee').sum()} EPCI l'exercent, "

@@ -28,18 +28,22 @@ class Element {
   querySelectorAll(){return []}
 }
 // opts.pyramide : remplace la pyramide du livrable ; null = constante PYRAMIDE absente
+// opts.hash : adresse à l'ouverture ; navigue(hash) simule un lien collé dans l'onglet déjà ouvert
 function app(mutator=()=>{}, opts={}){
   const fixture=structuredClone(data);mutator(fixture);
   const nodes=new Map();
   const node=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id)};
+  const ecouteurs=[];
   const context=vm.createContext({console,document:{getElementById:node,querySelector:node,
     querySelectorAll:()=>[],createElement:()=>new Element(),createElementNS:()=>new Element()},
-    addEventListener(){},scrollTo(){},setTimeout,clearTimeout,Blob,URL});
+    addEventListener(type,f){ecouteurs.push([type,f])},scrollTo(){},setTimeout,clearTimeout,Blob,URL,URLSearchParams});
+  if('hash' in opts) context.location={hash:opts.hash};
   vm.runInContext(`const DATA=${JSON.stringify(fixture)}; const SUPERFICIES=${JSON.stringify(surfaces)}; const EPCI=${JSON.stringify(epci)};`,context);
   const pyr='pyramide' in opts ? opts.pyramide : pyramide;
   if(pyr) vm.runInContext(`const PYRAMIDE=${JSON.stringify(pyr)};`,context);
   vm.runInContext(modules.join('\n'),context);
-  return {run:code=>vm.runInContext(code,context),node};
+  const navigue=hash=>{context.location={hash};ecouteurs.filter(([type])=>type==='hashchange').forEach(([,f])=>f())};
+  return {run:code=>vm.runInContext(code,context),node,navigue};
 }
 function close(actual,expected){assert.ok(Math.abs(actual-expected)<0.001,`${actual} != ${expected}`)}
 
@@ -685,4 +689,114 @@ test('rapports : export HTML autonome, infobulles relues sans le moteur',()=>{
   const types=[];
   vm.runInNewContext(script,{document:{getElementById:()=>({style:{}}),addEventListener:t=>types.push(t)}});
   assert.deepEqual(types.sort(),['click','mousemove','mouseout','mouseover']);
+});
+
+/* --- adresses : l'écran suit toujours les réglages du lien ------------------- */
+test('adresse : un autre périmètre sur la page ouverte redessine la page',()=>{
+  const a=app();
+  a.run("ouvre('situer')");
+  a.navigue('#territoires/situer?perim=ca');
+  const n=a.run("String(epMembres('ca').length)");
+  assert.ok(a.node('situer-kpi').innerHTML.includes(n));
+  assert.ok(a.node('contexte').innerHTML.includes('value="ca" selected'));
+  assert.ok(a.run('csvSituer()').slice(1).every(r=>r[4]===a.run("epLibPerim('ca')")));
+});
+
+test('adresse : un autre périmètre vers une page déjà visitée la recalcule',()=>{
+  const a=app();
+  a.run("ouvre('situer');ouvre('jumeaux')");
+  a.navigue('#territoires/situer?perim=ca');
+  assert.equal(a.run('PAGE'),'situer');
+  assert.ok(a.node('situer-kpi').innerHTML.includes(a.run("String(epMembres('ca').length)")));
+});
+
+test('adresse : un lien sans périmètre désigne le périmètre par défaut',()=>{
+  const a=app();
+  a.run("ouvre('situer');changePerimetre('ca')");
+  a.navigue('#territoires/situer');
+  assert.equal(a.run('CTX.perim'),a.run('PERIM_DEFAUT'));
+  assert.ok(a.node('contexte').innerHTML.includes('value="tour" selected'));
+});
+
+test('adresse : la page Méthode, sans périmètre, laisse le réglage en place',()=>{
+  const a=app();
+  a.run("ouvre('situer');changePerimetre('ca')");
+  a.navigue('#territoires/tmethode');
+  assert.equal(a.run('CTX.perim'),'ca');
+});
+
+test('adresse : une autre année recalcule le duel des communes déjà visité',()=>{
+  const a=app();
+  a.run("ouvre('duel');ouvre('demo');FAIT.duel=1;var rendus=0;RENDU.duel=()=>{rendus++}");
+  a.navigue('#communes/duel?annee=2015');
+  assert.equal(a.run('CTX.annee'),2015);
+  assert.equal(a.run('rendus'),1);
+});
+
+test('adresse : un lien de duel remplace l’EPCI affiché',()=>{
+  const a=app();
+  a.run("duelVers('241400415')");
+  a.navigue('#territoires/tduel/200069532');
+  assert.ok(a.node('td-tableau').innerHTML.includes('CA Lisieux Normandie'));
+  assert.equal(a.node('td-choix').value,'CA Lisieux Normandie (14)');
+});
+
+test('duel : un nom choisi dans la liste change l’EPCI affiché',()=>{
+  const a=app();
+  a.run("ouvre('tduel')");
+  a.node('td-choix').value='CA Lisieux Normandie (14)';
+  a.node('td-choix').onchange();
+  assert.ok(a.node('td-tableau').innerHTML.includes('CA Lisieux Normandie'));
+});
+
+test('adresse : une adresse abîmée ouvre quand même une page',()=>{
+  for(const [hash,page] of [['#territoires/situer?perim=%','situer'],['#territoires/tduel/constructor','tduel'],
+    ['#territoires/tduel/200065563','tduel'],['#constructor','tsynthese'],['#%','tsynthese']]){
+    const a=app(undefined,{hash});
+    assert.equal(a.run('PAGE'),page,hash);
+    if(page==='tduel') assert.equal(a.run('duelSiren'),a.run('DUEL_DEFAUT'),hash);
+  }
+});
+
+test('export Se situer : le coût ne croît pas avec le carré du nombre d’EPCI',()=>{
+  const a=app();
+  a.run("CTX.perim='france';var lectures=0;epV=(f=>(s,id)=>{lectures++;return f(s,id)})(epV)");
+  const lignes=a.run('csvSituer().length-1');
+  assert.ok(a.run('lectures')<=5*lignes,`${a.run('lectures')} lectures pour ${lignes} lignes`);
+});
+
+test('export Se situer : rangs et percentiles conformes à leur définition, ex æquo compris',()=>{
+  const a=app();
+  a.run("CTX.perim='ca'");
+  const lignes=a.run('csvSituer()').slice(1);
+  let exAequo=0;
+  for(const id of ['POP','TX_RS','EQUIP_STRUCT','MED_SPE','LITS_MARCH']){
+    const xs=lignes.filter(r=>r[5]===id&&r[9]!=='').map(r=>[Number(String(r[9]).replace(',','.')),r]);
+    assert.ok(xs.length>50,id);
+    for(const [v,r] of xs){
+      const sup=xs.filter(([x])=>x>v).length, inf=xs.filter(([x])=>x<v).length, eg=xs.length-sup-inf;
+      if(eg>1) exAequo++;
+      assert.equal(r[11],sup+1); assert.equal(r[12],xs.length);
+      assert.ok(Math.abs(Number(String(r[13]).replace(',','.'))-(inf+(eg-1)/2)/(xs.length-1)*100)<0.01);
+    }
+  }
+  assert.ok(exAequo>0,'le jeu doit contenir des ex æquo');
+});
+
+test('face aux agglomérations : la note ne dit pas absentes des données affichées au-dessus',()=>{
+  const a=app();
+  a.run("ouvre('situer')");
+  const h=a.node('situer-agglo').innerHTML, note=h.slice(h.lastIndexOf('<p class="note">'));
+  for(const id of ['EQUIP_STRUCT','MED_GEN','TRAV_COM','ICE']) assert.ok(h.includes(a.run(`EP_RATIO('${id}').c`)),id);
+  const manque=note.match(/il manque encore([^.]*)\./i);
+  assert.ok(manque,'la note dit ce qui manque');
+  assert.ok(/saison/.test(manque[1]));
+  assert.ok(!/équipement|navette|santé/.test(manque[1]));
+});
+
+test('MapLibre embarqué : version corrigée de la faille CVE-2026-85061',()=>{
+  const v=html.match(/maplibre-gl-js\/blob\/v(\d+)\.(\d+)\.(\d+)\/LICENSE/);
+  assert.ok(v,'numéro de version présent dans la bibliothèque');
+  const [M,m,p]=v.slice(1).map(Number);
+  assert.ok(M===5 ? (m>24||(m===24&&p>=1)) : M>6||(M===6&&(m>4||(m===4&&p>=1))),v[0]);
 });

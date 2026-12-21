@@ -26,7 +26,8 @@ P = RACINE / "data" / "processed"
 SRC = RACINE / "src"
 VENDOR = RACINE / "vendor"
 DIST = RACINE / "dist"
-MAPLIBRE = "maplibre-gl-5.6.0"
+VERSION_MAPLIBRE = "5.24.2"
+MAPLIBRE = f"maplibre-gl-{VERSION_MAPLIBRE}"
 
 
 def sans_cadratin(texte: str) -> str:
@@ -241,7 +242,7 @@ def main() -> int:
     app = "\n".join(m.read_text(encoding="utf-8") for m in modules)
 
     scripts = (
-        f"<script>\n/* MapLibre GL JS 5.6.0, BSD-3-Clause */\n{js_vendor}\n</script>\n"
+        f"<script>\n/* MapLibre GL JS {VERSION_MAPLIBRE}, BSD-3-Clause */\n{js_vendor}\n</script>\n"
         "<script>\n"
         f"const DATA = {js(data)};\n"
         f"const GEO_NCPA = {js(geo)};\n"
@@ -258,7 +259,7 @@ def main() -> int:
         "</script>"
     )
     html = (gabarit
-            .replace("<!-- @@VENDOR_CSS@@ -->", f"<style>\n/* MapLibre GL JS 5.6.0 */\n{css_vendor}\n</style>")
+            .replace("<!-- @@VENDOR_CSS@@ -->", f"<style>\n/* MapLibre GL JS {VERSION_MAPLIBRE} */\n{css_vendor}\n</style>")
             .replace("<!-- @@SCRIPTS@@ -->", scripts))
 
     DIST.mkdir(exist_ok=True)

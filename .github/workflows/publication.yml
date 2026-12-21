@@ -66,6 +66,9 @@ jobs:
       - name: Régressions des calculs et restitutions
         run: node --test tests/dashboard.test.cjs
 
+      - name: Régressions des dates d'extraction
+        run: python -m unittest discover -s tests
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

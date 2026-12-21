@@ -90,11 +90,16 @@ function quantile(trie, q){
 }
 /* Rang 1 = valeur la plus élevée. Percentile = part des EPCI à valeur inférieure,
    les ex æquo comptant pour moitié (0 = la plus basse, 100 = la plus haute). */
-function epRang(id, siren, sirens){
-  const v = epV(siren,id); if(v==null) return null;
-  const xs = sirens.map(s=>epV(s,id)).filter(x=>x!=null);
-  const sup = xs.filter(x=>x>v).length, inf = xs.filter(x=>x<v).length, eg = xs.length-sup-inf;
-  return {v, rang:sup+1, bas:inf+1, n:xs.length, pct:xs.length>1 ? (inf+(eg-1)/2)/(xs.length-1)*100 : 50};
+function epRang(id, siren, sirens){ return epRangs(id, sirens)(siren) }
+/* même calcul pour beaucoup d'EPCI : les valeurs ne sont lues et triées qu'une fois */
+function epRangs(id, sirens){
+  const xs = sirens.map(s=>epV(s,id)).filter(x=>x!=null).sort((a,b)=>a-b), n = xs.length;
+  const combien = garde => { let a=0, b=n; while(a<b){ const m=(a+b)>>1; if(garde(xs[m])) a=m+1; else b=m } return a };
+  return siren=>{
+    const v = epV(siren,id); if(v==null) return null;
+    const inf = combien(x=>x<v), sup = n-combien(x=>x<=v), eg = n-sup-inf;
+    return {v, rang:sup+1, bas:inf+1, n, pct:n>1 ? (inf+(eg-1)/2)/(n-1)*100 : 50};
+  };
 }
 function epStats(id, sirens){
   const xs = sirens.map(s=>epV(s,id)).filter(x=>x!=null).sort((a,b)=>a-b);

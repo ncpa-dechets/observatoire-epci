@@ -18,8 +18,7 @@ Usage : python scripts/fetch_insee.py                       (téléchargement)
         python scripts/fetch_insee.py --local comparateur.parquet
         python scripts/fetch_insee.py --force                (retraite même si inchangé)
 
-⚠ Écrit d'après la documentation INSEE, pas encore éprouvé sur le fichier réel :
-  au premier passage, lire l'inventaire affiché et ajuster COLONNES si besoin.
+Si l'INSEE change la structure du fichier : lire l'inventaire affiché et ajuster COLONNES.
 """
 from datetime import date
 from pathlib import Path

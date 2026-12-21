@@ -28,8 +28,6 @@ function duelVers(siren){
 function pageDuelEPCI(){
   const host = document.getElementById('td-tableau');
   if(!EP){ host.innerHTML = '<p class="flag"><b>Base EPCI indisponible.</b></p>'; return }
-  const choisi = sirenDeChoix(document.getElementById('td-choix').value);
-  if(choisi) duelSiren = choisi;
   if(!duelSiren || !EP.epci[duelSiren]) duelSiren = EP.epci[DUEL_DEFAUT] ? DUEL_DEFAUT : voisinsCalvados()[0];
   const perim = CTX.perim, e = EP.epci[duelSiren];
   document.querySelectorAll('#td-voisins .chip').forEach(c=>c.classList.toggle('on', c.dataset.siren===duelSiren));
@@ -63,7 +61,7 @@ function initDuelEPCI(){
   document.getElementById('td-liste').innerHTML = Object.keys(EP.epci).filter(s=>s!==EP_NCPA)
     .sort((a,b)=>EP.epci[a].n.localeCompare(EP.epci[b].n,'fr')).map(s=>`<option value="${epLibelleChoix(s)}">`).join('');
   const c = document.getElementById('td-choix');
-  c.onchange = ()=>{ if(sirenDeChoix(c.value)) pageDuelEPCI() };
+  c.onchange = ()=>{ const s = sirenDeChoix(c.value); if(s){ duelSiren = s; pageDuelEPCI() } };
   const v = document.getElementById('td-voisins');
   v.innerHTML = voisinsCalvados().map(s=>`<span class="chip" data-siren="${s}" title="${fmt(EP.epci[s].pop,0)} hab.">${EP.epci[s].n.replace(/^(CC|CA|CU) /,'')}</span>`).join('');
   v.onclick = ev=>{ const ch = ev.target.closest('.chip'); if(ch) duelVers(ch.dataset.siren) };

@@ -21,21 +21,22 @@ Source : Observatoire des finances et de la gestion publique locales, jeu
 Sorties (data/processed/, format long, même schéma que epci_insee.csv)
   - epci_finances.csv : 1 ligne = 1 EPCI × 1 exercice × 1 agrégat, en euros par habitant
                         (population totale de l'OFGL)
-  - epci_finances_meta.json : date d'extraction (mise à jour quand le contenu change de taille)
+  - epci_finances_meta.json : date d'extraction (celle du dernier changement de contenu de l'un
+                        des trois fichiers, qui partagent la source « OFGL » sur le site)
   - epci_population_dgf.csv : 1 ligne = 1 EPCI × 1 exercice, mesure DGF.POP (habitants)
   - epci_integration.csv : 1 ligne = 1 EPCI × 1 exercice × 1 mesure OFGL.CIF, PF_HAB, DGF,
                            POP_DGF, EFA, EI_PERS_GFP, EI_PERS_COM, EI_PERS_HAB, EI_DRF_GFP, EI_DRF_COM
 
 Usage : python scripts/fetch_ofgl.py
 """
-from datetime import date
 from pathlib import Path
 import io
-import json
 import sys
 
 import pandas as pd
 import requests
+
+from extraction import dater, ecrire_csv
 
 JEU = "ofgl-base-gfp-consolidee"
 EXPORT = f"https://data.ofgl.fr/api/explore/v2.1/catalog/datasets/{JEU}/exports/csv"
@@ -45,6 +46,7 @@ ENTETES = {"User-Agent": "observatoire-ncpa (GitHub Actions)"}
 PREMIER_EXERCICE = 2021
 RACINE = Path(__file__).resolve().parent.parent
 OUT = RACINE / "data" / "processed"
+META = "epci_finances_meta.json"
 SIREN_NCPA = "200065563"
 
 # code court -> libellé exact de l'agrégat OFGL
@@ -86,13 +88,8 @@ def main() -> int:
         print("ERREUR : NCPA absente des comptes OFGL")
         return 1
     OUT.mkdir(parents=True, exist_ok=True)
-    out.to_csv(OUT / "epci_finances.csv", index=False, lineterminator="\n")
-    meta = OUT / "epci_finances_meta.json"
-    ancien = json.loads(meta.read_text(encoding="utf-8")) if meta.exists() else {}
-    if ancien.get("nb_lignes") != len(out) or not ancien.get("date_extraction"):
-        meta.write_text(json.dumps({"source": f"https://data.ofgl.fr/explore/dataset/{JEU}/",
-                                    "date_extraction": date.today().isoformat(), "nb_lignes": int(len(out))},
-                                   ensure_ascii=False, indent=2), encoding="utf-8")
+    change = ecrire_csv(OUT / "epci_finances.csv", out)
+    dater(OUT / META, change, source=f"https://data.ofgl.fr/explore/dataset/{JEU}/", nb_lignes=int(len(out)))
     couverture = out.groupby("periode")["code_geo"].nunique()
     print("  EPCI par exercice : " + ", ".join(f"{p} {n}" for p, n in couverture.items()))
     print(f"  epci_finances.csv  {len(out)} lignes, {out['id_mesure'].nunique()} agrégats")
@@ -119,7 +116,7 @@ def population_dgf() -> int:
     if out.duplicated(["code_geo", "periode"]).any() or SIREN_NCPA not in set(out.code_geo):
         print("ERREUR : population DGF en double ou NCPA absente")
         return 1
-    out.to_csv(OUT / "epci_population_dgf.csv", index=False, lineterminator="\n")
+    dater(OUT / META, ecrire_csv(OUT / "epci_population_dgf.csv", out))
     print(f"  epci_population_dgf.csv  {len(out)} lignes, exercices {out.periode.min()}–{out.periode.max()}")
     return integration()
 
@@ -176,7 +173,7 @@ def integration() -> int:
     if out.duplicated(["code_geo", "id_mesure", "periode"]).any() or attendues - ncpa:
         print(f"ERREUR : mesures d'intégration en double ou absentes pour NCPA {sorted(attendues - ncpa)}")
         return 1
-    out.to_csv(OUT / "epci_integration.csv", index=False, lineterminator="\n")
+    dater(OUT / META, ecrire_csv(OUT / "epci_integration.csv", out))
     couverture = out.groupby("id_mesure")["periode"].max()
     print(f"  epci_integration.csv  {len(out)} lignes ; dernier exercice : "
           + ", ".join(f"{m[5:]} {p}" for m, p in couverture.items()))
