@@ -1,7 +1,8 @@
 /* ==========================================================================
    Guide d'accueil
-   Fenêtre de présentation ouverte à chaque chargement, sauf si le visiteur a coché
-   « Ne plus afficher », et à tout moment par le bouton « Guide ».
+   Présentation affichée à chaque chargement, sauf si le visiteur a coché « Ne plus afficher » :
+   posée sous les douze chiffres quand le site s'ouvre sur la synthèse, en fenêtre quand il s'ouvre
+   sur un lien vers une autre page. Le bouton « Guide » la rouvre en fenêtre à tout moment.
    Chaque carte est un raccourci vers une page : le texte se modifie dans GUIDE ci-dessous.
    ========================================================================== */
 const GUIDE_CLE = 'observatoire-ncpa-guide';   // 'masque' : ne plus l'ouvrir au chargement ; toute autre valeur : l'ouvrir
@@ -19,22 +20,31 @@ const GUIDE = [
   {espace:'territoires', titre:'Parmi les territoires', sous:'NCPA comparée aux 1 255 EPCI de France',
    intro:'Les mêmes indicateurs INSEE, OFGL et ADEME, calculés de la même façon pour toutes les intercommunalités.',
    pages:[
-    {p:'tsynthese', ic:'synthese', t:'Synthèse', d:"Ce qui distingue NCPA, en quelques messages rédigés automatiquement à partir des données."},
-    {p:'situer', ic:'situer', t:'Se situer', d:'Rang et percentile de NCPA sur une cinquantaine d\'indicateurs, thème par thème.'},
-    {p:'jumeaux', ic:'jumeaux', t:'EPCI jumeaux', d:'Les dix intercommunalités au profil le plus proche ; des curseurs pondèrent chaque thème.'},
-    {p:'tduel', ic:'duel', t:'Duel', d:"NCPA face à n'importe quel EPCI de France, indicateur par indicateur."},
-    {p:'tcarte', ic:'carte', t:'Carte', d:"Les 1 255 EPCI colorés selon l'indicateur de votre choix ; un clic ouvre la fiche."},
-    {p:'trapport', ic:'rapport', t:'Rapport', d:'Composez un portrait de NCPA à imprimer en A4 ou à exporter en page web.'}
+    {p:'tsynthese', ic:'synthese', t:'Ce qui distingue NCPA', d:"Le profil d'ensemble, en quelques messages rédigés automatiquement à partir des données."},
+    {p:'tcarte', ic:'carte', t:'Carte des EPCI', d:"Les 1 255 EPCI colorés selon l'indicateur de votre choix ; un clic ouvre la fiche."}
   ]},
   {espace:'communes', titre:"De l'intérieur", sous:'Les 38 communes de NCPA',
    intro:"Les séries communales depuis 2010 : population, logement, construction, emploi, accueil touristique, revenus.",
    pages:[
-    {p:'synthese', ic:'synthese', t:'Synthèse', d:"Population permanente, capacité d'hébergement et poids de chaque commune."},
+    {p:'synthese', ic:'synthese', t:"Vue d'ensemble", d:"Population permanente, capacité d'hébergement et poids de chaque commune."},
     {p:'demo', ic:'themes', t:'Thématiques', d:'Six dossiers : démographie, logement, construction, emploi, capacité d\'accueil, revenus.'},
-    {p:'duel', ic:'duel', t:'Duel', d:'Deux communes côte à côte, situées par rapport aux 38 communes.'},
-    {p:'carte', ic:'carte', t:'Carte', d:'Les communes colorées selon un indicateur, année par année.'},
-    {p:'rapport', ic:'rapport', t:'Rapport', d:'Une comparaison des communes choisies, puis une fiche imprimable par commune.'},
-    {p:'donnees', ic:'donnees', t:'Données', d:'Toutes les valeurs, leurs sources et règles de calcul, exportables en CSV.'}
+    {p:'carte', ic:'carte', t:'Carte des communes', d:'Les communes colorées selon un indicateur, année par année.'}
+  ]},
+  {espace:'outils', titre:'Outils & méthode', sous:'pour approfondir et vérifier',
+   intro:'Les outils de comparaison, les données complètes et la façon dont les chiffres sont calculés.',
+   pages:[
+    {p:'situer', ic:'situer', t:'Se situer', d:'Rang et percentile de NCPA sur une cinquantaine d\'indicateurs, thème par thème.'},
+    {p:'jumeaux', ic:'jumeaux', t:'EPCI jumeaux', d:'Les dix intercommunalités au profil le plus proche ; des curseurs pondèrent chaque thème.'},
+    {p:'tduel', ic:'duel', t:"Duel d'EPCI", d:"NCPA face à n'importe quel EPCI de France, indicateur par indicateur."},
+    {p:'duel', ic:'duel', t:'Duel de communes', d:'Deux communes côte à côte, situées par rapport aux 38 communes.'},
+    {p:'donnees', ic:'donnees', t:'Données et couverture', d:'Toutes les valeurs communales, leurs sources et leurs lacunes, exportables en CSV.'},
+    {p:'tmethode', ic:'synthese', t:'Méthode des comparaisons', d:'Sources, calculs et limites des indicateurs comparés entre EPCI.'}
+  ]},
+  {espace:'rapports', titre:'Rapports', sous:'à imprimer ou à envoyer',
+   intro:'Des documents A4 composés à partir de cases à cocher, à imprimer ou à exporter en page web.',
+   pages:[
+    {p:'trapport', ic:'rapport', t:"L'intercommunalité", d:'Le portrait de NCPA : chiffres clés, communes agrégées, position parmi les EPCI.'},
+    {p:'rapport', ic:'rapport', t:'Les communes', d:'Une comparaison des communes choisies, puis une fiche imprimable par commune.'}
   ]}
 ];
 
@@ -47,7 +57,8 @@ function guideMemoire(v){
   return null;
 }
 
-function guideHTML(lienPartage){
+/* contexte : 'page' (posé sous la synthèse), 'lien' (ouvert sur une page demandée) ou 'fenetre' (bouton) */
+function guideHTML(contexte){
   const carte = x => `<button type="button" class="guide-carte" data-guide-p="${x.p}">
       <span class="t"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GUIDE_ICONES[x.ic]}</svg></span>${x.t}</span>
@@ -61,41 +72,46 @@ function guideHTML(lienPartage){
       <h2 id="guide-titre">Observatoire des EPCI</h2>
       <p>Des données publiques (INSEE, ADEME, OFGL, ministères) pour regarder le territoire sous deux angles :
         <b>parmi les intercommunalités françaises</b>, puis <b>de l'intérieur</b>, commune par commune.
-        Choisissez une page pour commencer ; les deux boutons en haut de l'écran passent d'un espace à l'autre.</p>
+        La <b>Synthèse</b> donne les douze chiffres à suivre ; chacun mène au détail. Les boutons en haut de l'écran passent d'une rubrique à l'autre.</p>
       <button type="button" class="guide-fermer" data-guide-fermer aria-label="Fermer le guide">×</button>
     </div>
     <div class="guide-corps">${espaces}
       <div class="guide-astuces">
-        <div><b>Un réglage pour tout l'espace</b>La barre grise sous les onglets (périmètre de comparaison, année) s'applique à toutes les pages concernées.</div>
-        <div><b>Partager une vue</b>« Copier le lien » donne l'adresse exacte de la page affichée, réglages compris.</div>
+        <div><b>Un réglage commun</b>La barre grise sous les onglets (périmètre de comparaison, année) s'applique à toutes les pages concernées.</div>
+        <div><b>Partager une vue</b>« Copier le lien », en haut de l'écran ou sur une carte de la synthèse, donne l'adresse exacte, réglages compris.</div>
         <div><b>D'où viennent les chiffres ?</b>Les pages <a href="#territoires/tmethode" data-guide-p="tmethode">Méthode</a> et
           <a href="#communes/donnees" data-guide-p="donnees">Données</a> détaillent sources, calculs et limites.</div>
       </div>
     </div>
     <div class="guide-pied">
-      ${lienPartage
-        ? '<button type="button" class="btn principal" data-guide-fermer>Continuer vers la page demandée</button>'
-        : '<button type="button" class="btn principal" data-guide-p="tsynthese">Commencer par la synthèse</button>'}
-      <button type="button" class="btn" data-guide-fermer>Explorer librement</button>
+      ${contexte==='page' ? '<button type="button" class="btn principal" data-guide-fermer>Fermer le guide</button>'
+        : `${contexte==='lien'
+          ? '<button type="button" class="btn principal" data-guide-fermer>Continuer vers la page demandée</button>'
+          : '<button type="button" class="btn principal" data-guide-p="accueil">Aller à la synthèse</button>'}
+      <button type="button" class="btn" data-guide-fermer>Explorer librement</button>`}
       <label><input type="checkbox" id="guide-masque"${masque?' checked':''}> Ne plus afficher ce guide à l'ouverture du site</label>
     </div>`;
 }
 
-function ouvreGuide(lienPartage){
+function ouvreGuide(contexte){
   const d = document.getElementById('guide');
-  if(!d || typeof d.showModal!=='function' || d.open) return;
-  fermeMenu();
-  d.innerHTML = guideHTML(lienPartage);
+  if(!d || typeof d.showModal!=='function') return;
+  if(d.open){ if(d.dataset.place!=='page') return; d.close() }   // posé dans la page : il repasse en fenêtre
+  fermeMenu(); libereTip();
+  d.innerHTML = guideHTML(contexte);
+  d.dataset.place = contexte;
+  /* « open » plutôt que show() : la page ne doit ni défiler ni perdre le focus au profit du guide */
+  if(contexte==='page'){ d.open = true; return }
   d.showModal();
   const premier = d.querySelector('.guide-pied .principal'); if(premier) premier.focus();
 }
 
 function initGuide(){
   const d = document.getElementById('guide'), b = document.getElementById('act-guide');
-  if(b) b.onclick = ()=>ouvreGuide(false);
+  if(b) b.onclick = ()=>ouvreGuide('fenetre');
   if(!d || typeof d.showModal!=='function') return;
   d.addEventListener('click', e=>{
-    if(e.target===d){ d.close(); return }   // clic sur le fond assombri
+    if(e.target===d){ if(d.dataset.place!=='page') d.close(); return }   // clic sur le fond assombri
     const cible = e.target.closest('[data-guide-p],[data-guide-fermer]'); if(!cible) return;
     e.preventDefault();
     d.close();
@@ -103,8 +119,7 @@ function initGuide(){
   });
   d.addEventListener('change', e=>{ if(e.target.id==='guide-masque') guideMemoire(e.target.checked ? 'masque' : 'visible') });
   if(guideMemoire()!=='masque'){
-    const h = typeof location!=='undefined' ? location.hash : '';
-    ouvreGuide(Boolean(h && h!=='#'));
+    ouvreGuide(PAGE==='accueil' ? 'page' : 'lien');
   }
 }
 initGuide();

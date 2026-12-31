@@ -184,17 +184,29 @@ function ajouteCouches(horsLigne){
     paint:{'circle-radius':['get','_r'], 'circle-color':C.rouge, 'circle-opacity':0.72,
            'circle-stroke-color':'#FFFFFF', 'circle-stroke-width':1.2}});
 
-  LMAP.on('mousemove', 'communes-aplat', e=>{
+  const communeSous = e => {
     /* un cercle peut déborder sur la commune voisine : il a la priorité au survol */
     const sousCercle = LMAP.getLayoutProperty('cercles','visibility')==='visible'
       && LMAP.queryRenderedFeatures(e.point, {layers:['cercles']})[0];
     const p = sousCercle
       ? (GEO.features.find(f=>f.properties._code===sousCercle.properties._code)||e.features[0]).properties
       : e.features[0].properties;
+    return {code:p._code, tip:p._tip || '<b>Commune non rattachée</b>'};
+  };
+  LMAP.on('mousemove', 'communes-aplat', e=>{
+    if(TIP_FIGE) return;
+    const p = communeSous(e);
     LMAP.getCanvas().style.cursor = 'pointer';
-    if(SURVOL !== p._code){ SURVOL = p._code; LMAP.setFilter('communes-survol', ['==',['get','_code'],p._code||'']) }
-    tipOn(e.originalEvent, p._tip || '<b>Commune non rattachée</b>');
+    if(SURVOL !== p.code){ SURVOL = p.code; LMAP.setFilter('communes-survol', ['==',['get','_code'],p.code||'']) }
+    tipOn(e.originalEvent, p.tip);
   });
+  /* toucher ou clic : la valeur reste affichée, sans survol */
+  LMAP.on('click', 'communes-aplat', e=>{
+    const p = communeSous(e);
+    LMAP.setFilter('communes-survol', ['==',['get','_code'],p.code||'']); SURVOL = p.code;
+    figeTip(e.originalEvent, p.tip);
+  });
+  LMAP.on('movestart', ()=>{ if(TIP_FIGE) libereTip() });
   LMAP.on('mouseleave', 'communes-aplat', ()=>{
     LMAP.getCanvas().style.cursor = ''; SURVOL = null;
     LMAP.setFilter('communes-survol', ['==',['get','_code'],'']); tipOff();
@@ -225,7 +237,7 @@ function basculeFond(){
 
 function dessineCarte(){
   if(!GEO || !CARTE_PRETE) return;
-  tipOff();
+  libereTip();
   const k = document.getElementById('map-ind').value, an = anCarte(k, CTX.annee);
   const stock = estStock(k);
   const t = vals(k,an).map(o=>o.v).sort((a,b)=>a-b);

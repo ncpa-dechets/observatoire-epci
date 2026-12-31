@@ -247,7 +247,11 @@ const themeDe = key => key.startsWith('D_') ? 'Indicateurs calculés'
    Infobulle
    ========================================================================== */
 const TIP = document.getElementById('tip');
+/* Figée par un toucher ou un clic, l'infobulle reste lisible sans survol ; elle se libère au
+   toucher suivant (même élément ou ailleurs), au défilement ou par Échap. */
+let TIP_FIGE = null;
 function tipOn(e, html){
+  if(TIP_FIGE) return;
   TIP.innerHTML = html; TIP.style.opacity = 1;
   const r = TIP.getBoundingClientRect();
   let x = e.clientX+14, y = e.clientY-10;
@@ -255,7 +259,32 @@ function tipOn(e, html){
   if(y+r.height>innerHeight-8) y = innerHeight-r.height-8;
   TIP.style.left = x+'px'; TIP.style.top = y+'px';
 }
-const tipOff = ()=>TIP.style.opacity = 0;
+const tipOff = ()=>{ if(!TIP_FIGE) TIP.style.opacity = 0 };
+function figeTip(e, html, cible){
+  TIP_FIGE = null; tipOn(e, html);
+  TIP_FIGE = cible || TIP; TIP.classList.add('fige');
+}
+function libereTip(){ TIP_FIGE = null; TIP.classList.remove('fige'); TIP.style.opacity = 0 }
+/* ce qu'il y a à lire sous le doigt : une infobulle du site ou, au toucher seulement, un titre
+   natif (attribut title, balise <title> d'un SVG), que le navigateur ne montre qu'à la souris */
+function infoSous(t, souris){
+  if(!t?.closest) return null;
+  const d = t.closest('[data-tip]'); if(d) return {el:d, html:d.getAttribute('data-tip')};
+  if(souris || t.closest('a,button,input,select,label,summary')) return null;
+  const n = t.closest('[title]'), s = n ? null : t.closest('g')?.querySelector(':scope > title');
+  const txt = n ? n.getAttribute('title') : s?.textContent;
+  return txt ? {el:n || s, html:txt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>')} : null;
+}
+let appui = null;
+addEventListener('pointerdown', e=>{ appui = {x:e.clientX, y:e.clientY} });
+addEventListener('pointerup', e=>{
+  const bouge = !appui || Math.hypot(e.clientX-appui.x, e.clientY-appui.y)>10; appui = null;
+  if(bouge || e.button>0) return;                 // glisser ou clic droit : rien à figer
+  const i = infoSous(e.target, e.pointerType==='mouse');
+  if(i && i.el!==TIP_FIGE) figeTip(e, i.html, i.el); else if(TIP_FIGE) libereTip();
+});
+addEventListener('keydown', e=>{ if(e.key==='Escape' && TIP_FIGE) libereTip() });
+addEventListener('scroll', ()=>{ if(TIP_FIGE) libereTip() }, {passive:true, capture:true});
 /* le texte de l'infobulle est aussi gardé en attribut : un rapport exporté en HTML
    le retrouve sans le moteur (voir rScriptExport) */
 function bindTip(el, html){

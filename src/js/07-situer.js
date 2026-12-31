@@ -32,6 +32,16 @@ function positionTexte(pct){
   return 'parmi les plus bas';
 }
 
+/* indicateur désigné par l'adresse (…/situer?ind=TX_RS) : sa ligne est surlignée et amenée à l'écran */
+let situerInd = null;
+function viseIndicateur(id){
+  const v = id && Object.hasOwn(EP_IDX, id) ? id : null;
+  if(v!==situerInd){ situerInd = v; FAIT.situer = 0 }
+}
+function montreIndicateur(){
+  if(situerInd) document.getElementById('situer-'+situerInd)?.scrollIntoView?.({block:'center', behavior:'instant'});
+}
+
 function pageSituer(){
   const host = document.getElementById('situer-corps');
   if(!EP){ host.innerHTML = '<p class="flag"><b>Base EPCI indisponible.</b> Lancer fetch_insee.py puis build_epci.py.</p>'; return }
@@ -51,7 +61,7 @@ function pageSituer(){
     lignes += `<tr class="theme-row"><td class="txt" colspan="6">${t}${themeNote(t)?`<small class="data-meta" style="max-width:none">${themeNote(t)}</small>`:''}</td></tr>`;
     EP_RATIOS.filter(r=>r.t===t).forEach(r=>{
       const st = epStats(r.id, membres), rg = epRang(r.id, EP_NCPA, membres);
-      lignes += `<tr><td class="txt" title="${r.l} (${r.per})">${r.c}<small class="data-meta">${r.u} · ${r.per}</small></td>
+      lignes += `<tr id="situer-${r.id}"${r.id===situerInd?' class="hi"':''}><td class="txt" title="${r.l} (${r.per})">${r.c}<small class="data-meta">${r.u} · ${r.per}</small></td>
         <td style="color:var(--rouge);font-weight:600">${epFmt(r.id, rg?.v)}</td>
         <td>${epFmt(r.id, st.med)}</td>
         <td>${rg ? `${rg.rang}<small class="muted"> / ${rg.n}</small>` : '–'}</td>

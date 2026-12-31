@@ -8,6 +8,16 @@ function kpi(lab, val, cap, opt){
     <div class="val">${val}${opt.unit?` <small>${opt.unit}</small>`:''}</div>
     <div class="cap">${cap||''}</div></div>`;
 }
+/* Phrase de conclusion en tête d'un bloc : rédigée à partir des valeurs affichées, jamais saisie.
+   Dès qu'une valeur manque, la phrase n'est pas écrite (« undefined » ou « – » n'y ont pas leur place). */
+function conclure(id, valeurs, phrase){
+  const p = document.getElementById('c'+id);
+  p.innerHTML = valeurs.every(v=>v!=null && !Number.isNaN(v)) ? phrase() : '';
+}
+const signe = (v, d) => (v>0 ? '+' : v<0 ? '−' : '')+fmt(Math.abs(v), d);
+const evol = (a, b) => signe((b-a)/Math.abs(a)*100, 1)+' %';
+const liste = noms => noms.length<2 ? noms.join('') : noms.slice(0,-1).join(', ')+' et '+noms[noms.length-1];
+const nCommunes = n => n===0 ? 'Aucune commune' : n===1 ? 'Une commune' : n+' communes';
 function tendance(a, b, inverse){
   if(a==null||b==null||a===0) return '<span class="flat">–</span>';
   const d = (b-a)/Math.abs(a)*100, cls = Math.abs(d)<0.5?'flat':((d>0)!==!!inverse?'up':'down');
@@ -29,7 +39,7 @@ function pageSynthese(){
   document.getElementById('ruban').innerHTML = `
     <div class="eyebrow">Une capacité théorique, une fréquentation à mesurer</div>
     <h3 style="margin-top:5px">Population permanente et capacité d'accueil, ${y}</h3>
-    <p class="kicker">Estimation : 5 lits par résidence secondaire, 2 par chambre d'hôtel et 3 par emplacement de camping. Ces conventions ne mesurent ni l'occupation effective, ni les visiteurs à la journée, ni la capacité des infrastructures.</p>
+    <p class="conclusion">${pointe==null ? '' : `Si tous les lits étaient occupés, le territoire compterait ${fmt(rap(pointe,pop,1),1)} fois sa population permanente.`}</p>
     <div class="rub-row">
       <div class="rub-lab"><b>Habitants permanents</b>recensement INSEE</div>
       <div class="rub-bar"><div class="rub-fill" style="width:100%">${seg(pop,C.rouge,'')}</div></div>
@@ -52,7 +62,8 @@ function pageSynthese(){
       <span><i style="background:${C.rouge}"></i>Habitants permanents</span>
       <span><i style="background:${C.vertF}"></i>Lits en résidences secondaires (${fmt(ln,0)})</span>
       <span><i style="background:${C.maree}"></i>Lits marchands (${fmt(lm,0)})</span>
-    </div>`;
+    </div>
+    <details class="methode"><summary>Méthode et limites</summary><p>Estimation : 5 lits par résidence secondaire, 2 par chambre d'hôtel et 3 par emplacement de camping. Ces conventions ne mesurent ni l'occupation effective, ni les visiteurs à la journée, ni la capacité des infrastructures.</p></details>`;
 
   /* --- KPI --- */
   const revenuAn=dernierRevenuEPCI();
@@ -77,6 +88,11 @@ function pageSynthese(){
   lineChart(document.getElementById('c-pop'),
     [{n:'Population municipale', v:ans.map(a=>E('I001',a)), c:C.rouge}],
     {x:ans, zero:false, amp:0.3, legend:false, u:'hab'});
+  conclure('c-pop', [E('I001',2010), pop], ()=>`${fmt(pop,0)} habitants en ${y}, soit ${evol(E('I001',2010),pop)} depuis 2010.`);
+  conclure('c-parc', [rs, log], ()=>`${fmt(rs/log*100,0)} % des logements sont des résidences secondaires en ${y}.`);
+  conclure('c-constr', [E('I053',2013), E('I053',2025)], phraseAutorisations);
+  const presses = vals('D_PRESS',y).sort((a,b)=>b.v-a.v).slice(0,3);
+  conclure('c-scat-synth', [presses[2]?.v], ()=>`Les communes où les lits sont les plus nombreux par habitant : ${liste(presses.map(o=>`${o.n} (${fmt(o.v,1)})`))}.`);
 
   /* --- parc --- */
   const anL = [2012,2017,2023];
@@ -227,6 +243,15 @@ function pageDemo(){
     kpi('Écart entre communes', fmt(t[0].v,1)+' à '+fmt(t[t.length-1].v,1),
         `${t[0].n} · ${t[t.length-1].n}`, {unit:'%/an'});
 
+  conclure('c-demo-epci', [pop10, pop23], ()=>{
+    const v = EP ? epV(EP_NCPA,'TCAM_POP') : null, m = v==null ? null : faceMediane('TCAM_POP','france');
+    return `L'EPCI compte ${fmt(pop23,0)} habitants en 2023, soit ${evol(pop10,pop23)} depuis 2010.` + (!m || v<=0 ? '' :
+      ` NCPA gagne des habitants ${selonSens(m,'plus vite que','moins vite que','à peu près au même rythme que')} la médiane des EPCI de France (${epFmt('TCAM_POP',v)} par an contre ${epFmt('TCAM_POP',m.med)}, ${EP_RATIO('TCAM_POP').per}).`) });
+  const croit = t.filter(o=>o.v>0).length, tv = E('D_TVAM',2023);
+  conclure('c-demo-tvam', [t[0]?.v], ()=>`${nCommunes(croit)} sur ${t.length} ${croit>1?'gagnent':'gagne'} des habitants. ${t[0].n} progresse le plus vite, ${t[t.length-1].n} a l'évolution la plus basse.`);
+  const rapides = t.filter(o=>o.v>tv).length;
+  conclure('c-demo-small', [tv], ()=>`${nCommunes(rapides)} sur ${t.length} ${rapides>1?'progressent':'progresse'} plus vite que l'ensemble de l'EPCI.`);
+
   const base = E('I001',2010);
   lineChart(document.getElementById('c-demo-epci'), [
     {n:'Indice base 100 en 2010', v:ans.map(a=>E('I001',a)/base*100, ), c:C.rouge}
@@ -238,6 +263,8 @@ function pageDemo(){
   const gains = COM.map(c=>({c, n:NOM(c), v:(g('I001',c,2023)||0)-(g('I001',c,2010)||0)}))
                    .sort((a,b)=>b.v-a.v);
   barRank(document.getElementById('c-demo-gain'), gains, {u:'hab', d:0, rowH:16});
+  const tete = gains.slice(0,3);
+  conclure('c-demo-gain', [pop10, pop23], ()=>`Les plus fortes hausses : ${liste(tete.map(o=>`${o.n} (${signe(o.v,0)})`))}. L'EPCI dans son ensemble : ${signe(pop23-pop10,0)} habitants.`);
 
   smallMultiples(document.getElementById('c-demo-small'), ans);
   blocPyramide();
@@ -267,7 +294,7 @@ function blocPyramide(){
   if(!PYR.t || !PYR.t[PYR.ncpa]){
     host.innerHTML = '<p class="note">Données de pyramide des âges non disponibles dans cette version.</p>';
     document.getElementById('pyr-ctrls').style.display = 'none';
-    ['pyr-kpi','pyr-note','pyr-sous-titre'].forEach(id=>document.getElementById(id).innerHTML='');
+    ['pyr-kpi','pyr-note','pyr-sous-titre','cc-demo-pyramide'].forEach(id=>document.getElementById(id).innerHTML='');
     return;
   }
   if(!choix.options.length){
@@ -292,13 +319,18 @@ function blocPyramide(){
         (r&&r.iv!=null ? ` · ${refNom} : ${fmt(r.iv,0)}` : ''));
 
   pyramide(host, p, r, refNom);
+  conclure('c-demo-pyramide', [p.vieux, r&&r.vieux], ()=>{
+    const e = p.vieux-r.vieux;
+    return `Les 65 ans ou plus représentent ${fmt(p.vieux,1)} % de la population ${estEpci?"de l'EPCI":'de la commune ('+nom+')'}, ${
+      Math.abs(e)<1 ? 'une part proche de' : e>0 ? 'davantage que' : 'moins que'} ${estEpci?'la moyenne française':"l'ensemble de l'EPCI"} (${fmt(r.vieux,1)} %).` +
+      (p.tot<500 ? ' Effectifs très faibles : à lire avec prudence.' : '') });
 
   document.getElementById('pyr-note').innerHTML =
     (p.tot < 500 ? `<b>${NOM(code)} compte moins de 500 habitants :</b> chaque tranche ne regroupe que quelques personnes, `
       + `et un écart au contour ${refNom} peut tenir à une seule famille. ` : '') +
     `Effectifs estimés par l'INSEE à partir du recensement ${PYR.periode} (tableau POP1), arrondis à l'unité. `+
     `Le contour noir donne la répartition ${estEpci ? 'de la France entière' : "de l'ensemble de l'EPCI"}, ramenée à la même population. `+
-    `L'âge médian partage la population en deux moitiés égales. Survolez une tranche pour lire ses effectifs.`;
+    `L'âge médian partage la population en deux moitiés égales. Survolez ou touchez une tranche pour lire ses effectifs.`;
 }
 
 function pyramide(host, p, r, refNom, rowH = 17){
@@ -429,6 +461,18 @@ function pageLogement(){
     kpi('Logements vacants', fmt(E('D_TXVAC',y),1), fmt(E('I042',y),0)+' logements', {unit:'%'}) +
     kpi('Communes à majorité secondaire', vals('D_TXRS',y).filter(o=>o.v>50).length+' / 38', 'plus de 50 % du parc', {accent:1});
 
+  const rs0=E('D_TXRS',2012), rs1=E('D_TXRS',y), maj=vals('D_TXRS',y).sort((a,b)=>b.v-a.v), nMaj=maj.filter(o=>o.v>50).length;
+  conclure('c-log-stack', [rs0,rs1], ()=>`Les résidences secondaires représentent ${fmt(rs1,1)} % des logements en ${y}, contre ${fmt(rs0,1)} % en 2012.`);
+  const ma=[2012,y].map(a=>E('I375',a)), ap=[2012,y].map(a=>E('I376',a));
+  conclure('c-log-type', [...ma,...ap,E('I039',y)], ()=>`Les maisons forment ${fmt(ma[1]/E('I039',y)*100,0)} % du parc en ${y}. Depuis 2012 : ${evol(...ma)} pour les maisons, ${evol(...ap)} pour les appartements.`);
+  conclure('c-log-rs', [maj[0]?.v], ()=>`Dans ${nCommunes(nMaj).toLowerCase()} sur ${maj.length}, plus de la moitié des logements sont des résidences secondaires. La part la plus élevée : ${maj[0].n} (${fmt(maj[0].v,0)} %).`);
+  const vac=vals('D_TXVAC',y).sort((a,b)=>b.v-a.v);
+  conclure('c-log-vac', [E('D_TXVAC',y),vac[0]?.v], ()=>`${fmt(E('D_TXVAC',y),1)} % des logements de l'EPCI sont vacants. La part la plus élevée : ${vac[0].n} (${fmt(vac[0].v,1)} %).`);
+  /* vacance de l'ensemble des communes à majorité secondaire, puis des autres (effectifs additionnés) */
+  const taux = f => { const l=maj.filter(f); return rap(som(...l.map(o=>g('I042',o.c,y))), som(...l.map(o=>g('I039',o.c,y))), 100) };
+  const vM=taux(o=>o.v>50), vA=taux(o=>o.v<=50);
+  conclure('c-log-scat', [vM,vA], ()=>`${Math.abs(vM-vA)<0.5?'Pas nettement':vM>vA?'Plutôt oui':'Plutôt non'} : ${fmt(vM,1)} % de logements vacants là où les résidences secondaires sont majoritaires, ${fmt(vA,1)} % dans les autres communes.`);
+
   stackChart(document.getElementById('c-log-stack'), anL, [
     {n:'Résidences principales', v:anL.map(a=>E('I040',a)), c:C.rouge},
     {n:'Résidences secondaires', v:anL.map(a=>E('I041',a)), c:C.vertF},
@@ -467,6 +511,14 @@ function pageConstruction(){
     kpi('Cumul 2013–2024', fmt(som(...range(2013,2024).map(y=>E('I053',y))),0),
         'logements autorisés sur 12 ans');
 
+  const dernier = k => [...ans].reverse().find(a=>E(k,a)!=null), premier = k => ans.find(a=>E(k,a)!=null);
+  conclure('c-cst-serie', [E('I053',der)], phraseAutorisations);
+  conclure('c-cst-taux', [E('D_REAL',der)], ()=>`En ${der}, ${fmt(E('D_REAL',der),0)} logements ont été commencés pour 100 autorisés la même année.`);
+  const col='I055::part_collectif_hors_residence', aC=dernier(col);
+  conclure('c-cst-mix', [aC,E(col,aC),E(col,aC-1)], ()=>`En ${aC}, les immeubles collectifs représentent ${fmt(E(col,aC),0)} % des logements autorisés, contre ${fmt(E(col,aC-1),0)} % en ${aC-1}.`);
+  const su='I056::autorises', a0=premier(su), a1=dernier(su);
+  conclure('c-cst-surf', [E(su,a0),E(su,a1)], ()=>`Un logement autorisé en ${a1} mesure ${fmt(E(su,a1),0)} m² en moyenne, contre ${fmt(E(su,a0),0)} m² en ${a0}.`);
+
   lineChart(document.getElementById('c-cst-serie'), [
     {n:'Autorisés', v:ans.map(a=>E('I053',a)), c:C.rouge},
     {n:'Commencés', v:ans.map(a=>E('I054',a)), c:C.maree},
@@ -493,6 +545,7 @@ function pageConstruction(){
     return {c, n:NOM(c), v:n?s/n:null};
   }).filter(o=>o.v!=null).sort((a,b)=>b.v-a.v);
   barRank(document.getElementById('c-cst-com'), moy, {u:'log./1000 hab', d:1, c:C.rouge});
+  conclure('c-cst-com', [moy[2]?.v], ()=>`En tête : ${liste(moy.slice(0,3).map(o=>`${o.n} (${fmt(o.v,1)})`))}, en logements autorisés par an pour 1 000 habitants.`);
 }
 
 /* ==========================================================================
@@ -506,6 +559,15 @@ function pageEmploi(){
     kpi('Actifs occupés résidants', fmt(E('I380',y),0), 'habitants qui travaillent') +
     kpi("Concentration d'emploi", fmt(E('I096',y),0), 'emplois pour 100 actifs résidants', {accent:1}) +
     kpi('Taux de chômage', fmt(E('I097',y),1), 'au sens du recensement, 2023', {unit:'%'});
+
+  const ch=[2012,y].map(a=>E('I097',a)), te=[2012,y].map(a=>E('I093',a));
+  conclure('c-emp-serie', [...ch,...te], ()=>`${ch[1]<ch[0]?'Oui':'Non'} : le taux de chômage passe de ${fmt(ch[0],1)} % en 2012 à ${fmt(ch[1],1)} % en ${y} ; le taux d'emploi, de ${fmt(te[0],1)} % à ${fmt(te[1],1)} %.`);
+  conclure('c-emp-eff', [E('I095',y),E('I380',y),E('I096',y)], ()=>`${E('I096',y)<100?'Non':'Oui'} : ${fmt(E('I095',y),0)} emplois sur place pour ${fmt(E('I380',y),0)} habitants qui travaillent, soit ${fmt(E('I096',y),0)} pour 100.`);
+  const conc=vals('I096',y).sort((a,b)=>b.v-a.v), pole=conc.filter(o=>o.v>100);
+  conclure('c-emp-conc', [conc[0]?.v], ()=>`${nCommunes(pole.length)} sur ${conc.length} ${pole.length>1?'comptent':'compte'} plus d'emplois que d'habitants qui travaillent${pole.length ? `${pole.length>4?', dont':' :'} ${liste(pole.slice(0,pole.length>4?3:4).map(o=>o.n))}` : ''}.`);
+  const extremes = (k, quoi) => { const l=vals(k,y).sort((a,b)=>b.v-a.v), e=E(k,y);
+    conclure({I097:'c-emp-cho',I383:'c-emp-tp'}[k], [l[0]?.v,e], ()=>`${quoi} est de ${fmt(e,1)} % dans l'EPCI. Le plus élevé : ${l[0].n} (${fmt(l[0].v,1)} %) ; le plus bas : ${l[l.length-1].n} (${fmt(l[l.length-1].v,1)} %). Dans une petite commune, quelques personnes suffisent à faire varier ce taux.`) };
+  extremes('I097','Le taux de chômage'); extremes('I383','Le taux de temps partiel');
 
   lineChart(document.getElementById('c-emp-serie'), [
     {n:"Taux d'activité", v:anL.map(a=>E('I092',a)), c:C.maree},
@@ -546,6 +608,16 @@ function pageTourisme(){
     kpi('Lits marchands', fmt(lm,0), fmt(rap(lm,som(lm,ln),100),0)+' % de la capacité théorique') +
     kpi('Emplacements de camping', fmt(E('I387',y),0), fmt(E('I386',y),0)+' campings recensés') +
     kpi("Chambres d'hôtel", fmt(E('I385',y),0), fmt(E('I384',y),0)+' hôtels recensés');
+
+  const aT=[...ans].reverse().find(a=>E('D_LITSM',a)!=null), l0=E('D_LITSM',ans[0]), l1=E('D_LITSM',aT);
+  conclure('c-tour-stack', [l0,l1], ()=>`${l1>l0?'Oui':'Non'} : ${fmt(l1,0)} lits marchands en ${aT}, soit ${evol(l0,l1)} depuis ${ans[0]}.`);
+  const et=k=>[E(k,ans[0]),E(k,aT)], ho=et('I384'), ca=et('I386');
+  conclure('c-tour-etab', [...ho,...ca], ()=>`De ${ans[0]} à ${aT}, le territoire passe de ${fmt(ho[0],0)} à ${fmt(ho[1],0)} hôtels et de ${fmt(ca[0],0)} à ${fmt(ca[1],0)} campings.`);
+  const cap=vals('D_LITS',y).sort((a,b)=>b.v-a.v), capT=som(lm,ln), cap3=cap.slice(0,3);
+  conclure('c-tour-com', [capT,cap3[2]?.v], ()=>`${liste(cap3.map(o=>o.n))} réunissent ${fmt(som(...cap3.map(o=>o.v))/capT*100,0)} % des lits du territoire.`);
+  const pr=vals('D_PRESS',y), plus=pr.filter(o=>o.v>1).length;
+  conclure('c-tour-press', [E('D_PRESS',y)], ()=>`${nCommunes(plus)} sur ${pr.length} ${plus>1?'comptent':'compte'} plus de lits que d'habitants. Pour l'EPCI : ${fmt(E('D_PRESS',y),1)} lits par habitant.`);
+  conclure('c-tour-mix', [capT,ln], ()=>`Les résidences secondaires fournissent ${fmt(ln/capT*100,0)} % des lits de l'EPCI, l'hébergement marchand ${fmt(lm/capT*100,0)} %.`);
 
   stackChart(document.getElementById('c-tour-stack'), ans, [
     {n:'Camping (× 3)', v:ans.map(a=>mult(E('I387',a),3)), c:C.vertF},
@@ -613,7 +685,11 @@ function pageRevenus(){
         'historique 2021 · communes documentées ≈', {unit:'%', accent:1}) +
     kpi('Ménages imposés', fmt(E('I079',2021),1), 'historique 2021 · communes documentées ≈', {unit:'%'});
 
-  const ans = range(2012,2021);
+  const ans = range(2012,2021), r0=E('I073',2012), r1=E('I073',2021);
+  conclure('c-rev-serie', [r0,r1], ()=>`En moyenne, les revenus médians des communes passent d'environ ${fmt(r0,0)} € en 2012 à ${fmt(r1,0)} € en 2021. Ce n'est pas le revenu médian de l'EPCI.`);
+  const pens=E('I078::part_pensions_retraites_rentes',2021), act=E('I078::part_revenus_activite',2021);
+  conclure('c-rev-comp', [pens,act], ()=>`Les revenus d'activité représentent environ ${fmt(act,0)} % du revenu disponible, les pensions et retraites ${fmt(pens,0)} %.`);
+  conclure('c-rev-com', [med[0]?.v], ()=>`Parmi les ${med.length} communes renseignées, le niveau de vie médian va de ${fmt(med[med.length-1].v,0)} € (${med[med.length-1].n}) à ${fmt(med[0].v,0)} € (${med[0].n}).`);
   lineChart(document.getElementById('c-rev-serie'), [
     {n:'Moyenne des médianes communales ≈', v:ans.map(a=>E('I073',a)), c:C.rouge},
     {n:'Commune la plus élevée', v:ans.map(a=>{const t=vals('I073',a); return t.length?Math.max(...t.map(o=>o.v)):null}), c:C.maree, dash:'4 3'},

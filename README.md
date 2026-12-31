@@ -1,18 +1,20 @@
 # Observatoire EPCI — Normandie-Cabourg-Pays d'Auge
 
-Observatoire en deux espaces, choisis en haut de page ; chaque espace a sa ligne d'onglets et,
-dessous, une barre de réglages commune à ses pages (périmètre de comparaison d'un côté, année
-de l'autre) :
+Le site s'ouvre sur une **Synthèse** et se parcourt en cinq rubriques ; sous les onglets, une barre de
+réglages est commune aux pages concernées (périmètre de comparaison ou année) :
 
-- **Parmi les territoires** (ouverture du site) : NCPA comparée aux 1 255 EPCI de France sur
-  52 indicateurs et 10 thèmes (démographie, logement, économie, rayonnement, tourisme, revenus,
-  finances, intégration, déchets, service déchets) — synthèse comparative imprimable, *Se situer*, *EPCI jumeaux*,
-  *Duel avec un EPCI*, *Carte des EPCI*, *Rapport* (portrait imprimable de l'intercommunalité), méthode. La page *Déchets* (organisation du service et
-  production par flux) est retirée du menu mais reste joignable à l'adresse `#territoires/tdechets`.
-- **De l'intérieur** : les 38 communes — démographie, logement, construction, emploi, capacité
-  d'accueil touristique, revenus, duel de deux communes, carte, *Rapport* (portrait imprimable des
-  communes cochées, thèmes au choix), et une page *Données* qui réunit l'atlas des communes
-  (tableau complet, export CSV) et la méthode.
+- **Synthèse** (`#synthese`) : douze indicateurs de pilotage rangés par question (démographie, pression
+  touristique, construction, emploi, revenus, finances, déchets). Chaque carte donne la valeur, l'évolution,
+  la place dans le périmètre, la date d'extraction, un lien vers le détail et un bouton « Copier le lien ».
+- **Parmi les territoires** : NCPA comparée aux 1 255 EPCI de France sur 52 indicateurs et 10 thèmes —
+  *Ce qui distingue NCPA* et *Carte des EPCI*. La page *Déchets* (organisation du service et production
+  par flux) est retirée du menu mais reste joignable à l'adresse `#territoires/tdechets`.
+- **De l'intérieur** : les 38 communes — vue d'ensemble, six thématiques (démographie, logement, construction,
+  emploi, capacité d'accueil touristique, revenus), carte. Chaque bloc commence par une phrase de conclusion ;
+  la méthode est repliée sous « Méthode et limites » (dépliée automatiquement à l'impression).
+- **Outils & méthode** : *Se situer*, *EPCI jumeaux*, *Duel d'EPCI*, *Duel de communes*, *Données et
+  couverture* (atlas des communes, export CSV, couverture, règles d'agrégation), *Méthode des comparaisons*.
+- **Rapports** : portrait imprimable de l'intercommunalité, portrait imprimable des communes cochées.
 
 Les deux pages *Rapport* composent un document A4 à partir de cases à cocher (thèmes, communes,
 graphiques, numéros de page). L'aperçu est paginé feuille par feuille et correspond exactement à
@@ -21,8 +23,9 @@ par le navigateur (pas de date, d'adresse ni de titre d'onglet) : la page d'impr
 nulle et chaque feuille porte ses propres marges.
 
 Chaque page a une adresse propre, réglages compris (`#territoires/jumeaux?perim=ca`,
-`#territoires/tduel/<SIREN>`, `#communes/carte?annee=2015`…), que le bouton « Copier le lien »
-place dans le presse-papiers. Un lien sans réglage désigne le réglage par défaut. Une ressource partagée
+`#territoires/tduel/<SIREN>`, `#territoires/situer?ind=TX_RS`, `#communes/carte?annee=2015`…), que le bouton « Copier le lien »
+place dans le presse-papiers. L'adresse garde l'espace d'origine de la page (`territoires` ou `communes`), même
+quand le menu la range ailleurs : les liens déjà diffusés restent valables. Un lien sans réglage désigne le réglage par défaut. Une ressource partagée
 pour éclairer les décisions, construite à partir de sources ouvertes et documentée pour
 que chaque chiffre puisse être retracé jusqu'à son origine.
 
@@ -132,6 +135,10 @@ n'avance pas quand une mise à jour mensuelle retrouve des données identiques.
 
 ## Conventions de restitution
 
+- **Phrases de conclusion.** Elles sont rédigées par le code à partir des valeurs affichées, jamais saisies :
+  elles changent avec les données et le périmètre, et disparaissent si une valeur manque.
+- **Synthèse.** Une évolution n'est affichée que si la même grandeur existe à deux millésimes comparables ;
+  sinon la carte dit pourquoi elle manque.
 - **Absence ≠ zéro.** Une somme intercommunale exige les 38 valeurs. Les calculs de capacité
   exigent toutes leurs composantes. Les approximations sur une couverture partielle sont signalées.
 - **Report limité aux stocks du recensement.** Le dernier millésime de la série peut être

@@ -216,6 +216,49 @@ td.bande svg{display:inline-block; width:260px; height:30px}
 .chip.loin{background:#FFF1E6; border-color:#EBCDB0}
 table.jumeaux td{vertical-align:middle}
 
+/* ---------- phrase de conclusion et méthode repliée ---------- */
+.conclusion{font-size:15px; line-height:1.45; margin:5px 0 12px; max-width:95ch; text-wrap:pretty}
+.conclusion:empty{display:none}
+.methode{margin-top:10px; font-size:13px; color:var(--ardoise)}
+.methode summary{cursor:pointer; width:max-content; max-width:100%; font-size:12.5px; padding:3px 0; color:var(--maree)}
+.methode summary:hover{text-decoration:underline}
+.methode summary:focus-visible{outline:2px solid var(--maree); outline-offset:2px; border-radius:3px}
+.methode > p,.methode > .note{margin:6px 0 0; max-width:120ch; text-wrap:pretty; font-size:13px}
+.methode > .flag{margin:10px 0 0; color:var(--encre)}
+
+/* ---------- synthèse : douze chiffres ---------- */
+#p-accueil .page-head{margin-bottom:12px; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 18px}
+#p-accueil .page-head h2{font-size:23px; margin:0}
+#p-accueil .page-head p.lede{margin:0}
+/* titre, phrase et cartes : trois rangées partagées, pour que les cartes s'alignent d'un bloc à l'autre */
+.cle-grille{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0 20px}
+.cle-bloc{display:grid; grid-row:span 3; grid-template-rows:subgrid; row-gap:0; min-width:0; margin-bottom:18px}
+.cle-tete{display:flex; flex-wrap:wrap; align-items:baseline; gap:0 12px}
+.cle-bloc.large{grid-column:span 2}
+.cle-bloc h3{font-size:16px}
+.cle-bloc .conclusion{font-size:14px; margin:2px 0 8px}
+.cle-cartes{display:grid; grid-template-columns:minmax(0,1fr); gap:10px}
+.cle-bloc.large .cle-cartes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cle{display:flex; flex-direction:column; background:var(--craie); border:1px solid var(--trait); border-radius:10px;
+  padding:9px 14px 6px; box-shadow:var(--ombre); font-size:12.5px; line-height:1.38; color:var(--ardoise)}
+.cle h4{margin:0; font-size:13.5px; font-weight:600; color:var(--encre)}
+.cle h4 small,.cle-val small{font-size:12px; font-weight:400; color:var(--ardoise); letter-spacing:0}
+.cle-val{font-size:27px; font-weight:600; line-height:1.15; letter-spacing:-.02em; color:var(--encre); margin:1px 0}
+.cle-tend b{color:var(--encre)}
+.cle-pos{margin-top:5px}
+.cle-piste{display:block; position:relative; height:9px; margin-bottom:4px;
+  background:linear-gradient(var(--trait),var(--trait)) center/100% 3px no-repeat, linear-gradient(var(--ardoise),var(--ardoise)) center/1.5px 9px no-repeat}
+.cle-piste i{position:absolute; top:0; width:9px; height:9px; margin-left:-4.5px; border-radius:50%; background:var(--rouge)}
+.cle-date{margin-top:2px; font-size:11.5px}
+.cle-actions{display:flex; flex-wrap:wrap; gap:2px 12px; align-items:center; margin-top:auto; padding-top:3px}
+.cle-actions a,.cle-actions button{font:inherit; font-size:12.5px; padding:4px 0; color:var(--maree)}
+.cle-actions a:first-child{font-weight:600}
+.cle-actions button{margin-left:auto; background:none; border:0; cursor:pointer; text-decoration:underline}
+.cle-actions a:focus-visible{outline:2px solid var(--maree); outline-offset:1px}
+@media(max-width:1200px){.cle-grille{grid-template-columns:repeat(2,minmax(0,1fr))} .cle-bloc{grid-column:span 2}}
+@media(max-width:560px){.cle-bloc.large .cle-cartes{grid-template-columns:minmax(0,1fr)} .cle-actions a,.cle-actions button{padding:9px 0}}
+@media print{.cle-actions{display:none} .cle{box-shadow:none; break-inside:avoid}}
+
 /* ---------- synthèse comparative ---------- */
 .message{display:flex; gap:14px; padding:11px 0; border-bottom:1px solid var(--trait); align-items:baseline}
 .message:last-child{border-bottom:0}
@@ -381,7 +424,7 @@ svg.profil .profil-zone,svg.profil .profil-axe{font-size:11.5px; fill:var(--ardo
   .carte-cadre{grid-template-columns:1fr; height:auto}
   .carte-zone{height:68vh; min-height:380px}
   .carte-panneau{border-left:0; border-top:1px solid var(--trait)}
-  .carte-aide{display:none}
+  .carte-aide{left:52px; font-size:10.5px}
   .encarts{bottom:56px; gap:4px; flex-wrap:nowrap}
   .encart svg{width:40px; height:30px}
   .encart span{font-size:9.5px}
@@ -402,17 +445,21 @@ svg{display:block; width:100%; height:auto; overflow:visible}
 .tip{position:fixed; pointer-events:none; background:var(--encre); color:#fff; font-size:12.5px;
   padding:6px 9px; border-radius:6px; opacity:0; transition:opacity .12s; z-index:9999; max-width:280px}
 .tip b{color:var(--vert)}
+.tip.fige{outline:2px solid var(--vert)}
 #map{height:600px; border-radius:8px; border:1px solid var(--trait)}
 .drop{border:2px dashed var(--trait); border-radius:10px; padding:26px; text-align:center; color:var(--ardoise); background:var(--craie)}
 .drop.over{border-color:var(--rouge); background:var(--rouge-clair)}
 .hm-cell{stroke:#fff; stroke-width:1}
+/* cinq rubriques : elles passent sous le nom du site avant de le bousculer */
+@media(max-width:1180px){ .entete-1{flex-wrap:wrap; gap:8px 14px} .espaces{order:3} }
 @media(max-width:900px){
   .entete{position:static}
   .contexte .info{display:none}
   .entete-1{flex-wrap:wrap; gap:8px 14px; padding:8px 14px 6px}
   .marque span{display:none}
   .espaces{order:3; width:100%}
-  .espaces button{flex:1; padding:6px 8px; font-size:13.5px}
+  .espaces{flex-wrap:wrap}
+  .espaces button{flex:1 1 auto; padding:8px 8px; font-size:13.5px}
   .onglets,.contexte{padding-left:14px; padding-right:14px}
   .onglets button{padding:9px 9px 8px; font-size:13.5px}
   .contexte .src{display:none}
@@ -426,6 +473,8 @@ svg{display:block; width:100%; height:auto; overflow:visible}
 .guide{width:min(1040px, calc(100vw - 32px)); max-height:calc(100vh - 32px); padding:0; border:1px solid var(--trait);
   border-radius:14px; background:var(--sable); color:var(--encre); box-shadow:0 24px 60px rgba(27,33,31,.28); overflow:hidden}
 .guide[open]{display:flex; flex-direction:column; animation:guide-in .22s ease}
+/* à l'ouverture du site, le guide est posé dans la page, sous les douze chiffres : il ne les masque pas */
+.guide[data-place=page]{position:static; width:auto; max-width:none; max-height:none; margin:28px 0 0; box-shadow:none; animation:none}
 .guide::backdrop{background:rgba(27,33,31,.5); backdrop-filter:blur(2px)}
 @keyframes guide-in{from{opacity:0; transform:translateY(10px) scale(.99)}to{opacity:1; transform:none}}
 .guide-tete{position:relative; padding:22px 56px 16px 28px; background:var(--craie); border-top:4px solid var(--maree);
@@ -441,6 +490,7 @@ svg{display:block; width:100%; height:auto; overflow:visible}
 .guide-espace > p{margin:0 0 10px; font-size:13px; color:var(--ardoise)}
 .guide-espace.territoires{--g-acc:var(--maree); --g-clair:var(--maree-clair)}
 .guide-espace.communes{--g-acc:var(--rouge); --g-clair:var(--rouge-clair)}
+.guide-espace.outils,.guide-espace.rapports{--g-acc:var(--encre); --g-clair:var(--sable)}
 .guide-cartes{display:grid; grid-template-columns:1fr 1fr; gap:8px}
 .guide-carte{display:flex; flex-direction:column; gap:3px; text-align:left; font:inherit; color:inherit; cursor:pointer;
   background:var(--craie); border:1px solid var(--trait); border-radius:10px; padding:11px 12px 10px;
@@ -480,9 +530,12 @@ svg{display:block; width:100%; height:auto; overflow:visible}
 <header class="entete">
   <div class="entete-1">
     <div class="marque"><b>Observatoire des EPCI</b><span>Normandie-Cabourg-Pays d'Auge</span></div>
-    <div class="espaces" id="espaces" role="tablist" aria-label="Espaces du site">
-      <button data-espace="territoires" role="tab" title="NCPA comparée aux 1 255 EPCI de France">Parmi les territoires</button>
-      <button data-espace="communes" role="tab" title="Les 38 communes de NCPA">De l'intérieur</button>
+    <div class="espaces" id="espaces" role="tablist" aria-label="Rubriques du site">
+      <button data-rubrique="synthese" role="tab" title="Les douze chiffres de pilotage de NCPA">Synthèse</button>
+      <button data-rubrique="territoires" role="tab" title="NCPA comparée aux 1 255 EPCI de France">Parmi les territoires</button>
+      <button data-rubrique="communes" role="tab" title="Les 38 communes de NCPA">De l'intérieur</button>
+      <button data-rubrique="outils" role="tab" title="Outils de comparaison, données, couverture et méthode">Outils &amp; méthode</button>
+      <button data-rubrique="rapports" role="tab" title="Documents A4 à composer et à imprimer">Rapports</button>
     </div>
     <div class="actions">
       <button id="act-guide" title="Revoir la présentation des pages de l'Observatoire">Guide</button>
@@ -491,20 +544,13 @@ svg{display:block; width:100%; height:auto; overflow:visible}
     </div>
   </div>
   <nav class="onglets" id="nav" aria-label="Pages">
-    <div class="nav-espace" data-espace="territoires" role="tablist">
-      <button data-p="tsynthese" role="tab">Synthèse</button>
-      <span class="sep" aria-hidden="true"></span>
-      <button data-p="situer" role="tab">Se situer</button>
-      <button data-p="jumeaux" role="tab">EPCI jumeaux</button>
-      <button data-p="tduel" role="tab">Duel</button>
+    <div class="nav-espace" data-rubrique="territoires" role="tablist">
+      <button data-p="tsynthese" role="tab">Ce qui distingue NCPA</button>
       <!-- Page Déchets retirée du menu (déc. 2026) : toujours joignable par l'adresse #territoires/tdechets -->
-      <button data-p="tcarte" role="tab">Carte</button>
-      <span class="sep" aria-hidden="true"></span>
-      <button data-p="trapport" role="tab">Rapport</button>
-      <button data-p="tmethode" role="tab" class="droite">Méthode</button>
+      <button data-p="tcarte" role="tab">Carte des EPCI</button>
     </div>
-    <div class="nav-espace" data-espace="communes" role="tablist">
-      <button data-p="synthese" role="tab">Synthèse</button>
+    <div class="nav-espace" data-rubrique="communes" role="tablist">
+      <button data-p="synthese" role="tab">Vue d'ensemble</button>
       <span class="sep" aria-hidden="true"></span>
       <div class="deroulant">
         <button class="deroul-btn" id="theme-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="theme-menu">Thématiques<span class="cour" id="theme-cour"></span> ▾</button>
@@ -517,11 +563,20 @@ svg{display:block; width:100%; height:auto; overflow:visible}
           <button data-p="revenus" role="menuitem">Revenus</button>
         </div>
       </div>
-      <button data-p="duel" role="tab">Duel</button>
-      <button data-p="carte" role="tab">Carte</button>
+      <button data-p="carte" role="tab">Carte des communes</button>
+    </div>
+    <div class="nav-espace" data-rubrique="outils" role="tablist">
+      <button data-p="situer" role="tab">Se situer</button>
+      <button data-p="jumeaux" role="tab">EPCI jumeaux</button>
+      <button data-p="tduel" role="tab">Duel d'EPCI</button>
+      <button data-p="duel" role="tab">Duel de communes</button>
       <span class="sep" aria-hidden="true"></span>
-      <button data-p="rapport" role="tab">Rapport</button>
-      <button data-p="donnees" role="tab" class="droite">Données</button>
+      <button data-p="donnees" role="tab">Données et couverture</button>
+      <button data-p="tmethode" role="tab">Méthode des comparaisons</button>
+    </div>
+    <div class="nav-espace" data-rubrique="rapports" role="tablist">
+      <button data-p="trapport" role="tab">L'intercommunalité</button>
+      <button data-p="rapport" role="tab">Les communes</button>
     </div>
   </nav>
   <div class="contexte" id="contexte" aria-label="Réglages de la page"></div>
@@ -529,125 +584,131 @@ svg{display:block; width:100%; height:auto; overflow:visible}
 
 <main class="main">
 
-<!-- ======================= SYNTHÈSE ======================= -->
+<!-- ======================= SYNTHÈSE : PAGE D'OUVERTURE ======================= -->
+<section class="page" id="p-accueil">
+  <div class="page-head"><h2>NCPA en douze chiffres</h2>
+  <p class="lede">Chaque carte donne la valeur, son évolution et la place de NCPA dans le périmètre choisi ci-dessus. Un rang élevé n'est ni bon ni mauvais.</p></div>
+  <div class="cle-grille" id="ac-corps"></div>
+</section>
+
+<!-- ======================= VUE D'ENSEMBLE DES COMMUNES ======================= -->
 <section class="page" id="p-synthese">
   <div class="page-head">
     <div class="eyebrow">Lecture d'ensemble</div>
     <h2>Population permanente et capacité d'hébergement théorique</h2>
-    <p class="lede">Le tourisme peut accroître les besoins saisonniers. La capacité d'hébergement donne un ordre de grandeur, à distinguer de la fréquentation réelle et du dimensionnement des services. Les ratios par habitant permanent restent utiles ; leur interprétation dépend de l'usage étudié.</p>
+    <details class="methode"><summary>Méthode et limites</summary><p>Le tourisme peut accroître les besoins saisonniers. La capacité d'hébergement donne un ordre de grandeur, à distinguer de la fréquentation réelle et du dimensionnement des services. Les ratios par habitant permanent restent utiles ; leur interprétation dépend de l'usage étudié.</p></details>
   </div>
   <div class="ruban" id="ruban"></div>
   <div class="grid g4" id="kpi-synth" style="margin-bottom:16px"></div>
   <div class="grid g2">
-    <div class="card"><h3>Population municipale <span class="sub">EPCI, 2010–2023</span></h3><div id="c-pop"></div></div>
-    <div class="card"><h3>Parc de logements <span class="sub">résidences principales / secondaires / vacants</span></h3><div id="c-parc"></div></div>
+    <div class="card"><h3>Combien d'habitants à l'année <span class="sub">population municipale, EPCI, 2010–2023</span></h3><p class="conclusion" id="cc-pop"></p><div id="c-pop"></div></div>
+    <div class="card"><h3>De quoi se compose le parc de logements <span class="sub">résidences principales / secondaires / vacants</span></h3><p class="conclusion" id="cc-parc"></p><div id="c-parc"></div></div>
   </div>
   <div class="grid g2">
-    <div class="card"><h3>Ce que le territoire construit <span class="sub">logements autorisés et commencés, par an</span></h3><div id="c-constr"></div><p class="note">Autorisations : 2013–2025. Mises en chantier : 2013–2024 ; aucune valeur n'est reportée sur 2025.</p></div>
-    <div class="card"><h3>Où se concentre la pression <span class="sub">part de résidences secondaires × lits par habitant, 2023</span></h3><div id="c-scat-synth"></div></div>
+    <div class="card"><h3>Ce que le territoire construit <span class="sub">logements autorisés et commencés, par an</span></h3><p class="conclusion" id="cc-constr"></p><div id="c-constr"></div><details class="methode"><summary>Méthode et limites</summary><p class="note">Autorisations : 2013–2025. Mises en chantier : 2013–2024 ; aucune valeur n'est reportée sur 2025.</p></details></div>
+    <div class="card"><h3>Où se concentre la pression touristique <span class="sub">part de résidences secondaires × lits par habitant, 2023</span></h3><p class="conclusion" id="cc-scat-synth"></p><div id="c-scat-synth"></div></div>
   </div>
-  <div class="card"><h3>Poids des communes <span class="sub">qui pèse quoi dans l'EPCI ? part de chaque commune, 2023</span></h3><div id="c-poids"></div>
-  <p class="note">Chaque barre représente 100 % du total de l'EPCI, découpé commune par commune, de la plus grosse à la plus petite. Survolez une commune pour la retrouver dans les quatre barres, cliquez pour la garder en surbrillance.</p></div>
+  <div class="card"><h3>Quelles communes pèsent le plus dans l'EPCI <span class="sub">part de chaque commune, 2023</span></h3><div id="c-poids"></div>
+  <details class="methode"><summary>Méthode et limites</summary><p class="note">Chaque barre représente 100 % du total de l'EPCI, découpé commune par commune, de la plus grosse à la plus petite. Survolez une commune pour la retrouver dans les quatre barres ; cliquez ou touchez pour la garder en surbrillance.</p></details></div>
 </section>
 
 <!-- ======================= DÉMOGRAPHIE ======================= -->
 <section class="page" id="p-demo">
   <div class="page-head"><div class="eyebrow">Thématique 1</div><h2>Démographie</h2>
-  <p class="lede">Population municipale annuelle 2010–2023 (recensement INSEE), disponible pour les 38 communes sans interruption. C'est la série la plus complète du classeur.</p></div>
+  <details class="methode"><summary>Méthode et limites</summary><p>Population municipale annuelle 2010–2023 (recensement INSEE), disponible pour les 38 communes sans interruption. C'est la série la plus complète du classeur.</p></details></div>
   <div class="grid g4" id="kpi-demo" style="margin-bottom:16px"></div>
-  <div class="card"><h3>Trajectoire de l'EPCI <span class="sub">indice base 100 en 2010, et effectif</span></h3><div id="c-demo-epci"></div></div>
-  <div class="card"><h3>Pyramide des âges <span class="sub" id="pyr-sous-titre"></span></h3>
+  <div class="card"><h3>Comment évolue la population de l'EPCI <span class="sub">indice base 100 en 2010, et effectif</span></h3><p class="conclusion" id="cc-demo-epci"></p><div id="c-demo-epci"></div></div>
+  <div class="card"><h3>Quel âge ont les habitants <span class="sub" id="pyr-sous-titre"></span></h3><p class="conclusion" id="cc-demo-pyramide"></p>
     <div class="ctrls" id="pyr-ctrls" style="margin-bottom:12px"><div class="field"><label for="pyr-choix">Territoire</label><select id="pyr-choix"></select></div></div>
     <div class="grid g4" id="pyr-kpi" style="margin-bottom:12px"></div>
     <div id="c-demo-pyramide"></div>
-    <p class="note" id="pyr-note"></p></div>
+    <details class="methode"><summary>Méthode et limites</summary><p class="note" id="pyr-note"></p></details></div>
   <div class="grid g2">
-    <div class="card"><h3>Croissance annuelle moyenne 2010–2023 <span class="sub">%/an, par commune</span></h3><div id="c-demo-tvam"></div></div>
-    <div class="card"><h3>Contribution à la croissance <span class="sub">habitants gagnés ou perdus depuis 2010</span></h3><div id="c-demo-gain"></div></div>
+    <div class="card"><h3>Quelles communes grandissent, lesquelles reculent <span class="sub">croissance annuelle moyenne 2010–2023, %/an</span></h3><p class="conclusion" id="cc-demo-tvam"></p><div id="c-demo-tvam"></div></div>
+    <div class="card"><h3>Où se fait la croissance de l'EPCI <span class="sub">contribution de chaque commune : habitants gagnés ou perdus depuis 2010</span></h3><p class="conclusion" id="cc-demo-gain"></p><div id="c-demo-gain"></div></div>
   </div>
-  <div class="card"><h3>38 trajectoires <span class="sub">population de chaque commune de 2010 à 2023, de la plus forte croissance à la plus forte baisse</span></h3><div id="c-demo-small"></div>
-  <p class="note">Chaque vignette part du niveau de 2010 (trait gris) : la courbe bleue monte quand la commune gagne des habitants, la courbe dorée descend quand elle en perd. Le trait rouge fin rappelle l'évolution de l'EPCI. Toutes les vignettes ont la même échelle et se comparent directement. En pointillé, les communes de moins de 300 habitants : leurs fortes variations relèvent souvent de l'aléa statistique plus que d'une vraie dynamique. Survolez une vignette pour le détail.</p></div>
+  <div class="card"><h3>Comment chaque commune a évolué <span class="sub">population de chaque commune de 2010 à 2023, de la plus forte croissance à la plus forte baisse</span></h3><p class="conclusion" id="cc-demo-small"></p><div id="c-demo-small"></div>
+  <details class="methode"><summary>Méthode et limites</summary><p class="note">Chaque vignette part du niveau de 2010 (trait gris) : la courbe bleue monte quand la commune gagne des habitants, la courbe dorée descend quand elle en perd. Le trait rouge fin rappelle l'évolution de l'EPCI. Toutes les vignettes ont la même échelle et se comparent directement. En pointillé, les communes de moins de 300 habitants : leurs fortes variations relèvent souvent de l'aléa statistique plus que d'une vraie dynamique. Survolez ou touchez une vignette pour le détail.</p></details></div>
 </section>
 
 <!-- ======================= LOGEMENT ======================= -->
 <section class="page" id="p-logement">
   <div class="page-head"><div class="eyebrow">Thématique 2</div><h2>Parc de logements</h2>
-  <p class="lede">Trois millésimes du recensement (2012, 2017, 2023). Le parc est le socle du calcul de capacité d'accueil : chaque résidence secondaire vaut environ cinq lits touristiques.</p></div>
+  <details class="methode"><summary>Méthode et limites</summary><p>Trois millésimes du recensement (2012, 2017, 2023). Le parc est le socle du calcul de capacité d'accueil : chaque résidence secondaire vaut environ cinq lits touristiques.</p></details></div>
   <div class="grid g4" id="kpi-log" style="margin-bottom:16px"></div>
   <div class="grid g2">
-    <div class="card"><h3>Composition du parc <span class="sub">EPCI, en nombre de logements</span></h3><div id="c-log-stack"></div></div>
-    <div class="card"><h3>Maisons et appartements <span class="sub">EPCI</span></h3><div id="c-log-type"></div></div>
+    <div class="card"><h3>La place des résidences secondaires dans le parc <span class="sub">composition du parc, EPCI, en nombre de logements</span></h3><p class="conclusion" id="cc-log-stack"></p><div id="c-log-stack"></div></div>
+    <div class="card"><h3>Plutôt des maisons ou des appartements <span class="sub">type de logement, EPCI</span></h3><p class="conclusion" id="cc-log-type"></p><div id="c-log-type"></div></div>
   </div>
-  <div class="card"><h3>Part des résidences secondaires par commune <span class="sub">2023</span></h3><div id="c-log-rs"></div>
-  <p class="note">Le seuil de 50 % marque le basculement : au-delà, le logement occupé à l'année devient minoritaire dans la commune.</p></div>
+  <div class="card"><h3>Où les résidences secondaires sont majoritaires <span class="sub">part des résidences secondaires par commune, 2023</span></h3><p class="conclusion" id="cc-log-rs"></p><div id="c-log-rs"></div>
+  <details class="methode"><summary>Méthode et limites</summary><p class="note">Le seuil de 50 % marque le basculement : au-delà, le logement occupé à l'année devient minoritaire dans la commune.</p></details></div>
   <div class="grid g2">
-    <div class="card"><h3>Vacance <span class="sub">part des logements vacants, 2023</span></h3><div id="c-log-vac"></div></div>
-    <div class="card"><h3>Résidences secondaires et vacance <span class="sub">deux tensions distinctes</span></h3><div id="c-log-scat"></div></div>
+    <div class="card"><h3>Où les logements restent vides <span class="sub">part des logements vacants, 2023</span></h3><p class="conclusion" id="cc-log-vac"></p><div id="c-log-vac"></div></div>
+    <div class="card"><h3>Beaucoup de résidences secondaires, beaucoup de logements vides ? <span class="sub">résidences secondaires × vacance, par commune, 2023</span></h3><p class="conclusion" id="cc-log-scat"></p><div id="c-log-scat"></div></div>
   </div>
 </section>
 
 <!-- ======================= CONSTRUCTION ======================= -->
 <section class="page" id="p-construction">
   <div class="page-head"><div class="eyebrow">Thématique 3</div><h2>Construction neuve</h2>
-  <p class="lede">Sitadel2 : autorisations 2013–2025, mises en chantier 2013–2024. Un chantier ouvert une année correspond souvent à un permis accordé les années précédentes : comparer chantiers et autorisations d'une même année donne une tendance, pas la part des permis réellement réalisés. Une année sans donnée reste vide : elle n'est jamais complétée par une estimation.</p></div>
+  <details class="methode"><summary>Méthode et limites</summary><p>Sitadel2 : autorisations 2013–2025, mises en chantier 2013–2024. Un chantier ouvert une année correspond souvent à un permis accordé les années précédentes : comparer chantiers et autorisations d'une même année donne une tendance, pas la part des permis réellement réalisés. Une année sans donnée reste vide : elle n'est jamais complétée par une estimation.</p></details></div>
   <div class="grid g4" id="kpi-constr" style="margin-bottom:16px"></div>
   <div class="grid g2">
-    <div class="card"><h3>Autorisés, commencés, permis déposés <span class="sub">EPCI, par an</span></h3><div id="c-cst-serie"></div></div>
-    <div class="card"><h3>Rapport entre flux annuels <span class="sub">commencés ÷ autorisés</span></h3><div id="c-cst-taux"></div><p class="note">Ce rapport peut dépasser 100 % : une année peut voir démarrer des chantiers autorisés les années précédentes. Il ne suit pas le devenir d'un même lot de permis.</p></div>
+    <div class="card"><h3>Construit-on plus ou moins qu'avant ? <span class="sub">logements autorisés, commencés et permis déposés, EPCI, par an</span></h3><p class="conclusion" id="cc-cst-serie"></p><div id="c-cst-serie"></div></div>
+    <div class="card"><h3>Les chantiers suivent-ils les autorisations ? <span class="sub">rapport entre flux annuels : commencés ÷ autorisés</span></h3><p class="conclusion" id="cc-cst-taux"></p><div id="c-cst-taux"></div><details class="methode"><summary>Méthode et limites</summary><p class="note">Ce rapport peut dépasser 100 % : une année peut voir démarrer des chantiers autorisés les années précédentes. Il ne suit pas le devenir d'un même lot de permis.</p></details></div>
   </div>
   <div class="grid g2">
-    <div class="card"><h3>Individuel, collectif, résidence <span class="sub">part des logements autorisés, EPCI</span></h3><div id="c-cst-mix"></div></div>
-    <div class="card"><h3>Surface moyenne des logements neufs <span class="sub">m², EPCI</span></h3><div id="c-cst-surf"></div></div>
+    <div class="card"><h3>Des maisons ou des immeubles <span class="sub">part des logements autorisés, EPCI</span></h3><p class="conclusion" id="cc-cst-mix"></p><div id="c-cst-mix"></div></div>
+    <div class="card"><h3>La taille des logements neufs <span class="sub">surface moyenne, m², EPCI</span></h3><p class="conclusion" id="cc-cst-surf"></p><div id="c-cst-surf"></div></div>
   </div>
-  <div class="card"><h3>Effort de construction par commune <span class="sub">logements autorisés pour 1 000 habitants, moyenne 2019–2025</span></h3><div id="c-cst-com"></div>
-  <p class="note">Moyenne des ratios de chaque année. Faute de recensement plus récent, la population 2023 sert de base pour 2024 et 2025. Les autorisations, elles, ne sont jamais estimées : une année manquante reste manquante.</p></div>
+  <div class="card"><h3>Quelles communes construisent le plus pour leur taille <span class="sub">logements autorisés pour 1 000 habitants, moyenne 2019–2025</span></h3><p class="conclusion" id="cc-cst-com"></p><div id="c-cst-com"></div>
+  <details class="methode"><summary>Méthode et limites</summary><p class="note">Moyenne des ratios de chaque année. Faute de recensement plus récent, la population 2023 sert de base pour 2024 et 2025. Les autorisations, elles, ne sont jamais estimées : une année manquante reste manquante.</p></details></div>
 </section>
 
 <!-- ======================= EMPLOI ======================= -->
 <section class="page" id="p-emploi">
   <div class="page-head"><div class="eyebrow">Thématique 4</div><h2>Emploi &amp; activité</h2>
-  <p class="lede">Recensement, millésimes 2012, 2017 et 2023. Les principaux taux de l'EPCI sont recalculés : on additionne d'abord les effectifs des communes (actifs, chômeurs…), puis on calcule le taux, plutôt que de faire la moyenne des taux communaux.</p></div>
+  <details class="methode"><summary>Méthode et limites</summary><p>Recensement, millésimes 2012, 2017 et 2023. Les principaux taux de l'EPCI sont recalculés : on additionne d'abord les effectifs des communes (actifs, chômeurs…), puis on calcule le taux, plutôt que de faire la moyenne des taux communaux.</p></details></div>
   <div class="grid g4" id="kpi-emp" style="margin-bottom:16px"></div>
   <div class="grid g2">
-    <div class="card"><h3>Activité, emploi, chômage <span class="sub">EPCI, en %</span></h3><div id="c-emp-serie"></div></div>
-    <div class="card"><h3>Emplois locaux et actifs occupés <span class="sub">EPCI, en effectifs</span></h3><div id="c-emp-eff"></div></div>
+    <div class="card"><h3>Le chômage recule-t-il ? <span class="sub">taux d'activité, d'emploi et de chômage, EPCI, en %</span></h3><p class="conclusion" id="cc-emp-serie"></p><div id="c-emp-serie"></div></div>
+    <div class="card"><h3>Assez d'emplois pour les actifs du territoire ? <span class="sub">emplois locaux et actifs occupés, EPCI, en effectifs</span></h3><p class="conclusion" id="cc-emp-eff"></p><div id="c-emp-eff"></div></div>
   </div>
-  <div class="card"><h3>Indicateur de concentration d'emploi <span class="sub">emplois locaux pour 100 actifs occupés résidants, 2023</span></h3><div id="c-emp-conc"></div>
-  <p class="note">Au-dessus de 100, la commune accueille plus d'emplois qu'elle n'héberge d'actifs : elle attire des navetteurs. En dessous, elle en exporte.</p></div>
+  <div class="card"><h3>Quelles communes attirent des travailleurs <span class="sub">emplois locaux pour 100 actifs occupés résidants, 2023</span></h3><p class="conclusion" id="cc-emp-conc"></p><div id="c-emp-conc"></div>
+  <details class="methode"><summary>Méthode et limites</summary><p class="note">Au-dessus de 100, la commune accueille plus d'emplois qu'elle n'héberge d'actifs : elle attire des navetteurs. En dessous, elle en exporte.</p></details></div>
   <div class="grid g2">
-    <div class="card"><h3>Taux de chômage par commune <span class="sub">au sens du recensement, 2023</span></h3><div id="c-emp-cho"></div></div>
-    <div class="card"><h3>Temps partiel <span class="sub">part parmi les salariés au lieu de travail, 2023</span></h3><div id="c-emp-tp"></div></div>
+    <div class="card"><h3>Où le chômage est le plus élevé <span class="sub">taux de chômage au sens du recensement, 2023</span></h3><p class="conclusion" id="cc-emp-cho"></p><div id="c-emp-cho"></div></div>
+    <div class="card"><h3>Où le temps partiel est le plus répandu <span class="sub">part parmi les salariés au lieu de travail, 2023</span></h3><p class="conclusion" id="cc-emp-tp"></p><div id="c-emp-tp"></div></div>
   </div>
 </section>
 
 <!-- ======================= TOURISME ======================= -->
 <section class="page" id="p-tourisme">
   <div class="page-head"><div class="eyebrow">Thématique 5</div><h2>Capacité d'accueil</h2>
-  <p class="lede">Offre d'hébergement marchand 2015–2026. Les conversions en lits et les résidences secondaires permettent d'estimer une capacité théorique, sans mesurer la fréquentation réelle. Les comparaisons de capacité totale utilisent les données de 2023.</p></div>
-  <div class="flag" id="flag-tour"></div>
+  <details class="methode"><summary>Méthode et limites</summary><p>Offre d'hébergement marchand 2015–2026. Les conversions en lits et les résidences secondaires permettent d'estimer une capacité théorique, sans mesurer la fréquentation réelle. Les comparaisons de capacité totale utilisent les données de 2023.</p><div class="flag" id="flag-tour"></div></details></div>
   <div class="grid g4" id="kpi-tour" style="margin-bottom:16px"></div>
   <div class="grid g2">
-    <div class="card"><h3>Lits marchands par type <span class="sub">EPCI, 2015–2026</span></h3><div id="c-tour-stack"></div></div>
-    <div class="card"><h3>Établissements <span class="sub">hôtels, campings, autres hébergements collectifs</span></h3><div id="c-tour-etab"></div></div>
+    <div class="card"><h3>L'offre de lits marchands progresse-t-elle ? <span class="sub">lits marchands par type, EPCI, 2015–2026</span></h3><p class="conclusion" id="cc-tour-stack"></p><div id="c-tour-stack"></div></div>
+    <div class="card"><h3>Combien d'hôtels et de campings <span class="sub">nombre d'établissements, EPCI</span></h3><p class="conclusion" id="cc-tour-etab"></p><div id="c-tour-etab"></div></div>
   </div>
-  <div class="card"><h3>Capacité totale par commune <span class="sub">lits marchands + non marchands, 2023</span></h3><div id="c-tour-com"></div></div>
+  <div class="card"><h3>Où se concentre la capacité d'accueil <span class="sub">capacité totale par commune : lits marchands + non marchands, 2023</span></h3><p class="conclusion" id="cc-tour-com"></p><div id="c-tour-com"></div></div>
   <div class="grid g2">
-    <div class="card"><h3>Indice de pression <span class="sub">lits d'accueil par habitant permanent, 2023</span></h3><div id="c-tour-press"></div></div>
-    <div class="card"><h3>Marchand ou diffus ? <span class="sub">structure de la capacité, 10 premières communes</span></h3><div id="c-tour-mix"></div></div>
+    <div class="card"><h3>Où les lits sont plus nombreux que les habitants <span class="sub">indice de pression : lits d'accueil par habitant permanent, 2023</span></h3><p class="conclusion" id="cc-tour-press"></p><div id="c-tour-press"></div></div>
+    <div class="card"><h3>Des lits surtout en résidences secondaires ou marchands ? <span class="sub">structure de la capacité, 10 premières communes</span></h3><p class="conclusion" id="cc-tour-mix"></p><div id="c-tour-mix"></div></div>
   </div>
 </section>
 
 <!-- ======================= REVENUS ======================= -->
 <section class="page" id="p-revenus">
   <div class="page-head"><div class="eyebrow">Thématique 6</div><h2>Revenus &amp; cohésion sociale</h2>
-  <p class="lede">Deux sources de l'INSEE, présentées séparément parce que leurs chiffres ne se raccordent pas : les indicateurs publiés pour l'EPCI, et l'historique communal 2012–2021 (Filosofi). Les petites communes n'ont pas toujours de chiffre publié : les moyennes ne portent alors que sur les communes renseignées.</p></div>
-  <div class="flag" id="flag-rev"></div>
+  <p class="lede">Deux séries à ne pas raccorder : l'historique communal 2012–2021 et les valeurs publiées pour l'EPCI.</p>
+  <details class="methode"><summary>Méthode et limites</summary><p>Deux sources de l'INSEE, présentées séparément parce que leurs chiffres ne se raccordent pas : les indicateurs publiés pour l'EPCI, et l'historique communal 2012–2021 (Filosofi). Les petites communes n'ont pas toujours de chiffre publié : les moyennes ne portent alors que sur les communes renseignées.</p><div class="flag" id="flag-rev"></div></details></div>
   <div class="grid g4" id="kpi-rev" style="margin-bottom:16px"></div>
   <div class="grid g2">
-    <div class="card"><h3>Historique des médianes communales <span class="sub">2012–2021 · €/an par unité de consommation</span></h3><div id="c-rev-serie"></div><p class="note">Cette courbe est une approximation : la moyenne des revenus médians des communes, chacune pesant selon sa population. Elle ne porte que sur les communes renseignées, qui ne sont pas toujours les mêmes d'une année à l'autre, et ne remplace pas le revenu médian de l'EPCI.</p></div>
-    <div class="card"><h3>Composition du revenu disponible <span class="sub">communes documentées, 2021</span></h3><div id="c-rev-comp"></div></div>
+    <div class="card"><h3>Comment les revenus ont évolué jusqu'en 2021 <span class="sub">médianes communales 2012–2021 · €/an par unité de consommation</span></h3><p class="conclusion" id="cc-rev-serie"></p><div id="c-rev-serie"></div><details class="methode"><summary>Méthode et limites</summary><p class="note">Cette courbe est une approximation : la moyenne des revenus médians des communes, chacune pesant selon sa population. Elle ne porte que sur les communes renseignées, qui ne sont pas toujours les mêmes d'une année à l'autre, et ne remplace pas le revenu médian de l'EPCI.</p></details></div>
+    <div class="card"><h3>De quoi vivent les ménages <span class="sub">composition du revenu disponible, communes documentées, 2021</span></h3><p class="conclusion" id="cc-rev-comp"></p><div id="c-rev-comp"></div></div>
   </div>
-  <div class="card"><h3>Écart à la moyenne pondérée des médianes communales ≈ <span class="sub">2021 · €/an par unité de consommation</span></h3><div id="c-rev-com"></div></div>
+  <div class="card"><h3>Quelles communes ont les revenus les plus élevés <span class="sub">écart à la moyenne pondérée des médianes communales ≈ · 2021 · €/an par unité de consommation</span></h3><p class="conclusion" id="cc-rev-com"></p><div id="c-rev-com"></div></div>
 </section>
 
 <!-- ======================= DUEL ======================= -->
@@ -730,7 +791,7 @@ svg{display:block; width:100%; height:auto; overflow:visible}
     <div class="carte-zone">
       <div id="emap"></div>
       <div class="encarts" id="tc-encarts" aria-label="Outre-mer"></div>
-      <div class="carte-aide">Molette : zoom · Glisser : déplacer · Clic : choisir un EPCI</div>
+      <div class="carte-aide">Molette de la souris / pincer pour zoomer · glisser pour déplacer · cliquer ou toucher pour choisir un EPCI</div>
     </div>
     <aside class="carte-panneau" aria-label="Réglages et fiche de la carte">
       <div>
@@ -807,7 +868,7 @@ svg{display:block; width:100%; height:auto; overflow:visible}
       <div class="field"><label>&nbsp;</label><button class="btn" id="atlas-csv">Exporter en CSV</button></div>
     </div>
     <div class="tbl-wrap"><table id="atlas"><thead></thead><tbody></tbody></table></div>
-  <p class="note">L'écart affiché au survol se rapporte à la médiane des communes renseignées. Le tiret signale une donnée manquante, pas un zéro. Pour les chiffres du recensement (population, logements…), une valeur manquante peut être reprise d'un autre millésime, dont l'année est alors indiquée. Les flux annuels (constructions…) et les revenus ne sont jamais complétés ainsi. Les calculs qui combinent plusieurs années les affichent toutes. Le CSV exporte les 38 communes et l'EPCI, une ligne par valeur, avec année, statut et source.</p></div>
+  <p class="note">L'écart affiché au survol ou au toucher se rapporte à la médiane des communes renseignées. Le tiret signale une donnée manquante, pas un zéro. Pour les chiffres du recensement (population, logements…), une valeur manquante peut être reprise d'un autre millésime, dont l'année est alors indiquée. Les flux annuels (constructions…) et les revenus ne sont jamais complétés ainsi. Les calculs qui combinent plusieurs années les affichent toutes. Le CSV exporte les 38 communes et l'EPCI, une ligne par valeur, avec année, statut et source.</p></div>
   <div class="card"><h3>Couverture des données <span class="sub">chaque case = un indicateur une année, colorée selon le nombre de communes renseignées</span></h3><div id="c-heat"></div>
   <div class="legend"><span><i style="background:#EDEAE3"></i>aucune</span><span><i style="background:#C6D2C4"></i>partielle</span><span><i style="background:#7C8560"></i>les 38 communes</span></div></div>
   <div class="grid g2">
@@ -838,12 +899,13 @@ svg{display:block; width:100%; height:auto; overflow:visible}
   </div>
 </section>
 
+<!-- guide : rempli par src/js/10-guide.js ; posé ici sous la synthèse à l'ouverture, fenêtre par le bouton « Guide » -->
+<dialog class="guide" id="guide" aria-labelledby="guide-titre"></dialog>
+
 <footer class="pied"><span id="data-counts"></span><br>Les années d'observation sont distinctes de la date de construction du site. <span id="build-info"></span></footer>
 </main>
 </div>
 <div class="tip" id="tip"></div>
-<!-- guide d'accueil : contenu rempli par src/js/10-guide.js -->
-<dialog class="guide" id="guide" aria-labelledby="guide-titre"></dialog>
 
 <!-- @@SCRIPTS@@ -->
 </body>

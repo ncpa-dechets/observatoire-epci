@@ -52,7 +52,8 @@ function app(mutator=()=>{}, opts={}){
   if(pyr) vm.runInContext(`const PYRAMIDE=${JSON.stringify(pyr)};`,context);
   vm.runInContext(modules.join('\n'),context);
   const navigue=hash=>{context.location={hash};ecouteurs.filter(([type])=>type==='hashchange').forEach(([,f])=>f())};
-  return {run:code=>vm.runInContext(code,context),node,navigue};
+  const emet=(type,e)=>ecouteurs.filter(([x])=>x===type).forEach(([,f])=>f(e));
+  return {run:code=>vm.runInContext(code,context),node,navigue,emet};
 }
 function close(actual,expected){assert.ok(Math.abs(actual-expected)<0.001,`${actual} != ${expected}`)}
 
@@ -406,7 +407,7 @@ test('les onglets inter-EPCI se rendent sans NaN ni Infinity',()=>{
 /* --- deux espaces, synthèse comparative, duel, carte ------------------------ */
 test('deux espaces : chaque page appartient à un seul espace, adresse lue et réécrite',()=>{
   const a=app();
-  assert.equal(a.run('PAGE'),'tsynthese');
+  assert.equal(a.run('PAGE'),'accueil');          // la synthèse est la page d'ouverture
   const pages=a.run('Object.values(ESPACES).flat()');
   assert.equal(new Set(pages).size,pages.length);
   assert.equal(a.run('Object.keys(RENDU).filter(p=>!espaceDe(p)).length'),0);
@@ -760,7 +761,7 @@ test('duel : un nom choisi dans la liste change l’EPCI affiché',()=>{
 
 test('adresse : une adresse abîmée ouvre quand même une page',()=>{
   for(const [hash,page] of [['#territoires/situer?perim=%','situer'],['#territoires/tduel/constructor','tduel'],
-    ['#territoires/tduel/200065563','tduel'],['#constructor','tsynthese'],['#%','tsynthese']]){
+    ['#territoires/tduel/200065563','tduel'],['#constructor','accueil'],['#%','accueil']]){
     const a=app(undefined,{hash});
     assert.equal(a.run('PAGE'),page,hash);
     if(page==='tduel') assert.equal(a.run('duelSiren'),a.run('DUEL_DEFAUT'),hash);
@@ -836,4 +837,139 @@ test('guide : case cochée, il ne s’ouvre plus seul mais le bouton Guide le ro
 
 test('guide : un visiteur de l’ancienne version, qui l’avait seulement fermé, le revoit',()=>{
   assert.equal(app(undefined,{memoire:new Map([['observatoire-ncpa-guide','vu']])}).node('guide').open,true);
+});
+
+/* --- synthèse d'ouverture, rubriques, phrases de conclusion, toucher -------------- */
+const cartes=h=>h.split('<article ').slice(1).map(c=>({id:c.match(/data-cle="([^"]+)"/)[1], h:c.split('</article>')[0]}));
+const horsBalises=h=>h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+
+test('synthèse : douze cartes complètes, chacune avec un lien vers le détail et une copie du lien',()=>{
+  const a=app();
+  assert.ok(html.includes('id="p-accueil"') && html.includes('id="ac-corps"'));
+  const h=a.node('ac-corps').innerHTML, c=cartes(h);
+  assert.equal(c.length,12); assert.equal(new Set(c.map(x=>x.id)).size,12);
+  assert.ok(!/NaN|Infinity|undefined|null/.test(h));
+  for(const t of ['Démographie','Pression touristique','Construction','Emploi','Revenus','Finances','Déchets']) assert.ok(h.includes(t),t);
+  for(const {id,h:x} of c){
+    for(const k of ['cle-val','cle-tend','cle-pos','cle-date','cle-actions']) assert.ok(x.includes(`class="${k}"`),`${id} ${k}`);
+    assert.doesNotMatch(x,/cle-val">–/,id);
+    assert.match(x,/Voir le détail<\/a>/,id);
+    assert.equal(x.match(/data-lien="([^"]+)"/)[1], x.match(/<a href="([^"]+)"/)[1], id);
+  }
+});
+
+test('synthèse : valeurs, rangs et médianes sont ceux de « Se situer », pour chaque périmètre',()=>{
+  const a=app();
+  for(const {id:p} of epci.perimetres){
+    a.run(`changePerimetre('${p}')`);
+    for(const {id,h} of cartes(a.node('ac-corps').innerHTML)){
+      if(id==='AUTORISES'){
+        assert.equal(a.run('AUT_AN'),2025); assert.ok(h.includes(`<div class="cle-val">${a.run("fmt(E('I053',2025),0)")} <`));
+        assert.match(h,/Pas de position/); assert.match(h,/non consignée/); continue;
+      }
+      const [v,rang,med,ext]=a.run(`[epFmt('${id}',epV(EP_NCPA,'${id}')), rangTexte(epRang('${id}',EP_NCPA,epMembres('${p}'))),
+        epFmt('${id}',epStats('${id}',epMembres('${p}')).med), epSource('${id}').extraction]`);
+      assert.ok(h.includes(`<div class="cle-val">${v} <`),`${p} ${id}`);
+      assert.ok(h.includes(`${rang} · médiane ${med}</div>`),`${p} ${id}`);
+      assert.ok(h.includes('Extraction du '+ext.split('-').reverse().join('/')),`${p} ${id}`);
+    }
+  }
+});
+
+test('synthèse : pas de tendance inventée, l’absence est expliquée',()=>{
+  const a=app(), t=Object.fromEntries(cartes(a.node('ac-corps').innerHTML).map(c=>[c.id,c.h.match(/class="cle-tend">(.*?)<\/div>/s)[1]]));
+  for(const id of ['TCAM_POP','TCAM_LOG','MED_SL','TX_EPARGNE','DESENDET','DMA_HAB']) assert.match(t[id],/^<span class="cle-sans">Pas de tendance : \S/,id);
+  assert.match(t.MED_SL,/sans raccord/);
+  assert.match(horsBalises(t.POP),/▲ \+4,0 % depuis 2010/);
+  // les séries communales prolongent bien l'indicateur affiché : même valeur au dernier millésime
+  close(a.run("E('D_TXRS',2023)"),a.run("epV(EP_NCPA,'TX_RS')")); close(a.run("E('I097',2023)"),a.run("epV(EP_NCPA,'CHOMAGE')"));
+  assert.ok(Math.abs(a.run("E('D_PRESS',dernierAn('I385'))*100-epV(EP_NCPA,'FONC_TOUR')"))<0.01);
+  assert.ok(Math.abs(a.run("E('I096',2023)-epV(EP_NCPA,'ICE')"))<0.05);
+  const sans=app(d=>delete d.series.I001['14117']['2010']);
+  assert.match(cartes(sans.node('ac-corps').innerHTML).find(c=>c.id==='POP').h,/Pas de tendance : donnée absente/);
+});
+
+test('synthèse : les phrases suivent le périmètre comparé',()=>{
+  const a=app(), phrase=p=>{a.run(`changePerimetre('${p}')`); return a.node('ac-corps').innerHTML.match(/class="conclusion">(.*?)<\/p>/)[1]};
+  for(const {id:p} of epci.perimetres){
+    const r=a.run(`epRang('TCAM_POP',EP_NCPA,epMembres('${p}'))`), ph=phrase(p);
+    assert.ok(ph.includes(Math.abs(r.pct-50)<5?'même rythme':r.pct>50?'plus vite':'moins vite'),`${p} : ${ph}`);
+  }
+});
+
+test('synthèse : le lien de chaque carte ouvre la bonne vue avec ses réglages',()=>{
+  const a=app(); a.run("changePerimetre('ca')");
+  for(const {id,h} of cartes(a.node('ac-corps').innerHTML)){
+    const lien=h.match(/data-lien="([^"]+)"/)[1], b=app(undefined,{hash:lien});
+    if(id==='AUTORISES'){ assert.equal(b.run('PAGE'),'construction'); continue }
+    assert.deepEqual([...b.run('[PAGE,CTX.perim,situerInd]')],['situer','ca',id]);
+    assert.ok(b.node('situer-corps').innerHTML.includes(`<tr id="situer-${id}" class="hi">`),id);
+  }
+});
+
+test('synthèse : adresse #synthese, périmètre compris, et retour arrière jusqu’à l’adresse nue',()=>{
+  const a=app(undefined,{hash:'#synthese?perim=ca'});
+  assert.deepEqual([...a.run('[PAGE,CTX.perim]')],['accueil','ca']);
+  a.navigue('#territoires/situer?ind=TX_RS'); assert.equal(a.run('PAGE'),'situer');
+  a.navigue(''); assert.deepEqual([...a.run('[PAGE,CTX.perim]')],['accueil','tour']);
+  a.navigue('#territoires/situer?ind=constructor'); assert.equal(a.run('situerInd'),null);
+});
+
+test('rubriques : cinq entrées, chaque page dans une seule, outils sortis du premier niveau',()=>{
+  const entete=html.match(/<div class="espaces"[\s\S]*?<\/div>/)[0];
+  assert.deepEqual([...entete.matchAll(/<button data-rubrique="(\w+)"[^>]*>([^<]+)</g)].map(m=>[m[1],m[2]]),
+    [['synthese','Synthèse'],['territoires','Parmi les territoires'],['communes',"De l'intérieur"],['outils','Outils &amp; méthode'],['rapports','Rapports']]);
+  const a=app(), pages=a.run('Object.values(RUBRIQUES).flat()');
+  assert.deepEqual([...pages].sort(),[...a.run('Object.values(ESPACES).flat()')].sort());
+  assert.equal(new Set(pages).size,pages.length);
+  const barre=r=>html.match(new RegExp(`<div class="nav-espace" data-rubrique="${r}"[\\s\\S]*?(?=<div class="nav-espace"|</nav>)`))[0];
+  for(const p of ['situer','jumeaux','tduel','donnees','tmethode']){
+    assert.ok(barre('outils').includes(`data-p="${p}"`),p);
+    for(const r of ['territoires','communes','rapports']) assert.ok(!barre(r).includes(`data-p="${p}"`),`${p} ${r}`);
+  }
+});
+
+test('anciennes adresses : chaque page garde la sienne',()=>{
+  const a=app();
+  for(const [esp,p] of [...['tsynthese','situer','jumeaux','tduel','tdechets','tcarte','trapport','tmethode'].map(p=>['territoires',p]),
+    ...['synthese','demo','logement','construction','emploi','tourisme','revenus','duel','carte','rapport','donnees'].map(p=>['communes',p])])
+    assert.equal(a.run(`pageDeAdresse('#${esp}/${p}')`),p);
+});
+
+test('guide : à l’ouverture, il est posé sous la synthèse et ne la masque pas ; sur un lien, il reste une fenêtre',()=>{
+  const a=app(undefined,{memoire:new Map()});
+  assert.equal(a.node('guide').dataset.place,'page');
+  a.run("ouvre('demo')"); assert.equal(a.node('guide').open,false);
+  const b=app(undefined,{memoire:new Map(),hash:'#communes/demo'});
+  assert.equal(b.node('guide').dataset.place,'lien'); assert.equal(b.node('guide').open,true);
+});
+
+test('thématiques : une phrase de conclusion par bloc, méthode repliée par défaut',()=>{
+  const ids=[...html.matchAll(/<p class="conclusion" id="([^"]+)"/g)].map(m=>m[1]);
+  assert.ok(ids.length>=28,ids.length);
+  const a=app(); a.run("['synthese','demo','logement','construction','emploi','tourisme','revenus'].forEach(p=>ouvre(p))");
+  for(const id of ids){ const t=a.node(id).innerHTML; assert.ok(t.length>30,`${id} : ${t}`); assert.ok(!/NaN|Infinity|undefined|null|(^|\D)–|–(\D|$)/.test(t),`${id} : ${t}`) }
+  assert.ok((html.match(/<details class="methode"><summary>/g)||[]).length>=15);
+  assert.ok(!/<details class="methode" open/.test(html));
+  // une donnée manquante efface la phrase au lieu d'en écrire une fausse
+  const sans=app(d=>delete d.series.I001['14117']['2023']); sans.run("ouvre('demo')");
+  assert.equal(sans.node('cc-demo-epci').innerHTML,'');
+});
+
+test('infobulle : un toucher la fige, le survol ne la remplace plus, un second toucher la libère',()=>{
+  const a=app();
+  a.run(`TIP.getBoundingClientRect=()=>({width:10,height:10}); var innerWidth=800, innerHeight=600;
+    var ev=type=>({clientX:5,clientY:5,button:0,pointerType:type});
+    var cible={closest:s=>s==='[data-tip]'?{getAttribute:()=>'<b>Cabourg</b>'}:null};`);
+  const tape=(cible)=>{ a.emet('pointerdown',a.run("ev('touch')")); a.emet('pointerup',Object.assign(a.run("ev('touch')"),{target:a.run(cible)})) };
+  a.run('var el1=cible.closest("[data-tip]"); cible.closest=s=>s==="[data-tip]"?el1:null');
+  tape('cible'); assert.equal(a.node('tip').style.opacity,1); assert.equal(a.node('tip').innerHTML,'<b>Cabourg</b>');
+  a.run("tipOn(ev('mouse'),'autre'); tipOff()");
+  assert.equal(a.node('tip').innerHTML,'<b>Cabourg</b>'); assert.equal(a.node('tip').style.opacity,1);
+  tape('cible'); assert.equal(a.node('tip').style.opacity,0);
+  tape('cible'); a.emet('keydown',{key:'Escape'}); assert.equal(a.node('tip').style.opacity,0);
+  // un titre natif, invisible au doigt, s'affiche aussi, texte échappé
+  a.run("var titre={closest:s=>s==='[title]'?{getAttribute:()=>'a < b'}:null}");
+  tape('titre'); assert.equal(a.node('tip').innerHTML,'a &lt; b');
+  assert.ok(html.includes('Molette de la souris / pincer pour zoomer') && !html.includes('Molette : zoom'));
 });
