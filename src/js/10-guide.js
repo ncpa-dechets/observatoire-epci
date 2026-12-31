@@ -18,7 +18,7 @@ const GUIDE_ICONES = {
 };
 const GUIDE = [
   {espace:'territoires', titre:'Parmi les territoires', sous:'NCPA comparée aux 1 255 EPCI de France',
-   intro:'Les mêmes indicateurs INSEE, OFGL et ADEME, calculés de la même façon pour toutes les intercommunalités.',
+   intro:'Les mêmes indicateurs, calculés de la même façon partout en France.',
    pages:[
     {p:'tsynthese', ic:'synthese', t:'Ce qui distingue NCPA', d:"Le profil d'ensemble, en quelques messages rédigés automatiquement à partir des données."},
     {p:'tcarte', ic:'carte', t:'Carte des EPCI', d:"Les 1 255 EPCI colorés selon l'indicateur de votre choix ; un clic ouvre la fiche."}
@@ -41,7 +41,7 @@ const GUIDE = [
     {p:'tmethode', ic:'synthese', t:'Méthode des comparaisons', d:'Sources, calculs et limites des indicateurs comparés entre EPCI.'}
   ]},
   {espace:'rapports', titre:'Rapports', sous:'à imprimer ou à envoyer',
-   intro:'Des documents A4 composés à partir de cases à cocher, à imprimer ou à exporter en page web.',
+   intro:'Des documents A4 à composer, à imprimer ou à exporter en page web.',
    pages:[
     {p:'trapport', ic:'rapport', t:"L'intercommunalité", d:'Le portrait de NCPA : chiffres clés, communes agrégées, position parmi les EPCI.'},
     {p:'rapport', ic:'rapport', t:'Les communes', d:'Une comparaison des communes choisies, puis une fiche imprimable par commune.'}
